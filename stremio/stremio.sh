@@ -16,7 +16,7 @@ KEYS_PATH="/userdata/roms/ports/stremio.sh.keys"
 
 # Ensure xmlstarlet is installed
 if ! command -v xmlstarlet &> /dev/null; then
-    echo "xmlstarlet is not installed. Please install xmlstarlet before running this script."
+    dialog --title "$APPNAME" --msgbox "xmlstarlet is not installed. Please install xmlstarlet before running this script." 8 60
     exit 1
 fi
 
@@ -88,7 +88,7 @@ create_launcher() {
     cat << EOF > "${LAUNCHER}"
 #!/bin/bash
 export QTWEBENGINE_DISABLE_SANDBOX=1
-flatpak run com.stremio.Stremio --no-sandbox
+flatpak run com.stremio.Stremio
 EOF
     chmod +x "${LAUNCHER}"
     echo "Launcher created at ${LAUNCHER}."

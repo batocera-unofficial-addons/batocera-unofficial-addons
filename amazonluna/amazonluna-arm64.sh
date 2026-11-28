@@ -9,7 +9,7 @@ PORTIMG="https://github.com/batocera-unofficial-addons/batocera-unofficial-addon
 
 # Check for Xwayland
 if ! pgrep -x "Xwayland" > /dev/null; then
-    echo "Xwayland is not running. Exiting."
+    dialog --title "Amazon Luna" --msgbox "Xwayland is not running. Exiting." 8 60
     exit 1
 fi
 
@@ -35,7 +35,8 @@ wget -q -O "${APPDIR}/extra/icon.png" "$ICONURL"
 # Create launcher script
 cat <<EOF > "${APPDIR}/Launcher"
 #!/bin/bash
-unclutter-remote -s
+# Show the mouse cursor: unclutter-remote on X11, batocera-mouse on Wayland (labwc)
+command -v unclutter-remote >/dev/null && unclutter-remote -s || batocera-mouse show
 HOME="${APPDIR}/home" \\
 XDG_CONFIG_HOME="${APPDIR}/config" \\
 QT_SCALE_FACTOR="1" \\
@@ -68,7 +69,8 @@ PORT_LAUNCHER="/userdata/roms/ports/AmazonLuna.sh"
 cat <<EOF > "$PORT_LAUNCHER"
 #!/bin/bash
 killall -9 amazonluna 2>/dev/null
-unclutter-remote -s
+# Show the mouse cursor: unclutter-remote on X11, batocera-mouse on Wayland (labwc)
+command -v unclutter-remote >/dev/null && unclutter-remote -s || batocera-mouse show
 ${APPDIR}/Launcher
 EOF
 

@@ -7,6 +7,7 @@ BATOCERA_ADDONS_URL="https://raw.githubusercontent.com/batocera-unofficial-addon
 BATOCERA_ADDONS_LOGO_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/app/extra/batocera-unofficial-addons.png"
 BATOCERA_ADDONS_WHEEL_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/app/extra/batocera-unofficial-addons-wheel.png"
 XMLSTARLET_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/app/xmlstarlet-arm64"  # URL for xmlstarlet
+BUA_CLI_URL="https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/main/app/bua_cli.py"  # URL for the bua command-line tool
 
 
 # Destination path to download the script
@@ -49,6 +50,22 @@ batocera-services enable symlink_manager
 echo "Starting batocera-unofficial-addons-symlinks service..."
 batocera-services start symlink_manager &>/dev/null &
 
+# Batocera's Wayland desktop (labwc, Batocera 44+): window rules so add-ons
+# open full screen or with a title bar, as they do on X11/Openbox. Not
+# needed (and not installed) on Openbox. The BUA app keeps them up to date.
+if [ -f /usr/share/labwc/rc.xml ]; then
+    echo "Setting up window rules for Batocera's Wayland desktop..."
+    BUA_RAW="https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/main/app"
+    mkdir -p /userdata/system/services /userdata/system/add-ons/bua
+    if curl -fsL -o /userdata/system/services/bua_window_rules "$BUA_RAW/bua_window_rules"         && curl -fsL -o /userdata/system/add-ons/bua/window_rules.txt "$BUA_RAW/window_rules.txt"; then
+        chmod +x /userdata/system/services/bua_window_rules
+        batocera-services enable bua_window_rules
+        batocera-services start bua_window_rules &>/dev/null &
+    else
+        echo "Could not download the window rules; the BUA app will add them later."
+    fi
+fi
+
 # Step 6: Download batocera-unofficial-addons.sh
 echo "Downloading Batocera Unofficial Add-Ons Launcher from $BATOCERA_ADDONS_URL..."
 curl -fLs -o "$BATOCERA_ADDONS_PATH" "$BATOCERA_ADDONS_URL"
@@ -81,6 +98,22 @@ echo "Creating symlink for xmlstarlet in /usr/bin..."
 ln -sf "$XMLSTARLET_DEST" /usr/bin/xmlstarlet
 
 echo "xmlstarlet has been installed and symlinked to /usr/bin."
+
+# Step: Download the bua command-line tool. symlink_manager links it into
+# /usr/bin at boot; link it now so it works straight away.
+BUA_CLI_DEST="/userdata/system/add-ons/bua/bin/bua"
+echo "Downloading the bua command-line tool from ${BUA_CLI_URL}..."
+mkdir -p "$(dirname "${BUA_CLI_DEST}")"
+curl -fLs -o "${BUA_CLI_DEST}" "${BUA_CLI_URL}"
+
+if [ ! -s "${BUA_CLI_DEST}" ]; then
+    echo "Failed to download the bua command-line tool. Exiting."
+    exit 1
+fi
+
+chmod +x "${BUA_CLI_DEST}"
+ln -sf "${BUA_CLI_DEST}" /usr/bin/bua
+
 mkdir -p "/userdata/roms/ports/images"
 # Step 10: Refresh the Ports menu
 echo "Refreshing Ports menu..."
@@ -143,7 +176,10 @@ modprobe fuse
 
 # Install BUA Python hook (enables add-on configgen generators)
 echo "Installing BUA Python hook..."
-USERCUSTOMIZE_DIR="/userdata/system/.local/lib/python3.12/site-packages"
+# Python's per-user site-packages as EmulationStation sees it (HOME=/userdata/system);
+# the folder is named after the Python version, which changes between Batocera releases
+USERCUSTOMIZE_DIR=$(HOME=/userdata/system python3 -c 'import site; print(site.getusersitepackages())' 2>/dev/null)
+[ -n "$USERCUSTOMIZE_DIR" ] || USERCUSTOMIZE_DIR="/userdata/system/.local/lib/python3.12/site-packages"
 mkdir -p "$USERCUSTOMIZE_DIR"
 curl -fLs -o "$USERCUSTOMIZE_DIR/usercustomize.py" \
     "https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/main/app/usercustomize.py"

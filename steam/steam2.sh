@@ -8,7 +8,7 @@ if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
     appimage_url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/"
 else
-    echo "Unsupported architecture: $arch. Exiting."
+    dialog --title "Steam" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
     exit 1
 fi
 
@@ -51,7 +51,7 @@ rm -f "$steam_file"
 wget -q --show-progress -O "$steam_file" "$appimage_url/steam.AppImage"
 
 if [ $? -ne 0 ]; then
-    echo "Failed to download Steam."
+    dialog --title "Steam" --msgbox "Failed to download Steam." 8 60
     exit 1
 fi
 
@@ -84,11 +84,23 @@ mkdir -p /userdata/system/configs/emulationstation
 wget --show-progress -qO "/userdata/system/configs/emulationstation/es_systems_steam.cfg" "${SCRIPTS_BASE_URL}/es_systems_steam.cfg"
 wget --show-progress -qO "/userdata/system/configs/emulationstation/es_features_steam.cfg" "${SCRIPTS_BASE_URL}/es_features_steam.cfg"
 
+# Batocera 44 replaced emulatorlauncher with batocera-launch. Batocera 44 also
+# has its own steam system, which this file replaces, so with emulatorlauncher
+# no steam game would launch at all.
+batocera_major=$(batocera-version 2>/dev/null | grep -o '^[0-9]*')
+echo "Batocera version: $(batocera-version 2>/dev/null || echo unknown)"
+if [ -n "$batocera_major" ] && [ "$batocera_major" -ge 44 ]; then
+    sed -i 's|<command>emulatorlauncher |<command>batocera-launch |' "/userdata/system/configs/emulationstation/es_systems_steam.cfg"
+fi
+
 # Use sh emulator so .sh launchers run through configgen (enables videomode, etc.)
 BATOCERA_CONF="/userdata/system/batocera.conf"
 sed -i '/^steam\.emulator=/d; /^steam\.core=/d' "$BATOCERA_CONF" 2>/dev/null || true
 echo "steam.emulator=sh" >> "$BATOCERA_CONF"
 echo "steam.core=sh" >> "$BATOCERA_CONF"
+# No bezel by default: otherwise Batocera puts its default bezel around
+# Steam games. A bezel setting already chosen in ES is kept.
+grep -q "^steam\.bezel=" "$BATOCERA_CONF" 2>/dev/null || echo "steam.bezel=none" >> "$BATOCERA_CONF"
 
 echo "Downloading icon..."
 wget --show-progress -qO "${INSTALL_DIR}/extra/icon.png" "$ICON_URL"

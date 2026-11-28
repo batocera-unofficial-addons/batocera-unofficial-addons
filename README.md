@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="app/extra/batocera-unofficial-addons-light.png">
+    <img src="app/extra/batocera-unofficial-addons.png" alt="Batocera Unofficial Add-ons logo" width="320">
+  </picture>
+</p>
+
 # Unofficial Add-ons for Batocera
 
 <img alt="Discord" src="https://img.shields.io/discord/1322750191756906638?style=for-the-badge&label=Discord&link=https%3A%2F%2Fdiscord.batoaddons.app"> <img alt="GitHub last commit" src="https://img.shields.io/github/last-commit/batocera-unofficial-addons/batocera-unofficial-addons?style=for-the-badge"> <img alt="GitHub Created At" src="https://img.shields.io/github/created-at/batocera-unofficial-addons/batocera-unofficial-addons?style=for-the-badge"> <img alt="GitHub contributors" src="https://img.shields.io/github/contributors/batocera-unofficial-addons/batocera-unofficial-addons?style=for-the-badge">
@@ -38,7 +45,7 @@ In accordance with the GPL:
 
 ## 🧠 Resources
 
-- **[Batocera Unofficial Add-Ons Wiki](https://wiki.batoaddons.app)** – Guides and support info
+- **[Batocera Unofficial Add-Ons Docs](https://batoaddons.app/docs/)** – Guides and support info
 - **[Batocera Unofficial Add-Ons Discord](https://discord.gg/Uc9BVbDH9e)** – Community support
 
 ---
@@ -73,13 +80,41 @@ Special thanks to:
 ☕ **And you** — for keeping the flame of retro gaming alive with style.
 
 ---
+## 💖 Supporters
+
+Batocera Unofficial Add-ons is free and open source. If you find it useful, consider supporting development.
+
+<p align="center">
+  <a href="https://github.com/sponsors/batocera-unofficial-addons"><img src="https://img.shields.io/badge/sponsor-batocera--unofficial--addons-ea4aaa?style=for-the-badge&logo=github-sponsors" alt="Sponsor on GitHub" /></a>
+</p>
+
+<p align="center">
+  <img src="https://cdn.jsdelivr.net/gh/batocera-unofficial-addons/batocera-unofficial-addons@contributors/sponsors.svg" alt="Sponsors" />
+</p>
+
+---
+## 👥 Contributors
+
+Thank you to everyone who has helped make Batocera Unofficial Add-ons better!
+
+<p align="center">
+  <img src="https://cdn.jsdelivr.net/gh/batocera-unofficial-addons/batocera-unofficial-addons@contributors/github.svg" alt="GitHub contributors" />
+</p>
+
+---
 ## 💬 Disclaimer
 
 This is a community project and is not affiliated with the official Batocera team.  
 Use at your own discretion. For help, join the community Discord.
 
-[![Stargazers](https://reporoster.com/stars/dark/batocera-unofficial-addons/batocera-unofficial-addons)](https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/stargazers)
-[![Stargazers over time](https://starchart.cc/batocera-unofficial-addons/batocera-unofficial-addons.svg?variant=dark)](https://starchart.cc/batocera-unofficial-addons/batocera-unofficial-addons)
+## Star History
 
+<a href="https://www.star-history.com/?repos=batocera-unofficial-addons%2Fbatocera-unofficial-addons&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=batocera-unofficial-addons/batocera-unofficial-addons&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=batocera-unofficial-addons/batocera-unofficial-addons&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=batocera-unofficial-addons/batocera-unofficial-addons&type=date&legend=top-left" />
+ </picture>
+</a>
 
                     

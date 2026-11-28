@@ -37,8 +37,7 @@ fi
 HEROIC_VERSION=$(basename "$HEROIC_URL" | sed -E 's/Heroic-([^-]+).*/\1/')
 
 if [ -z "$HEROIC_URL" ]; then
-    echo "Failed to fetch the latest Heroic version. Please check your internet connection or the GitHub API."
-    echo "You may have hit GitHub's rate limit. Please try again later."
+    dialog --title "Heroic" --msgbox "Failed to fetch the latest Heroic version. Please check your internet connection or the GitHub API.\nYou may have hit GitHub's rate limit. Please try again later." 8 60
     exit 1
 fi
 
@@ -51,7 +50,7 @@ mkdir -p "$INSTALL_DIR"
 wget --show-progress -O "${INSTALL_DIR}/heroic.AppImage" "$HEROIC_URL"
 
 if [ $? -ne 0 ] || [ ! -f "${INSTALL_DIR}/heroic.AppImage" ]; then
-    echo "Failed to download Heroic AppImage from $HEROIC_URL"
+    dialog --title "Heroic" --msgbox "Failed to download Heroic AppImage from $HEROIC_URL" 8 60
     exit 1
 fi
 
@@ -125,7 +124,8 @@ if [[ -f "$SETUP_SCRIPT" ]]; then
 fi
 
 /userdata/system/add-ons/heroic/monitor_heroic.sh &
-unclutter-remote -s
+# Show the mouse cursor: unclutter-remote on X11, batocera-mouse on Wayland (labwc)
+command -v unclutter-remote >/dev/null && unclutter-remote -s || batocera-mouse show
 DISPLAY=:0.0 /userdata/system/add-ons/heroic/heroic.AppImage --no-sandbox "$@"
 EOL
 chmod a+x "$LAUNCHER"
@@ -145,7 +145,8 @@ fi
 # Process input file
 ID=$(cat "$1" | head -n 1)
 # Execute application
-unclutter-remote -s
+# Show the mouse cursor: unclutter-remote on X11, batocera-mouse on Wayland (labwc)
+command -v unclutter-remote >/dev/null && unclutter-remote -s || batocera-mouse show
 DISPLAY=:0.0 /userdata/system/add-ons/heroic/heroic.AppImage --no-sandbox --no-gui "heroic://launch/$ID"
 EOL
 chmod a+x "$SYSTEM_LAUNCHER"
