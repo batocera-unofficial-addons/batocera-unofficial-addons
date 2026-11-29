@@ -73,7 +73,7 @@
 | `bua-doctor/extra/bua_doctor.py` | 2026-11-26 21:12:04 +0000 |
 | `celeste64/celeste64.sh` | 2026-11-26 16:35:27 +0000 |
 | `celeste64/celeste64_uninstall.sh` | 2026-10-23 12:36:50 -0400 |
-| `chiaki/chiaki.sh` | 2026-11-26 16:35:27 +0000 |
+| `chiaki/chiaki.sh` | 2026-11-28 23:16:50 -0500 |
 | `chiaki/chiaki_uninstall.sh` | 2025-11-13 17:23:41 +0000 |
 | `chrome/chrome.sh` | 2026-11-26 16:35:27 +0000 |
 | `chrome/chrome_uninstall.sh` | 2026-10-24 09:10:45 -0400 |
