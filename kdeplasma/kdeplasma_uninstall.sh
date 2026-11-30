@@ -32,13 +32,17 @@ if [ -f "$service_file" ]; then
     batocera-services disable kdeplasma >/dev/null 2>&1
     rm -f "$service_file"
 fi
-# ...and back to the Light Desktop if that is installed
+# ...and back to the Native Wayland Desktop if that is installed
 f1="the file manager"
-if [ -f /userdata/system/services/lightdesktop ] && [ -x /userdata/system/add-ons/lightdesktop/lightdesktop-launch.sh ]; then
-    batocera-services enable lightdesktop >/dev/null 2>&1
-    batocera-services start lightdesktop >/dev/null 2>&1 || bash /userdata/system/services/lightdesktop start
-    f1="the Light Desktop"
-fi
+# (native-wayland-desktop is the old service name, from before hyphens were dropped)
+for svc in native_wayland_desktop native-wayland-desktop; do
+    if [ -f "/userdata/system/services/$svc" ] && [ -x /userdata/system/add-ons/native-wayland-desktop/native-wayland-desktop-launch.sh ]; then
+        batocera-services enable "$svc" >/dev/null 2>&1
+        batocera-services start "$svc" >/dev/null 2>&1 || bash "/userdata/system/services/$svc" start
+        f1="the Native Wayland Desktop"
+        break
+    fi
+done
 
 # Unmount everything inside the container (including its view of /userdata)
 for _ in 1 2 3 4 5 6 7 8; do
@@ -48,8 +52,7 @@ for _ in 1 2 3 4 5 6 7 8; do
     sleep 1
 done
 if awk -v r="$root" 'index($2, r)==1 {f=1} END {exit !f}' /proc/mounts; then
-    echo "Some of Plasma's folders are still mounted, so nothing was deleted."
-    echo "Restart Batocera and run the uninstaller again."
+    dialog --title "KDE Plasma" --msgbox "Some of Plasma's folders are still mounted, so nothing was deleted. Restart Batocera and run the uninstaller again." 8 60
     exit 1
 fi
 

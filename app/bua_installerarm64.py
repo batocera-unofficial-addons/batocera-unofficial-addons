@@ -330,8 +330,24 @@ def t(key: str) -> str:
         if value:
             return value
 
-    # Last resort: return key itself
-    return key
+    # Then strings built into BUA, then the key itself
+    return BUILTIN_STRINGS.get(key, key)
+
+
+# English for keys newer than the translation files on GitHub
+BUILTIN_STRINGS: Dict[str, str] = {
+    "theme": "Theme",
+    "theme_desc": "Change BUA's color palette",
+    "theme_blue": "Blue",
+    "theme_green": "Green",
+    "theme_red": "Red",
+    "theme_orange": "Orange",
+    "theme_pink": "Pink",
+    "theme_purple": "Purple",
+    "theme_yellow": "Yellow",
+    "theme_gray": "Gray",
+    "theme_white": "White",
+}
 
 def check_language_exists(lang_data: Tuple[str, str, str], results: list, lock: threading.Lock):
     """Check if a language file exists on GitHub (threaded helper)"""
@@ -524,7 +540,7 @@ def mark_uninstalled(app_name: str):
 # (and the changelog shown after an update) there, not here.
 
 # Base URL for BUA repository scripts
-BUA_BASE_URL = "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main"
+BUA_BASE_URL = "https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/main"
 
 APPS_JSON_URL = f"{BUA_BASE_URL}/app/apps_arm64.json"
 
@@ -566,13 +582,34 @@ def build_app_tables(app_list: dict):
             uninstall[name] = entry["uninstall"]
     return apps, descriptions, categories, uninstall
 
-APP_LIST = load_app_list()
-CHANGELOG = str(APP_LIST.get("changelog", "")).strip()
-APPS, DESCRIPTIONS, CATEGORIES, UNINSTALL = build_app_tables(APP_LIST)
+# The app list is downloaded while the splash plays (load_app_tables), so a
+# slow network doesn't hold up the window opening. These stay the same
+# objects and are filled in place, so code holding them sees the list.
+APP_LIST: dict = {}
+CHANGELOG = ""
+APPS: Dict[str, str] = {}
+DESCRIPTIONS: Dict[str, str] = {}
+CATEGORIES: Dict[str, List[str]] = {}
+UNINSTALL: Dict[str, str] = {}
 # Logos named in the app list ("logo": image URL), for add-ons whose
 # installer and files live outside this repo
-LOGO_URLS: Dict[str, str] = {e["name"]: e["logo"] for e in APP_LIST.get("apps", [])
-                             if isinstance(e, dict) and e.get("name") and e.get("logo")}
+LOGO_URLS: Dict[str, str] = {}
+
+
+def load_app_tables():
+    """Download the app list and fill the tables the menu uses."""
+    global CHANGELOG
+    data = load_app_list()
+    apps, descriptions, categories, uninstall = build_app_tables(data)
+    APP_LIST.clear(); APP_LIST.update(data)
+    APPS.clear(); APPS.update(apps)
+    DESCRIPTIONS.clear(); DESCRIPTIONS.update(descriptions)
+    CATEGORIES.clear(); CATEGORIES.update(categories)
+    UNINSTALL.clear(); UNINSTALL.update(uninstall)
+    LOGO_URLS.clear()
+    LOGO_URLS.update({e["name"]: e["logo"] for e in data.get("apps", [])
+                      if isinstance(e, dict) and e.get("name") and e.get("logo")})
+    CHANGELOG = str(data.get("changelog", "")).strip()
 
 def get_top_level() -> List[Tuple[str, str]]:
     """Generate top-level menu items with current language translations"""
@@ -583,12 +620,16 @@ def get_top_level() -> List[Tuple[str, str]]:
         (t("developer_tools"), t("developer_tools_desc")),
         (t("docker_menu"), t("docker_menu_desc")),
         (t("updater"), t("updater_desc")),
+        (t("doctor"), t("doctor_desc")),
         (t("settings"), t("settings_desc")),
         (t("exit"), t("exit_desc")),
     ]
 
 # TOP_LEVEL will be initialized after translations load in play_splash_and_load()
 TOP_LEVEL = None
+
+# BUA Doctor (main screen): downloads and runs the latest checks each time
+DOCTOR_CMD = "curl -fsSL https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/bua-doctor/bua-doctor.sh | bash"
 
 SPECIAL_TOPLEVEL_RUN: Dict[str, str] = {
     # "Windows Freeware" and "Docker Menu" integrated as categories in the UI
@@ -753,7 +794,9 @@ def load_console_fonts():
 UI_FONTS = load_console_fonts()
 
 # Batocera brand-inspired palette
-# Near-black blue background, raised slate tiles, bright blue accent
+# Near-black blue background, raised slate tiles, bright blue accent.
+# These are the "blue" theme. Settings > Theme changes them through
+# apply_theme(); drawing code reads them every frame, so a change shows at once.
 BG = (10, 13, 18)
 CARD = (27, 35, 45)
 CARD_HI = (36, 48, 62)
@@ -763,6 +806,106 @@ MUTED = (139, 152, 166)
 SELECT = (58, 166, 255)
 SUCCESS = (76, 205, 140)
 FOOTER_BG = (6, 8, 12)
+BG_TOP = (16, 22, 32)         # top of the background gradient
+PANEL_DARK = (17, 23, 31)     # message boxes, unselected options
+LINE = (34, 45, 58)           # footer separator
+DIALOG_FILL = (24, 31, 41)
+DIALOG_BORDER = (48, 62, 80)
+TRACK = (44, 58, 74)          # progress tracks, separators
+FIELD = (14, 19, 26)          # text fields, log panel
+ICON_IDLE = (172, 184, 198)   # icons on unselected rows
+QUEUE_IDLE = (30, 64, 104)    # "Start install" button when not selected
+CHIP_FG = (205, 230, 255)     # "Queued" chip
+CHIP_BG = (26, 70, 120)
+TEXT_SOFT = (196, 206, 218)   # dialog and log text
+TEXT_MSG = (210, 215, 225)
+TEXT_FAINT = (92, 108, 126)   # placeholders
+LOGO_PANEL = (16, 22, 30)     # behind add-on logos
+ON_ACCENT = FG                # text drawn on an accent fill
+
+# The neutrals above, as the blue theme has them; other themes tint these
+_BLUE_NEUTRALS = {name: globals()[name] for name in (
+    "BG", "CARD", "CARD_HI", "FG", "MUTED", "FOOTER_BG", "BG_TOP", "PANEL_DARK",
+    "LINE", "DIALOG_FILL", "DIALOG_BORDER", "TRACK", "FIELD", "ICON_IDLE",
+    "QUEUE_IDLE", "CHIP_FG", "CHIP_BG", "TEXT_SOFT", "TEXT_MSG", "TEXT_FAINT",
+    "LOGO_PANEL")}
+
+THEME_FILE = "/userdata/system/add-ons/bua_theme.txt"
+DEFAULT_THEME = "blue"
+# Theme name -> accent color. The dark neutrals take the accent's hue;
+# gray and white use plain grays.
+THEMES: Dict[str, Tuple[int, int, int]] = {
+    "blue": (58, 166, 255),
+    "green": (46, 204, 113),
+    "red": (235, 77, 75),
+    "orange": (255, 140, 40),
+    "pink": (255, 92, 170),
+    "purple": (155, 100, 255),
+    "yellow": (250, 204, 50),
+    "gray": (150, 158, 168),
+    "white": (240, 242, 246),
+}
+THEME = DEFAULT_THEME
+
+
+def _luminance(rgb) -> float:
+    def lin(c):
+        c /= 255
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (lin(c) for c in rgb)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def _tint(rgb, hue: float, sat_scale: float):
+    import colorsys
+    _h, s, v = colorsys.rgb_to_hsv(*(c / 255 for c in rgb))
+    r, g, b = colorsys.hsv_to_rgb(hue, s * sat_scale, v)
+    return (round(r * 255), round(g * 255), round(b * 255))
+
+
+def apply_theme(name: str):
+    """Switch the palette to a theme (unknown names fall back to blue)."""
+    global THEME, ACCENT, SELECT, ON_ACCENT
+    import colorsys
+    if name not in THEMES:
+        name = DEFAULT_THEME
+    THEME = name
+    accent = THEMES[name]
+    if name == DEFAULT_THEME:
+        neutrals = dict(_BLUE_NEUTRALS)
+    else:
+        hue = colorsys.rgb_to_hsv(*(c / 255 for c in accent))[0]
+        sat = 0.0 if name in ("gray", "white") else 1.0
+        neutrals = {k: _tint(v, hue, sat) for k, v in _BLUE_NEUTRALS.items()}
+    globals().update(neutrals)
+    ACCENT = accent
+    # Light accents (green, orange, yellow, white) get dark text on them, and
+    # selected options, which carry white text, a darker shade of the accent
+    if _luminance(accent) > 0.4:
+        ON_ACCENT = neutrals["BG"]
+        SELECT = tuple(round(a * 0.45 + b * 0.55) for a, b in zip(accent, neutrals["BG"]))
+    else:
+        ON_ACCENT = neutrals["FG"]
+        SELECT = accent
+    if BACKGROUND_SURF is not None:
+        build_background()
+
+
+def load_saved_theme():
+    try:
+        with open(THEME_FILE, "r") as f:
+            apply_theme(f.read().strip())
+    except Exception:
+        apply_theme(DEFAULT_THEME)
+
+
+def save_theme(name: str):
+    try:
+        os.makedirs(os.path.dirname(THEME_FILE), exist_ok=True)
+        with open(THEME_FILE, "w") as f:
+            f.write(name)
+    except Exception as e:
+        print(f"[BUA] Could not save theme: {e}")
 
 # ---------- Assets & Background ----------
 LOGO_SURF = None
@@ -772,7 +915,7 @@ BUTTON_ICONS: Dict[str, pygame.Surface] = {}
 # You can point to hosted images via per-key envs (e.g. BUA_BTN_A_URL)
 # or set a common base URL via BUA_BTN_BASE_URL where files are named as below.
 DEFAULT_BUTTONS_BASE_URL = os.environ.get("BUA_BTN_BASE_URL") or \
-    "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/app/extra"
+    "https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/main/app/extra"
 
 # Controller style detection and mapping
 PAD_STYLE = "xbox"  # xbox | playstation | nintendo | generic | keyboard
@@ -909,7 +1052,7 @@ def run_manual_button_mapper() -> bool:
         draw_text(screen, desc, FONT_SMALL, MUTED, (rect.x + S(16), rect.y + S(96)))
         # progress bar
         bar_x, bar_y, bar_w, bar_h = rect.x + S(16), rect.y + box_h - S(60), box_w - S(32), S(20)
-        pygame.draw.rect(screen, (17, 23, 31), (bar_x, bar_y, bar_w, bar_h), border_radius=6)
+        pygame.draw.rect(screen, PANEL_DARK, (bar_x, bar_y, bar_w, bar_h), border_radius=6)
         fill_w = int(bar_w * max(0.0, min(1.0, prog)))
         if fill_w > 0:
             pygame.draw.rect(screen, ACCENT, (bar_x, bar_y, fill_w, bar_h), border_radius=6)
@@ -994,21 +1137,100 @@ def _try_load(path: str):
         return None
 
 
+# UI images (logo, button icons) are kept on disk, so a launch loads them
+# from there instead of downloading each one again. They are refreshed in
+# the background, and a changed image shows from the next launch on.
+UI_CACHE_DIR = "/userdata/system/add-ons/bua_ui_cache"
+_ui_cache_hits: set = set()
+_ui_fresh: set = set()      # downloaded during this launch
+_ui_cache_lock = threading.Lock()
+
+
+def _ui_cache_path(url: str) -> str:
+    return os.path.join(UI_CACHE_DIR, hashlib.md5(url.encode("utf-8")).hexdigest())
+
+
+def _ui_download(url: str) -> bytes:
+    """Download a UI image and store it in the cache. Raises on failure."""
+    data = fetch_url_with_retry(
+        url,
+        headers={"User-Agent": "BUA-Icons"},
+        timeout=5,
+        retries=0  # No retries for icons - fail fast and try next fallback
+    )
+    path = _ui_cache_path(url)
+    try:
+        os.makedirs(UI_CACHE_DIR, exist_ok=True)
+        tmp = f"{path}.{threading.get_ident()}.tmp"
+        with open(tmp, "wb") as f:
+            f.write(data)
+        os.replace(tmp, path)  # readers see the old file or the new one, never half
+        with _ui_cache_lock:
+            _ui_fresh.add(url)
+    except OSError:
+        pass
+    return data
+
+
+def _ui_image_bytes(url: str) -> bytes:
+    """The cached copy of a UI image if there is one, else download it."""
+    try:
+        with open(_ui_cache_path(url), "rb") as f:
+            data = f.read()
+        if data:
+            with _ui_cache_lock:
+                _ui_cache_hits.add(url)
+            return data
+    except OSError:
+        pass
+    return _ui_download(url)
+
+
+def _ui_prefetch(urls: List[str]):
+    """Get the images the UI is known to use at once, in parallel, so loading
+    them one by one afterwards finds them on disk."""
+    missing = [u for u in urls if not os.path.exists(_ui_cache_path(u))]
+    if not missing:
+        return
+    from concurrent.futures import ThreadPoolExecutor
+
+    def get(u):
+        try:
+            _ui_download(u)
+        except Exception:
+            pass
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(get, missing))
+
+
+def _ui_refresh_cached():
+    """Download again, in the background, the images this launch took from
+    the cache, so changes in the repo reach the next launch."""
+    def worker():
+        with _ui_cache_lock:
+            urls = list(_ui_cache_hits - _ui_fresh)
+        from concurrent.futures import ThreadPoolExecutor
+
+        def get(u):
+            try:
+                _ui_download(u)
+            except Exception:
+                pass
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            list(pool.map(get, urls))
+    threading.Thread(target=worker, daemon=True).start()
+
+
 def _from_url(url: str | None, verbose: bool = False):
     """
-    Download image from URL.
+    Load an image from URL, using the on-disk UI cache.
     Set verbose=True to print error messages (useful for critical resources).
     By default, errors are silent since this is often used with fallback URLs.
     """
     if not url:
         return None
     try:
-        data = fetch_url_with_retry(
-            url,
-            headers={"User-Agent": "BUA-Icons"},
-            timeout=5,
-            retries=0  # No retries for icons - fail fast and try next fallback
-        )
+        data = _ui_image_bytes(url)
         if verbose:
             print(f"[BUA] Successfully downloaded: {url}")
         return pygame.image.load(io.BytesIO(data)).convert_alpha()
@@ -1021,6 +1243,14 @@ def init_assets():
     LOGO_SURF = None
     WHEEL_SURF = None
     BUTTON_ICONS = {}
+    if DEFAULT_BUTTONS_BASE_URL:
+        _base = DEFAULT_BUTTONS_BASE_URL.rstrip("/") + "/"
+        _ui_prefetch([_base + n for n in (
+            "batocera-unofficial-addons.png", "batocera-unofficial-addons-wheel.png",
+            "btn_A.png", "btn_B.png", "btn_X.png", "btn_Y.png",
+            "btn_cro.png", "btn_cir.png", "btn_squ.png", "btn_tri.png",
+            "play-button.png", "btn_sel.png", "btn_lb.png", "btn_rb.png",
+        )])
     # Preferred watermark/background logo (try hosted first)
     if DEFAULT_BUTTONS_BASE_URL:
         remote_logo = _from_url(DEFAULT_BUTTONS_BASE_URL.rstrip("/") + "/batocera-unofficial-addons.png")
@@ -1275,19 +1505,26 @@ def init_assets():
             if rb_surf is not None:
                 BUTTON_ICONS["RB"] = rb_surf
 
-    # Build the background once: a dark blue vertical gradient with a soft
-    # accent glow in the top-left corner, like a console dashboard
-    BACKGROUND_SURF = pygame.Surface((W, H)).convert()
-    top, bottom = (16, 22, 32), BG
+    build_background()
+    _ui_refresh_cached()
+
+
+def build_background():
+    """A dark vertical gradient in the theme's hue with a soft accent glow in
+    the top-left corner, like a console dashboard."""
+    global BACKGROUND_SURF
+    surf = pygame.Surface((W, H)).convert()
+    top, bottom = BG_TOP, BG
     for i in range(H):
         f = i / max(1, H - 1)
         color = tuple(int(top[c] + (bottom[c] - top[c]) * f) for c in range(3))
-        pygame.draw.line(BACKGROUND_SURF, color, (0, i), (W, i))
+        pygame.draw.line(surf, color, (0, i), (W, i))
     # Drawn small and scaled up, so the glow comes out smooth and cheap
     glow_small = pygame.Surface((64, 36), pygame.SRCALPHA)
     for r in range(28, 0, -1):
         pygame.draw.circle(glow_small, (*ACCENT, int(5 * (28 - r) / 28) + 1), (8, 4), r)
-    BACKGROUND_SURF.blit(pygame.transform.smoothscale(glow_small, (W, H)), (0, 0))
+    surf.blit(pygame.transform.smoothscale(glow_small, (W, H)), (0, 0))
+    BACKGROUND_SURF = surf
 
 def draw_background(surf):
     if BACKGROUND_SURF is not None:
@@ -1804,12 +2041,20 @@ LOGO_DIR = "/userdata/system/add-ons/bua_logos"
 LOGO_INDEX_FILE = os.path.join(LOGO_DIR, "index.json")
 REPO_TREE_URL = "https://api.github.com/repos/batocera-unofficial-addons/batocera-unofficial-addons/git/trees/main?recursive=1"
 LOGO_INDEX_MAX_AGE = 7 * 24 * 3600  # guess again after a week, to pick up new logos
+# Raise when the lookup rules change, so add-ons cached as having no logo
+# are looked up again with the new rules (logos already found are kept)
+LOGO_RULES = 2
+# How long "no logo" is remembered. Short, because a logo added to the repo
+# can take hours to show up: the updater package caches GitHub API answers
+# (the repo listing among them) for up to 6 hours.
+LOGO_MISS_MAX_AGE = 6 * 3600
 # Images that are not logos: key maps, controller pictures, backgrounds
 LOGO_SKIP = re.compile(r"(key|joy|acima|abaixo|direita|esquerda|button|screenshot|controller|wallpaper|background|splash)", re.I)
 
 _logo_lock = threading.Lock()
 _logo_index: Dict[str, str] = {}      # app -> logo file, or "" when none was found
 _logo_index_time = 0.0
+_logo_misses: Dict[str, float] = {}   # app -> when it was found to have no logo
 _logo_loaded = False
 _logo_pending: List[str] = []
 _logo_requested: set = set()
@@ -1823,14 +2068,21 @@ def _slug(text: str) -> str:
 
 
 def _load_logo_index():
-    global _logo_index, _logo_index_time, _logo_loaded
+    global _logo_index, _logo_index_time, _logo_loaded, _logo_misses
     _logo_loaded = True
     try:
         with open(LOGO_INDEX_FILE, encoding="utf-8") as f:
             data = json.load(f)
-        if time.time() - data.get("time", 0) < LOGO_INDEX_MAX_AGE:
+        now = time.time()
+        if now - data.get("time", 0) < LOGO_INDEX_MAX_AGE:
             _logo_index_time = data["time"]
-            _logo_index = {k: v for k, v in data.get("apps", {}).items() if not v or os.path.exists(v)}
+            same_rules = data.get("rules") == LOGO_RULES
+            # A miss is kept only while recent (and found under these rules);
+            # older ones, or ones with no time, are looked up again
+            _logo_misses = {k: t for k, t in data.get("misses", {}).items()
+                            if same_rules and now - t < LOGO_MISS_MAX_AGE}
+            _logo_index = {k: v for k, v in data.get("apps", {}).items()
+                           if (v and os.path.exists(v)) or (not v and k in _logo_misses)}
     except Exception:
         pass
 
@@ -1841,7 +2093,8 @@ def _save_logo_index():
         os.makedirs(LOGO_DIR, exist_ok=True)
         _logo_index_time = _logo_index_time or time.time()
         with _logo_lock:
-            data = {"time": _logo_index_time, "apps": dict(_logo_index)}
+            data = {"time": _logo_index_time, "rules": LOGO_RULES, "apps": dict(_logo_index),
+                    "misses": dict(_logo_misses)}
         tmp = LOGO_INDEX_FILE + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(data, f)
@@ -1855,6 +2108,32 @@ def _app_folder(app: str) -> str | None:
     return m.group(1) if m else None
 
 
+def _script_slug(app: str) -> str:
+    """The installer script's name, e.g. "dka" for .../windows/dka.sh."""
+    m = re.search(r"/([^/\s]+)\.sh\b", APPS.get(app, ""))
+    return _slug(m.group(1)) if m else ""
+
+
+def _skip_image(name: str) -> bool:
+    """Key maps, controller pictures, backgrounds... A name with "logo" in it
+    is still a logo ("Stremio-logo-dark-background.png")."""
+    return bool(LOGO_SKIP.search(name)) and "logo" not in name.lower()
+
+
+def _image_core(name: str) -> str:
+    """A file name without its extension and the words logo/icon/thumb/marquee."""
+    return re.sub(r"(logo|icon|thumb|marquee)", "", _slug(name.rsplit(".", 1)[0]))
+
+
+def _image_named(name: str, app: str) -> bool:
+    """Whether an image file is named after the app, or after its installer
+    script (windows/extra/dka.png for windows/dka.sh)."""
+    core, app_slug, script = _image_core(name), _slug(app), _script_slug(app)
+    if len(core) < 3:
+        return False
+    return core in app_slug or app_slug in core or (len(script) >= 3 and core == script)
+
+
 def _logo_score(path: str) -> int:
     """How much an image path looks like a logo; 0 means not at all."""
     low = path.lower()
@@ -1866,12 +2145,20 @@ def _listed_logo_url(app: str) -> str | None:
     return LOGO_URLS.get(app)
 
 
-def _installer_logo_url(app: str) -> str | None:
-    """The logo or icon image the app's installer downloads, if it names one."""
+_installer_sources: Dict[str, str] = {}
+
+
+def _installer_logo_url(app: str, last_resort: bool = False) -> str | None:
+    """The logo or icon image the app's installer downloads, if it names one.
+    An image named neither logo/icon/thumb nor after the app (often a
+    screenshot) is only returned as a last resort, after the repo folder."""
     m = re.search(r"https?://\S+?\.sh\b", APPS.get(app, ""))
     if not m:
         return None
-    src = fetch_url_with_retry(m.group(0), {"User-Agent": "BUA"}, timeout=8, retries=1).decode("utf-8", "replace")
+    if m.group(0) not in _installer_sources:
+        _installer_sources[m.group(0)] = fetch_url_with_retry(
+            m.group(0), {"User-Agent": "BUA"}, timeout=8, retries=1).decode("utf-8", "replace")
+    src = _installer_sources[m.group(0)]
     # Fill in shell variables such as ${APPNAME,,} from the script's own assignments
     shell_vars = dict(re.findall(r'^\s*([A-Za-z_]\w*)="?([^"\s$]+)"?\s*$', src, re.M))
 
@@ -1879,7 +2166,7 @@ def _installer_logo_url(app: str) -> str | None:
         url = re.sub(r"\$\{(\w+),,\}", lambda v: shell_vars.get(v.group(1), "$").lower(), url)
         return re.sub(r"\$\{(\w+)\}|\$(\w+)", lambda v: shell_vars.get(v.group(1) or v.group(2), "$"), url)
 
-    best, best_score = None, 0
+    best, best_rank = None, None
     for url in re.findall(r"https?://[^\s\"'<>()]+?\.(?:png|jpe?g)\b", src, re.I):
         url = expand(url)
         if "$" in url:
@@ -1887,11 +2174,17 @@ def _installer_logo_url(app: str) -> str | None:
         # A GitHub page link (/blob/) to the file itself (/raw/)
         url = re.sub(r"^(https?://github\.com/[^/]+/[^/]+)/blob/", r"\1/raw/", url)
         path = urllib.parse.urlparse(url).path
-        if LOGO_SKIP.search(path.rsplit("/", 1)[-1]):
+        name = urllib.parse.unquote(path.rsplit("/", 1)[-1])
+        if _skip_image(name):
             continue
-        score = _logo_score(path.replace("batocera-unofficial-addons", ""))
-        if score > best_score:
-            best, best_score = url, score
+        if LOGO_SKIP.search(name):
+            rank = (0, False)  # a logo on a background or the like: last resort
+        else:
+            rank = (_logo_score(path.replace("batocera-unofficial-addons", "")), _image_named(name, app))
+        if best_rank is None or rank > best_rank:
+            best, best_rank = url, rank
+    if best_rank is None or (best_rank == (0, False) and not last_resort):
+        return None
     return best
 
 
@@ -1912,17 +2205,18 @@ def _repo_logo_url(app: str) -> str | None:
     if not folder:
         return None
     shared = sum(1 for k in APPS if _app_folder(k) == folder) > 1
-    app_slug = _slug(app)
     best, best_score = None, 0
     for path in _repo_images():
         if not path.startswith(folder + "/"):
             continue
-        base = path.rsplit("/", 1)[-1].rsplit(".", 1)[0]
-        if LOGO_SKIP.search(base):
+        name = path.rsplit("/", 1)[-1]
+        base = name.rsplit(".", 1)[0]
+        if _skip_image(base):
             continue
-        core = re.sub(r"(logo|icon|thumb|marquee)", "", _slug(base))
-        named = len(core) >= 3 and (core in app_slug or app_slug in core)
-        if shared and not named:
+        named = _image_named(name, app)
+        # A plain logo.png / icon.png is the folder's own, fine for all its apps
+        generic = _image_core(name) == ""
+        if shared and not (named or generic):
             continue
         score = 4 * named + _logo_score(base) + ("/extra/" in path) - ("marquee" in base.lower())
         if score > best_score:
@@ -1952,17 +2246,24 @@ def _download_logo(url: str) -> str:
 def _find_logo(app: str) -> str:
     """Download the app's logo and return its file, or "" when there is none.
     A logo the app list or installer names that turns out missing or not an
-    image falls back to the next way of finding one."""
-    for finder in (_listed_logo_url, _installer_logo_url, _repo_logo_url):
+    image falls back to the next way of finding one. If one failed to
+    download and nothing else turned up, this raises instead of returning "",
+    so the app is looked up again next time rather than remembered as having
+    no logo (a file just added can 404 for a while)."""
+    failed = None
+    for finder in (_listed_logo_url, _installer_logo_url, _repo_logo_url,
+                   lambda a: _installer_logo_url(a, last_resort=True)):
         url = finder(app)
         if not url:
             continue
         try:
             path = _download_logo(url)
-        except urllib.error.HTTPError:
-            path = ""
+        except urllib.error.HTTPError as e:
+            path, failed = "", e
         if path:
             return path
+    if failed is not None:
+        raise failed
     return ""
 
 
@@ -1981,6 +2282,10 @@ def _logo_worker():
             continue
         with _logo_lock:
             _logo_index[app] = path
+            if path:
+                _logo_misses.pop(app, None)
+            else:
+                _logo_misses[app] = time.time()
         _save_logo_index()
 
 
@@ -2028,17 +2333,19 @@ def draw_app_icon(surf, rect, key: str, font, align_left: bool = False):
             square.center = rect.center
         draw_monogram(surf, square, key, font)
         return
-    pygame.draw.rect(surf, (16, 22, 30), rect, border_radius=max(4, side // 5))
+    pygame.draw.rect(surf, LOGO_PANEL, rect, border_radius=max(4, side // 5))
     surf.blit(logo, logo.get_rect(center=rect.center))
 
 
 def draw_check_badge(surf, center, radius: int, fill):
-    """A filled circle with a white tick, for installed or selected apps."""
+    """A filled circle with a tick, for installed or selected apps. White,
+    or dark on a light theme's accent."""
     pygame.draw.circle(surf, fill, center, radius)
     cx, cy = center
     w = max(2, radius // 4)
     pts = [(cx - radius * 0.45, cy), (cx - radius * 0.1, cy + radius * 0.35), (cx + radius * 0.5, cy - radius * 0.35)]
-    pygame.draw.lines(surf, (255, 255, 255), False, [(int(x), int(y)) for x, y in pts], w)
+    tick = ON_ACCENT if tuple(fill) == tuple(ACCENT) and _luminance(ACCENT) > 0.4 else (255, 255, 255)
+    pygame.draw.lines(surf, tick, False, [(int(x), int(y)) for x, y in pts], w)
 
 
 def draw_cross_badge(surf, center, radius: int, fill):
@@ -2151,6 +2458,11 @@ def draw_icon(surf, kind: str, center, size: int, color):
             pygame.draw.line(surf, color, p1, p2, w * 2)
         pygame.draw.circle(surf, color, (cx, cy), int(radius), w)
         pygame.draw.circle(surf, color, (cx, cy), max(2, int(radius * 0.4)), w)
+    elif kind == "doctor":
+        # medical cross
+        a, b = 0.24, 0.8
+        pts = [(-a, -b), (a, -b), (a, -a), (b, -a), (b, a), (a, a), (a, b), (-a, b), (-a, a), (-b, a), (-b, -a), (-a, -a)]
+        pygame.draw.polygon(surf, color, [P(x, y) for x, y in pts], w)
     elif kind == "power":
         r = pygame.Rect(0, 0, int(size * 0.76), int(size * 0.76))
         r.center = (cx, cy + int(size * 0.04))
@@ -2195,7 +2507,7 @@ def draw_footer(surf, hints: str, status: str = "") -> int:
     bar = pygame.Surface((W, h), pygame.SRCALPHA)
     bar.fill((*FOOTER_BG, 215))
     surf.blit(bar, (0, H - h))
-    pygame.draw.line(surf, (34, 45, 58), (0, H - h), (W, H - h), 1)
+    pygame.draw.line(surf, LINE, (0, H - h), (W, H - h), 1)
     font = UI_FONTS["body"]
     y = H - h + (h - font.get_height()) // 2
     # Measure the hints off-screen first so they can be right-aligned
@@ -2247,7 +2559,7 @@ def draw_screen_header(title: str, subtitle: str = "") -> int:
 def draw_toast(message: str):
     """A short message in an accent pill at the top-right of the screen."""
     f = UI_FONTS
-    img = f["body"].render(message, True, FG)
+    img = f["body"].render(message, True, ON_ACCENT)
     chip = pygame.Rect(0, 0, img.get_width() + S(28), img.get_height() + S(14))
     chip.topright = (W - S(48), S(34))
     pygame.draw.rect(screen, ACCENT, chip, border_radius=chip.h // 2)
@@ -2273,7 +2585,7 @@ def draw_list_row(rect, selected: bool, title: str, subtitle: str = "", right_te
     x = rect.x + S(20)
     if icon:
         isz = min(S(30), rect.h - S(20))
-        draw_icon(screen, icon, (x + isz // 2, rect.centery), isz, accent if selected else (172, 184, 198))
+        draw_icon(screen, icon, (x + isz // 2, rect.centery), isz, accent if selected else ICON_IDLE)
         x += isz + S(16)
     right_w = 0
     if current:
@@ -2347,8 +2659,8 @@ def draw_dialog_backdrop(dialog):
 
 def draw_dialog_panel(rect, accent=None):
     """The dialog box itself: a raised panel with a thin border."""
-    draw_tile(screen, rect, radius=S(20), fill=(24, 31, 41))
-    pygame.draw.rect(screen, accent or (48, 62, 80), rect, width=max(1, S(2)), border_radius=S(20))
+    draw_tile(screen, rect, radius=S(20), fill=DIALOG_FILL)
+    pygame.draw.rect(screen, accent or DIALOG_BORDER, rect, width=max(1, S(2)), border_radius=S(20))
 
 
 def draw_app_tile(surf, rect, key: str, selected: bool, checked: bool, installed: bool):
@@ -2392,7 +2704,7 @@ def draw_app_details(surf, panel, key: str):
         chip = draw_chip(surf, t("installed"), f["small"], (chip_x, y), (196, 245, 218), (24, 82, 54))
         chip_x = chip.right + S(8)
     if any(k == key for k, _cmd in INSTALL_QUEUE):
-        chip = draw_chip(surf, t("queued"), f["small"], (chip_x, y), (205, 230, 255), (26, 70, 120))
+        chip = draw_chip(surf, t("queued"), f["small"], (chip_x, y), CHIP_FG, CHIP_BG)
         chip_x = chip.right + S(8)
     if SELECTED_APPS.get(key, False):
         badge_r = (f["small"].get_height() + S(8)) // 2
@@ -2417,7 +2729,7 @@ def draw_app_details(surf, panel, key: str):
     line_h = f["body"].get_height() + S(4)
     max_lines = max(0, (panel.bottom - pad - y) // line_h)
     for line in wrap(DESCRIPTIONS.get(key, ""), inner_w, f["body"])[:max_lines]:
-        draw_text(surf, line, f["body"], (196, 206, 218), (x, y))
+        draw_text(surf, line, f["body"], TEXT_SOFT, (x, y))
         y += line_h
 
 # ------------------------------
@@ -2782,6 +3094,9 @@ class MenuScreen(BaseScreen):
         if name == t("updater"):
             push_screen(UpdaterScreen())
             return
+        if name == t("doctor"):
+            push_screen(RunListScreen([(name, DOCTOR_CMD)], title=name))
+            return
         # category -> check list screen
         english_name = category_map.get(name, name)
         if english_name in CATEGORIES:
@@ -2857,8 +3172,9 @@ class MenuScreen(BaseScreen):
         self.rects = rects
 
         icons = dict(HOME_ICONS)
-        icons.update({"Custom Wine": "wine", "Updater": "update", "Settings": "gear", "Exit": "power"})
-        special = {t("custom_wine"): "Custom Wine", t("updater"): "Updater", t("settings"): "Settings", t("exit"): "Exit"}
+        icons.update({"Custom Wine": "wine", "Updater": "update", "Doctor": "doctor", "Settings": "gear", "Exit": "power"})
+        special = {t("custom_wine"): "Custom Wine", t("updater"): "Updater", t("doctor"): "Doctor",
+                   t("settings"): "Settings", t("exit"): "Exit"}
 
         # Selected tile last, so its enlarged outline sits on top of its neighbours
         for i in [i for i in range(len(self.items)) if i != self.idx] + [self.idx]:
@@ -2868,7 +3184,7 @@ class MenuScreen(BaseScreen):
             draw_tile(screen, rect, selected)
             english = category_map.get(name, special.get(name, name))
             kind = icons.get(english, "")
-            icon_color = ACCENT if selected else (172, 184, 198)
+            icon_color = ACCENT if selected else ICON_IDLE
             if english == "Exit" and selected:
                 icon_color = (240, 96, 96)
             if i in big:
@@ -2881,7 +3197,7 @@ class MenuScreen(BaseScreen):
                     inst, total = self.stats['category_stats'][english]
                     count = f["small"].render(f"{inst} / {total}", True, SUCCESS if inst else MUTED)
                     bar = pygame.Rect(rect.x + pad, rect.bottom - S(28), rect.w - 2 * pad - count.get_width() - S(12), S(5))
-                    pygame.draw.rect(screen, (44, 58, 74), bar, border_radius=bar.h // 2)
+                    pygame.draw.rect(screen, TRACK, bar, border_radius=bar.h // 2)
                     if total and inst:
                         done = bar.copy()
                         done.w = max(bar.h, int(bar.w * inst / total))
@@ -2976,19 +3292,19 @@ class ConfirmDialog(BaseScreen):
         for line in lines:
             if msg_y + line_h > button_y - S(12):
                 break  # only on a screen too small for the whole message
-            draw_text(screen, line, f["body"], (196, 206, 218), (dialog_x + S(30), msg_y))
+            draw_text(screen, line, f["body"], TEXT_SOFT, (dialog_x + S(30), msg_y))
             msg_y += line_h
 
         for n, (label, color) in enumerate(((t("yes"), ACCENT), (t("no"), (220, 90, 90)))):
             rect = pygame.Rect(0, button_y, button_w, button_h)
             rect.centerx = dialog_x + dialog_w // 2 + (2 * n - 1) * (button_w // 2 + S(12))
             pygame.draw.rect(screen, color if self.selected == n else CARD_HI, rect, border_radius=button_h // 2)
-            img = f["tile"].render(label, True, FG)
+            img = f["tile"].render(label, True, ON_ACCENT if n == 0 and self.selected == n else FG)
             screen.blit(img, img.get_rect(center=rect.center))
 
 
 class InfoDialog(BaseScreen):
-    border_color = ACCENT  # the dialog's border and OK button
+    border_color = None  # the dialog's border and OK button; None: the theme's accent
 
     def __init__(self, title: str, message: List[str], on_close=None):
         self.title = title
@@ -3024,14 +3340,14 @@ class InfoDialog(BaseScreen):
         dialog_x = (W - dialog_w) // 2
         dialog_y = (H - dialog_h) // 2
         dialog_rect = pygame.Rect(dialog_x, dialog_y, dialog_w, dialog_h)
-        draw_dialog_panel(dialog_rect, self.border_color)
+        draw_dialog_panel(dialog_rect, self.border_color or ACCENT)
 
         draw_text(screen, fit_text(self.title, UI_FONTS["hero"], dialog_w - S(60)), UI_FONTS["hero"], FG,
                   (dialog_x + S(30), dialog_y + S(28)))
 
         # Message box area
         msg_rect = pygame.Rect(dialog_x + S(30), dialog_y + S(90), dialog_w - S(60), dialog_h - S(160))
-        pygame.draw.rect(screen, (17, 23, 31), msg_rect, border_radius=10)
+        pygame.draw.rect(screen, PANEL_DARK, msg_rect, border_radius=10)
 
         # Render multi-line text with wrapping
         y = msg_rect.y + S(10)
@@ -3042,14 +3358,14 @@ class InfoDialog(BaseScreen):
             for ln in wrap(raw_line, msg_rect.w - S(20), FONT):
                 if y > msg_rect.bottom - S(20):
                     break
-                draw_text(screen, ln, FONT, (210, 215, 225), (msg_rect.x + S(10), y))
+                draw_text(screen, ln, FONT, TEXT_MSG, (msg_rect.x + S(10), y))
                 y += S(22)
 
         # OK button
         btn_w, btn_h = S(120), S(45)
         btn_rect = pygame.Rect(dialog_x + (dialog_w - btn_w)//2, dialog_y + dialog_h - S(60), btn_w, btn_h)
-        pygame.draw.rect(screen, self.border_color, btn_rect, border_radius=btn_h // 2)
-        ok_img = UI_FONTS["tile"].render(t("ok"), True, FG)
+        pygame.draw.rect(screen, self.border_color or ACCENT, btn_rect, border_radius=btn_h // 2)
+        ok_img = UI_FONTS["tile"].render(t("ok"), True, FG if self.border_color else ON_ACCENT)
         screen.blit(ok_img, ok_img.get_rect(center=btn_rect.center))
 
 
@@ -3087,7 +3403,7 @@ class ChangelogDialog(BaseScreen):
 
         # Changelog content area
         msg_rect = pygame.Rect(dialog_x + S(30), dialog_y + S(90), dialog_w - S(60), dialog_h - S(160))
-        pygame.draw.rect(screen, (17, 23, 31), msg_rect, border_radius=10)
+        pygame.draw.rect(screen, PANEL_DARK, msg_rect, border_radius=10)
 
         # Render changelog text with wrapping
         y = msg_rect.y + S(15)
@@ -3098,14 +3414,14 @@ class ChangelogDialog(BaseScreen):
             for ln in wrap(raw_line, msg_rect.w - S(20), FONT):
                 if y > msg_rect.bottom - S(20):
                     break
-                draw_text(screen, ln, FONT, (210, 215, 225), (msg_rect.x + S(10), y))
+                draw_text(screen, ln, FONT, TEXT_MSG, (msg_rect.x + S(10), y))
                 y += S(22)
 
         # Close button
         btn_w, btn_h = S(120), S(45)
         btn_rect = pygame.Rect(dialog_x + (dialog_w - btn_w)//2, dialog_y + dialog_h - S(60), btn_w, btn_h)
         pygame.draw.rect(screen, ACCENT, btn_rect, border_radius=btn_h // 2)
-        ok_img = UI_FONTS["tile"].render(t("ok"), True, FG)
+        ok_img = UI_FONTS["tile"].render(t("ok"), True, ON_ACCENT)
         screen.blit(ok_img, ok_img.get_rect(center=btn_rect.center))
 
 
@@ -3238,7 +3554,7 @@ class InteractiveDialog(BaseScreen):
         max_msg_h = dialog_h - S(80) - S(50) - S(30) - min(len(self.options), 3) * S(50)
         msg_h = max(S(120), min(needed_h, max_msg_h))
         msg_rect = pygame.Rect(dialog_x + S(30), msg_y, dialog_w - S(60), msg_h)
-        pygame.draw.rect(screen, (17, 23, 31), msg_rect, border_radius=10)
+        pygame.draw.rect(screen, PANEL_DARK, msg_rect, border_radius=10)
 
         # Render message text
         y = msg_rect.y + S(10)
@@ -3249,7 +3565,7 @@ class InteractiveDialog(BaseScreen):
             for ln in wrap(raw_line, msg_rect.w - S(20), FONT):
                 if y > msg_rect.bottom - S(20):
                     break
-                draw_text(screen, ln, FONT, (210, 215, 225), (msg_rect.x + S(10), y))
+                draw_text(screen, ln, FONT, TEXT_MSG, (msg_rect.x + S(10), y))
                 y += S(22)
 
         # Hints
@@ -3287,7 +3603,7 @@ class InteractiveDialog(BaseScreen):
                 pygame.draw.rect(screen, SELECT, opt_rect, border_radius=8)
                 pygame.draw.rect(screen, ACCENT, opt_rect, width=3, border_radius=8)
             else:
-                pygame.draw.rect(screen, (17, 23, 31), opt_rect, border_radius=8)
+                pygame.draw.rect(screen, PANEL_DARK, opt_rect, border_radius=8)
 
             # Draw checkbox for checklist mode
             text_x = opt_rect.x + S(15)
@@ -3432,7 +3748,7 @@ class MenuSelectionDialog(BaseScreen):
                 pygame.draw.rect(screen, SELECT, opt_rect, border_radius=8)
                 pygame.draw.rect(screen, ACCENT, opt_rect, width=3, border_radius=8)
             else:
-                pygame.draw.rect(screen, (17, 23, 31), opt_rect, border_radius=8)
+                pygame.draw.rect(screen, PANEL_DARK, opt_rect, border_radius=8)
 
             draw_text(screen, label, FONT, FG, (opt_rect.x + S(15), opt_rect.y + S(12)))
 
@@ -3663,7 +3979,7 @@ class ChecklistScreen(BaseScreen):
                   f["body"], MUTED, (margin, sub_y))
         current_time = pygame.time.get_ticks() / 1000.0
         if self.queue_message and (current_time - self.queue_message_time) < 2.0:
-            img = f["body"].render(self.queue_message, True, FG)
+            img = f["body"].render(self.queue_message, True, ON_ACCENT)
             chip = pygame.Rect(0, 0, img.get_width() + S(28), img.get_height() + S(14))
             chip.topright = (W - margin, top_y + S(6))
             pygame.draw.rect(screen, ACCENT, chip, border_radius=chip.h // 2)
@@ -3902,13 +4218,13 @@ class GlobalSearchScreen(BaseScreen):
                 lx = rect.x + S(48)
                 screen.blit(label, (lx, rect.centery - label.get_height() // 2))
                 # Count badge, then a line to the right edge
-                img = f["small"].render(str(count), True, FG)
+                img = f["small"].render(str(count), True, ON_ACCENT if selected else FG)
                 chip = pygame.Rect(0, 0, max(img.get_width() + S(16), img.get_height() + S(8)), img.get_height() + S(8))
                 chip.midleft = (lx + label.get_width() + S(12), rect.centery)
                 pygame.draw.rect(screen, ACCENT if selected else CARD_HI, chip, border_radius=chip.h // 2)
                 screen.blit(img, img.get_rect(center=chip.center))
                 if chip.right + S(16) < rect.right - S(20):
-                    pygame.draw.line(screen, (44, 58, 74), (chip.right + S(16), rect.centery),
+                    pygame.draw.line(screen, TRACK, (chip.right + S(16), rect.centery),
                                      (rect.right - S(20), rect.centery), max(1, S(1)))
                 continue
             key = item[1]
@@ -3948,7 +4264,7 @@ class NoResultsScreen(BaseScreen):
         draw_screen_header(t("search_results"))
         footer_h = S(54)
         mid = (H - footer_h) // 2
-        draw_icon(screen, "search", (W // 2, mid - S(70)), S(84), (92, 108, 126))
+        draw_icon(screen, "search", (W // 2, mid - S(70)), S(84), TEXT_FAINT)
         title = fit_text(f"{t('no_addons_found')} '{self.query}'", f["hero"], W - S(96))
         img = f["hero"].render(title, True, FG)
         screen.blit(img, img.get_rect(midtop=(W // 2, mid)))
@@ -4068,12 +4384,12 @@ class QueueScreen(BaseScreen):
                 selected = i == self.idx
                 if selected:
                     rect = rect.inflate(S(8), S(8))
-                draw_tile(screen, rect, selected, radius=S(12), fill=ACCENT if selected else (30, 64, 104))
+                draw_tile(screen, rect, selected, radius=S(12), fill=ACCENT if selected else QUEUE_IDLE)
                 label = f"{t('start_install')} ({len(INSTALL_QUEUE)} {t('items_lowercase')})"
-                img = f["tile"].render(label, True, (255, 255, 255))
+                img = f["tile"].render(label, True, ON_ACCENT if selected else FG)
                 tri = S(14)
                 cx = rect.centerx - (img.get_width() + tri + S(14)) // 2
-                pygame.draw.polygon(screen, (255, 255, 255),
+                pygame.draw.polygon(screen, ON_ACCENT if selected else FG,
                                     [(cx, rect.centery - tri // 2 - S(2)), (cx, rect.centery + tri // 2 + S(2)), (cx + tri, rect.centery)])
                 screen.blit(img, (cx + tri + S(14), rect.centery - img.get_height() // 2))
 
@@ -4405,8 +4721,9 @@ export -f desktop
                         # Extract app name (remove " (Uninstall)" suffix)
                         app_name = job_name.replace(" (Uninstall)", "")
                         mark_uninstalled(app_name)
-                else:
-                    # Regular install - mark as installed
+                elif job_name != t("doctor"):
+                    # Regular install - mark as installed (BUA Doctor is a
+                    # check-up run from the main screen, not an add-on)
                     mark_installed(job_name, success)
                 # If the installer emitted a dialog message, show it as an in-app message box
                 if self.runner.last_dialog_title or self.runner.last_dialog_text:
@@ -4450,7 +4767,7 @@ export -f desktop
             top = draw_screen_header(t("installation_log"))
             draw_footer(screen, f"X={t('hint_hide_log')} | B={t('hint_return')}")
             log_rect = pygame.Rect(margin, top, W - 2 * margin, H - S(54) - S(16) - top)
-            draw_tile(screen, log_rect, radius=S(14), fill=(14, 19, 26))
+            draw_tile(screen, log_rect, radius=S(14), fill=FIELD)
             line_h = f["small"].get_height() + S(4)
             rows = max(1, (log_rect.h - S(24)) // line_h)
             with self.runner.lock:
@@ -4465,7 +4782,7 @@ export -f desktop
                     view.extend(wrap(ln, log_rect.w - S(32), f["small"]))
             y = log_rect.y + S(12)
             for ln in view[-rows:]:
-                draw_text(screen, ln, f["small"], (196, 206, 218), (log_rect.x + S(16), y))
+                draw_text(screen, ln, f["small"], TEXT_SOFT, (log_rect.x + S(16), y))
                 y += line_h
             return
 
@@ -4477,8 +4794,11 @@ export -f desktop
             name = self.jobs[self.current][0]
             status_text = f"{job_verb(name)} {completed + 1} / {total_jobs}: {job_label(name)}"
         elif self.all_finished:
-            # "All installations complete!" is wrong after uninstalls
-            if all(name.endswith(UNINSTALL_SUFFIX) for name, _cmd in self.jobs):
+            if fail_count and not success_count:
+                status_text = t("failed")
+            elif fail_count:
+                status_text = f"{success_count} {t('succeeded')}, {fail_count} {t('failed')}"
+            elif all(name.endswith(UNINSTALL_SUFFIX) for name, _cmd in self.jobs):
                 status_text = t("completed")
             else:
                 status_text = t("all_complete")
@@ -4857,7 +5177,7 @@ class KonamiCodeScreen(BaseScreen):
             y += S(30)
 
         # The code, with the steps entered so far highlighted
-        steps = [self._step_surface(step, FG if i < self.progress else MUTED)
+        steps = [self._step_surface(step, ON_ACCENT if i < self.progress else MUTED)
                  for i, step in enumerate(KONAMI_CODE)]
         gap = S(10)
         row_h = max(s.get_height() for s in steps)
@@ -5257,7 +5577,7 @@ class OnScreenKeyboard:
 
         # Search box with a blinking cursor
         field = pygame.Rect(x, y, keys_w, field_h)
-        pygame.draw.rect(surf, (14, 19, 26), field, border_radius=S(14))
+        pygame.draw.rect(surf, FIELD, field, border_radius=S(14))
         pygame.draw.rect(surf, ACCENT, field, width=max(2, S(2)), border_radius=S(14))
         fisz = S(26)
         draw_icon(surf, "search", (field.x + S(22) + fisz // 2, field.centery), fisz, MUTED)
@@ -5269,7 +5589,7 @@ class OnScreenKeyboard:
                 shown = shown[1:]  # keep the end of a long text in view
             img = f["hero"].render(shown, True, FG)
         else:
-            img = f["hero"].render(fit_text(t("search_placeholder"), f["hero"], text_w), True, (92, 108, 126))
+            img = f["hero"].render(fit_text(t("search_placeholder"), f["hero"], text_w), True, TEXT_FAINT)
         surf.blit(img, (tx, field.centery - img.get_height() // 2))
         if pygame.time.get_ticks() // 530 % 2 == 0:
             cx = tx + (img.get_width() + S(3) if current_text else 0)
@@ -5302,9 +5622,9 @@ class OnScreenKeyboard:
                 continue
             if key == "ENTER":
                 isz = S(22)
-                label = f["tile"].render(t("search"), True, FG)
+                label = f["tile"].render(t("search"), True, ON_ACCENT)
                 lx = rect.centerx - (isz + S(10) + label.get_width()) // 2
-                draw_icon(surf, "search", (lx + isz // 2, rect.centery), isz, FG)
+                draw_icon(surf, "search", (lx + isz // 2, rect.centery), isz, ON_ACCENT)
                 surf.blit(label, (lx + isz + S(10), rect.centery - label.get_height() // 2))
                 continue
             text = t("key_space") if key == "SPACE" else key
@@ -5331,6 +5651,7 @@ def get_settings_items() -> List[Tuple[str, str]]:
         (t("configure_buttons"), t("configure_buttons_desc")),
         (t("language"), t("language_desc")),
         (t("cards_per_page"), t("cards_per_page_desc")),
+        (t("theme"), t("theme_desc")),
         (t("uninstall_bua"), t("uninstall_bua_desc")),
     ]
 
@@ -5384,6 +5705,8 @@ class SettingsScreen(BaseScreen):
             push_screen(LanguageScreen())
         elif name == t("cards_per_page"):
             push_screen(CardsPerPageScreen())
+        elif name == t("theme"):
+            push_screen(ThemeScreen())
         elif name == t("uninstall_bua"):
             push_screen(BuaUninstallInfoScreen())
 
@@ -5396,6 +5719,7 @@ class SettingsScreen(BaseScreen):
             t("configure_buttons"): "gear",
             t("language"): "globe",
             t("cards_per_page"): "windows",
+            t("theme"): "monitor",
             t("uninstall_bua"): "trash",
         }
         pitch, row_h = S(84), S(74)
@@ -5643,6 +5967,79 @@ class CardsPerPageScreen(BaseScreen):
             draw_list_row(rect, i == self.idx, label, current=value == CARDS_PER_PAGE)
 
 
+class ThemeScreen(BaseScreen):
+    """Settings > Theme. Moving through the list previews each theme; A keeps
+    it, B puts the saved one back."""
+
+    def __init__(self):
+        self.options = list(THEMES)
+        self.saved = THEME
+        self.idx = self.options.index(THEME) if THEME in self.options else 0
+
+    def move(self, step: int):
+        self.idx = (self.idx + step) % len(self.options)
+        apply_theme(self.options[self.idx])
+
+    def leave(self):
+        if THEME != self.saved:
+            apply_theme(self.saved)
+        pop_screen()
+
+    def handle(self, events):
+        # Process analog stick for navigation (arcade cabinet support)
+        analog_v, _analog_h = process_analog_navigation(events)
+        if analog_v in (1, -1):
+            self.move(analog_v)
+
+        for e in events:
+            if e.type == pygame.QUIT:
+                clean_exit(0)
+            if e.type == pygame.KEYDOWN:
+                if e.key in (pygame.K_ESCAPE,):
+                    self.leave(); return
+                if e.key in (pygame.K_DOWN,):
+                    self.move(1)
+                if e.key in (pygame.K_UP,):
+                    self.move(-1)
+                if e.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                    self.apply_choice()
+            if e.type == pygame.JOYHATMOTION:
+                _x, y = e.value
+                if y == -1:
+                    self.move(1)
+                elif y == 1:
+                    self.move(-1)
+            if e.type == pygame.JOYBUTTONDOWN:
+                if e.button in (BTN_A, BTN_START):
+                    self.apply_choice()
+                if e.button in (BTN_B, BTN_BACK):
+                    self.leave(); return
+
+    def apply_choice(self):
+        name = self.options[self.idx]
+        apply_theme(name)
+        save_theme(name)
+        self.saved = name
+        push_screen(InfoDialog(t("settings_title"), [f"{t('theme')}: {t('theme_' + name)}"]))
+
+    def draw(self):
+        draw_background(screen)
+        top = draw_screen_header(t("theme"), f"{t('current')}: {t('theme_' + self.saved)}")
+        draw_footer(screen, f"A={t('hint_select')} | B={t('hint_return')} | Back={t('hint_back_settings')}")
+        pitch, row_h = S(68), S(58)
+        first, rows = list_window(len(self.options), self.idx, top, pitch)
+        for i in range(first, min(len(self.options), first + rows)):
+            name = self.options[i]
+            rect = pygame.Rect(S(48), top + (i - first) * pitch, W - 2 * S(48), row_h)
+            current = name == self.saved
+            draw_list_row(rect, i == self.idx, t("theme_" + name), current=current)
+            # A swatch of the theme's accent, left of the tick
+            r = S(13)
+            cx = rect.right - S(20) - r - (2 * S(12) + S(16) if current else 0)
+            pygame.draw.circle(screen, THEMES[name], (cx, rect.centery), r)
+            pygame.draw.circle(screen, MUTED, (cx, rect.centery), r, max(1, S(2)))
+
+
 class ResolutionScreen(BaseScreen):
     def __init__(self):
         # Common resolution options (including CRT resolutions)
@@ -5819,7 +6216,7 @@ def main():
             try:
                 top = SCREENS[-1] if SCREENS else None
                 # Not over Settings itself, or over a running BUA uninstall
-                if not isinstance(top, (SettingsScreen, ControllerLayoutScreen, BuaUninstallRunScreen)):
+                if not isinstance(top, (SettingsScreen, ControllerLayoutScreen, ThemeScreen, BuaUninstallRunScreen)):
                     push_screen(SettingsScreen())
                 # Filter out Back button events so Settings doesn't immediately close
                 events = [e for e in events if not (
@@ -5848,17 +6245,23 @@ def play_splash_and_load():
     loading_complete = threading.Event()
 
     def load_in_background():
-        """Load translations and assets in background."""
+        """Load the app list, translations and assets in background."""
+        # The app list downloads alongside the translations and assets
+        app_list_thread = threading.Thread(target=load_app_tables, daemon=True)
+        app_list_thread.start()
         try:
             # Load translations
             load_language()
             # Load cards per page preference
             load_saved_cards_per_page()
+            # Load the color theme (before the background is built)
+            load_saved_theme()
             # Load assets (images, icons)
             init_assets()
         except Exception as e:
             print(f"[BUA] Error loading assets: {e}")
         finally:
+            app_list_thread.join()
             loading_complete.set()
 
     print("[BUA] Loading assets in background...")

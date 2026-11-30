@@ -24,6 +24,8 @@
   "custom_wine_desc": "Scarica versioni Wine/Proton",
   "updater": "Programma di aggiornamento",
   "updater_desc": "Aggiorna/Disinstalla componenti aggiuntivi installati",
+  "doctor": "BUA Doctor",
+  "doctor_desc": "Trova e risolvi i problemi dei componenti aggiuntivi installati",
   "settings": "Impostazioni",
   "settings_desc": "Configura layout controller e opzioni",
   "exit": "Esci",
@@ -162,5 +164,16 @@
   "resolution_desc": "Cambia la risoluzione dell'interfaccia",
 
   "cards_per_page": "Schede per Pagina",
-  "cards_per_page_desc": "Imposta quante schede mostrare nei menu (Auto/3/4/5/6/7/8/10)"
+  "cards_per_page_desc": "Imposta quante schede mostrare nei menu (Auto/3/4/5/6/7/8/10)",
+  "theme": "Tema",
+  "theme_desc": "Cambia la tavolozza dei colori di BUA",
+  "theme_blue": "Blu",
+  "theme_green": "Verde",
+  "theme_red": "Rosso",
+  "theme_orange": "Arancione",
+  "theme_pink": "Rosa",
+  "theme_purple": "Viola",
+  "theme_yellow": "Giallo",
+  "theme_gray": "Grigio",
+  "theme_white": "Bianco"
 }

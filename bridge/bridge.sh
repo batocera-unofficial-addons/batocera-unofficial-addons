@@ -27,11 +27,11 @@ case "$arch" in
         SUFFIX="AppImage"
         ;;
     aarch64)
-        echo "No ARM64 AppImage available for ${APPNAME}. Exiting."
+        dialog --title "$APPNAME" --msgbox "No ARM64 AppImage available for ${APPNAME}. Exiting." 8 60
         exit 1
         ;;
     *)
-        echo "Unsupported architecture: $arch. Exiting."
+        dialog --title "$APPNAME" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
         exit 1
         ;;
 esac
@@ -41,13 +41,13 @@ APPIMAGE_URL=$(curl -s "$REPO_API_URL" | grep "browser_download_url" | grep -i "
 
 # Validate the download URL
 if [[ -z "$APPIMAGE_URL" ]]; then
-    echo "❌ Could not find a valid AppImage URL for ${APPNAME}."
+    dialog --title "$APPNAME" --msgbox "Could not find a valid AppImage URL for ${APPNAME}." 8 60
     exit 1
 fi
 
 # Download the AppImage
 if ! wget -q --show-progress -O "$ADDONS_DIR/${APPNAME,,}/${APPNAME,,}.AppImage" "$APPIMAGE_URL"; then
-    echo "❌ Failed to download ${APPNAME} AppImage. Exiting."
+    dialog --title "$APPNAME" --msgbox "Failed to download ${APPNAME} AppImage. Exiting." 8 60
     exit 1
 fi
 chmod a+x "$ADDONS_DIR/${APPNAME,,}/${APPNAME,,}.AppImage"
@@ -82,9 +82,13 @@ fi
 EOF
 chmod +x "${APP_CONFIG_DIR}/restore_desktop_entry.sh"
 
-# Register restore script in custom.sh if not already present
-if ! grep -q "${APP_CONFIG_DIR}/restore_desktop_entry.sh" "$CUSTOM_SCRIPT"; then
+# Register the restore script in custom.sh, which Batocera runs at boot
+# (on Batocera 43 and later through BUA's custom_service_handler service).
+# /usr/share/applications is not persistent, so the entry is copied back each boot.
+[ -f "$CUSTOM_SCRIPT" ] || echo "#!/bin/bash" > "$CUSTOM_SCRIPT"
+if ! grep -qF "${APP_CONFIG_DIR}/restore_desktop_entry.sh" "$CUSTOM_SCRIPT"; then
     echo "\"${APP_CONFIG_DIR}/restore_desktop_entry.sh\" &" >> "$CUSTOM_SCRIPT"
 fi
+chmod a+x "$CUSTOM_SCRIPT"
 
 echo "✅ ${APPNAME} setup complete with --no-sandbox."

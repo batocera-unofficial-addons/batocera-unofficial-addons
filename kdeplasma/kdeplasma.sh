@@ -19,15 +19,13 @@ base_url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addo
 log_file="/userdata/system/logs/kdeplasma-install.log"
 
 fail() {
-    echo "$1"
+    dialog --title "$APPNAME" --msgbox "$1" 10 60
     exit 1
 }
 
-# Checks: x86_64, Batocera 44 or later, running its Wayland desktop (labwc)
+# Checks: x86_64, running Wayland desktop (labwc)
 [ "$(uname -m)" = "x86_64" ] || fail "KDE Plasma Desktop is for x86_64 machines. This one is $(uname -m)."
-major=$(batocera-version 2>/dev/null | grep -o '^[0-9]*')
-[ -n "$major" ] && [ "$major" -ge 44 ] || fail "KDE Plasma Desktop needs Batocera 44 or later."
-pgrep -x labwc >/dev/null || fail "KDE Plasma Desktop needs Batocera's Wayland desktop (labwc), which is not running."
+pgrep -x labwc >/dev/null || fail "KDE Plasma Desktop needs Batocera's Wayland desktop (labwc), which is not running.\n\nTry Native Desktop instead."
 free_kb=$(df -Pk /userdata | awk 'NR==2 {print $4}')
 if [ ! -d "$install_dir/rootfs/usr" ] && [ "${free_kb:-0}" -lt 8000000 ]; then
     fail "KDE Plasma Desktop needs about 8 GB of free space on /userdata to install."
@@ -54,14 +52,37 @@ bash "$install_dir/kdeplasma-build.sh" 2>&1 | tee "$log_file"
 [ "${PIPESTATUS[0]}" -eq 0 ] || fail "Installing Plasma failed. See $log_file"
 
 # F1 opens Plasma: a Batocera service, enabled at boot. The last desktop
-# installed gets F1, so the Light Desktop's service is stopped and switched
-# off (the Light Desktop itself stays installed and opens from Ports).
+# installed gets F1, so the Native Wayland Desktop's service is stopped and
+# switched off (the Native Wayland Desktop itself stays installed and opens from Ports).
 echo "Setting up F1..."
-if [ -f /userdata/system/services/lightdesktop ]; then
-    bash /userdata/system/services/lightdesktop stop >/dev/null 2>&1
-    batocera-services disable lightdesktop >/dev/null 2>&1
-    echo "F1 now opens KDE Plasma instead of the Light Desktop (the Light Desktop is still in Ports)."
+# Older desktops (Light Desktop, Desktop for Batocera and its DRL services
+# "desktop" and "desktop_drl") are X11-only or replaced, and their services
+# take F1 at boot in ways Plasma's bind mount cannot override. They are removed
+# with the same cleanup the Native Desktop uses; the Docker "Desktop" add-on
+# is never touched.
+cleanup_script=$(mktemp)
+if curl -fsSL -o "$cleanup_script" "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/native-desktop/native-desktop-legacy-cleanup.sh"; then
+    bash "$cleanup_script" install
+else
+    echo "Could not download the cleanup for older desktops; skipped."
 fi
+rm -f "$cleanup_script"
+# The Native X11 Desktop cannot run on Wayland, but /userdata survives a switch
+# from the X11 image and its service would still take F1 at boot: switch it off
+for svc in native_x11_desktop native-x11-desktop; do
+  if [ -f "/userdata/system/services/$svc" ]; then
+    bash "/userdata/system/services/$svc" stop >/dev/null 2>&1
+    batocera-services disable "$svc" >/dev/null 2>&1
+  fi
+done
+# (native-wayland-desktop is its service name from before hyphens were dropped)
+for svc in native_wayland_desktop native-wayland-desktop; do
+  if [ -f "/userdata/system/services/$svc" ]; then
+    bash "/userdata/system/services/$svc" stop >/dev/null 2>&1
+    batocera-services disable "$svc" >/dev/null 2>&1
+    echo "F1 now opens KDE Plasma instead of the Native Wayland Desktop (the Native Wayland Desktop is still in Ports)."
+  fi
+done
 mkdir -p /userdata/system/services
 cp -f "$install_dir/kdeplasma-service" "$service_file"
 chmod +x "$service_file"

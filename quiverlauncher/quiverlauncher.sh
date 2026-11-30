@@ -35,16 +35,16 @@ elif [ "$arch" == "aarch64" ]; then
     if [ -n "$ARM_SUFFIX" ]; then
         appimage_url=$(curl -s https://api.github.com/repos/$REPO/releases/latest | jq -r ".assets[] | select(.name | endswith(\"$ARM_SUFFIX\")) | .browser_download_url")
     else
-        echo "No ARM64 AppImage suffix provided. Skipping download. Exiting."
+        dialog --title "$DISPLAY_NAME" --msgbox "No ARM64 AppImage suffix provided. Skipping download. Exiting." 8 60
         exit 1
     fi
 else
-    echo "Unsupported architecture: $arch. Exiting."
+    dialog --title "$DISPLAY_NAME" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
     exit 1
 fi
 
 if [ -z "$appimage_url" ]; then
-    echo "No suitable AppImage found for architecture: $arch. Exiting."
+    dialog --title "$DISPLAY_NAME" --msgbox "No suitable AppImage found for architecture: $arch. Exiting." 8 60
     exit 1
 fi
 
@@ -54,7 +54,7 @@ batocera_version=$(batocera-version 2>/dev/null)
 batocera_major=$(echo "$batocera_version" | grep -o '^[0-9]*')
 echo "Batocera version: ${batocera_version:-unknown}"
 if [ -z "$batocera_major" ]; then
-    echo "Could not read the Batocera version. Exiting."
+    dialog --title "$DISPLAY_NAME" --msgbox "Could not read the Batocera version. Exiting." 8 60
     exit 1
 fi
 if [ "$batocera_major" -ge 44 ]; then
@@ -63,7 +63,7 @@ else
     launcher="emulatorlauncher"
 fi
 if ! command -v "$launcher" >/dev/null; then
-    echo "Batocera $batocera_major should have $launcher, but it is missing. Exiting."
+    dialog --title "$DISPLAY_NAME" --msgbox "Batocera $batocera_major should have $launcher, but it is missing. Exiting." 8 60
     exit 1
 fi
 echo "Launcher: $launcher"
@@ -76,7 +76,7 @@ mkdir -p "$APP_DIR"
 wget -q --show-progress -O "$APP_DIR/${APP_NAME,,}.AppImage.tmp" "$appimage_url"
 
 if [ $? -ne 0 ] || [ ! -s "$APP_DIR/${APP_NAME,,}.AppImage.tmp" ]; then
-    echo "Failed to download $DISPLAY_NAME AppImage."
+    dialog --title "$DISPLAY_NAME" --msgbox "Failed to download $DISPLAY_NAME AppImage." 8 60
     rm -f "$APP_DIR/${APP_NAME,,}.AppImage.tmp"
     exit 1
 fi
@@ -164,8 +164,43 @@ xmlstarlet ed -d "/gameList/game[path='./${APP_NAME}.sh']" \
 # Launchers for apps already in the library (reinstall)
 "$APP_DIR/create-quiver-launchers.sh" --once
 
+# Step 7: Desktop entry (F1 > Applications and the desktop's app menu). It runs
+# the same Launcher as the ES entry, so apps installed from there get their ES
+# launchers too. Kept on /userdata and put back at boot.
+echo "Creating desktop entry..."
+desktop_file="/usr/share/applications/QuiverLauncher.desktop"
+persistent_desktop="/userdata/system/configs/${APP_NAME,,}/QuiverLauncher.desktop"
+restore_script="/userdata/system/configs/${APP_NAME,,}/restore_desktop_entry.sh"
+mkdir -p "/userdata/system/configs/${APP_NAME,,}"
+cat <<DESKTOP > "$persistent_desktop"
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=$DISPLAY_NAME
+Exec=$APP_DIR/Launcher
+Icon=$LOGO_PATH
+Terminal=false
+Categories=Game;batocera.linux;
+DESKTOP
+chmod +x "$persistent_desktop"
+cp -f "$persistent_desktop" "$desktop_file"
+chmod +x "$desktop_file"
+cat <<RESTORE > "$restore_script"
+#!/bin/bash
+if [ ! -f "$desktop_file" ]; then
+    cp "$persistent_desktop" "$desktop_file"
+    chmod +x "$desktop_file"
+fi
+RESTORE
+chmod +x "$restore_script"
+touch /userdata/system/custom.sh
+if ! grep -q "$restore_script" /userdata/system/custom.sh; then
+    echo "bash \"$restore_script\" &" >> /userdata/system/custom.sh
+fi
+chmod +x /userdata/system/custom.sh
+
 dialog --title "$DISPLAY_NAME Installed" --msgbox \
-"$DISPLAY_NAME has been installed!\n\nOpen it from the Quiver Launcher system in EmulationStation.\n\nApps you install with it get their own entry in the same system after you close Quiver.\n\nHotkey + Start closes Quiver or a running app." \
+"$DISPLAY_NAME has been installed!\n\nOpen it from the Quiver Launcher system in EmulationStation, or from F1 > Applications.\n\nApps you install with it get their own entry in the same system after you close Quiver.\n\nHotkey + Start closes Quiver or a running app." \
 14 60
 
 # Finish: new system, EmulationStation must restart to show it
