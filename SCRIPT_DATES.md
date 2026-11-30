@@ -148,7 +148,7 @@
 | `freetube/freetube_uninstall.sh` | 2026-10-23 12:37:46 -0400 |
 | `gamescope/gamescope.sh` | 2025-12-09 23:14:24 +0000 |
 | `gamescope/gamescope_uninstall.sh` | 2026-10-26 23:57:27 -0400 |
-| `gcm/gcm.sh` | 2026-11-26 16:35:27 +0000 |
+| `gcm/gcm.sh` | 2026-11-30 03:50:40 -0700 |
 | `gcm/gcm_uninstall.sh` | 2026-11-26 16:35:27 +0000 |
 | `gparted/gparted.sh` | 2026-11-26 16:35:27 +0000 |
 | `gparted/gparted_uninstall.sh` | 2025-11-13 17:23:41 +0000 |
