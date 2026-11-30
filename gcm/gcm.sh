@@ -6,8 +6,8 @@
 # in place: only GCM's program files are replaced; its settings, state and game content are kept.
 
 repo="klova5/Game-Content-Manager-GCM-for-Batocera"
-fallback_tag="GCM-v4.0-preview-1"
-fallback_url="https://github.com/$repo/releases/download/$fallback_tag/gcm-v4.0-preview-1-batocera44-x86_64.zip"
+fallback_tag="GCM-v4.2"
+fallback_url="https://github.com/$repo/releases/download/$fallback_tag/gcm-v4.2-batocera44-x86_64.zip"
 gcm_dir="/userdata/system/add-ons/game-content-manager"
 work_dir="$gcm_dir/release"
 version_file="$gcm_dir/bua-version.json"
