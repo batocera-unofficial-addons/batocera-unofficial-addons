@@ -4,7 +4,7 @@
 |------|------------------|
 | `.dep/mousemove.sh` | 2025-05-22 18:53:29 +0100 |
 | `.github/contribkit/build.sh` | 2026-11-20 20:43:12 +0000 |
-| `.github/scripts/check_apps_json.py` | 2026-11-22 21:51:20 -0500 |
+| `.github/scripts/check_apps_json.py` | 2026-11-30 14:16:08 -0300 |
 | `.github/scripts/update_script_dates.py` | 2025-11-27 21:41:34 +0000 |
 | `7zip/7zip.sh` | 2025-05-22 17:09:18 +0100 |
 | `7zip/7zip_uninstall.sh` | 2025-11-13 17:23:41 +0000 |
