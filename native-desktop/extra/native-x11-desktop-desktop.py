@@ -25,6 +25,14 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk  # noqa: E402
+# DesktopAppInfo moved from Gio to GioUnix in newer GLib (2.86+), and some
+# Batocera 43 builds only have the new name. Use GioUnix when it is there.
+try:
+    gi.require_version("GioUnix", "2.0")
+    from gi.repository import GioUnix  # noqa: E402
+    DesktopAppInfo = GioUnix.DesktopAppInfo
+except (ValueError, ImportError, AttributeError):
+    DesktopAppInfo = Gio.DesktopAppInfo
 
 INSTALL = os.path.dirname(os.path.abspath(__file__))
 CONF = "/userdata/system/configs/native-x11-desktop"
@@ -114,7 +122,7 @@ class Item:
         self.app = None
         base = os.path.basename(path)
         if base.endswith(".desktop"):
-            self.app = Gio.DesktopAppInfo.new_from_filename(path)
+            self.app = DesktopAppInfo.new_from_filename(path)
         if self.app:
             self.name = pretty_name(self.app.get_display_name() or base[:-8])
             self.gicon = self.app.get_icon()

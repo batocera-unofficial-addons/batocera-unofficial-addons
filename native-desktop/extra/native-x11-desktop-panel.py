@@ -14,13 +14,13 @@ native-x11-desktop-session.sh), with GTK 3 on X11. Open windows come from
 Right-click an app in the app menu to pin it to the taskbar or add it to the
 desktop.
 """
+import ctypes
 import importlib.util
 import os
 import re
 import shlex
 import shutil
 import signal
-import struct
 import subprocess
 import sys
 import time
@@ -30,14 +30,55 @@ import warnings
 import gi
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-# Gio.DesktopAppInfo works on Batocera's GLib; its newer name is not on older ones
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
+# DesktopAppInfo moved from Gio to GioUnix in newer GLib (2.86+), and some
+# Batocera 43 builds only have the new name. Use GioUnix when it is there.
+try:
+    gi.require_version("GioUnix", "2.0")
+    from gi.repository import GioUnix  # noqa: E402
+    DesktopAppInfo = GioUnix.DesktopAppInfo
+except (ValueError, ImportError, AttributeError):
+    DesktopAppInfo = Gio.DesktopAppInfo
 
 INSTALL = "/userdata/system/add-ons/native-x11-desktop"
 CONF = "/userdata/system/configs/native-x11-desktop"
 PINNED_FILE = os.path.join(CONF, "pinned")
 DESKTOP = "/userdata/system/Desktop"  # the icons on the wallpaper (native-x11-desktop-desktop.py)
+
+
+def set_cardinal_property(gdk_win, name, values):
+    """Set a CARDINAL[] X property on a GdkWindow.
+
+    PyGObject cannot call gdk_property_change (it is not introspectable, so
+    Gdk.Window has no property_change), so call it through ctypes. Format-32
+    data is passed to GDK as C longs.
+    """
+    lib = _libgdk()
+    ctypes.pythonapi.PyCapsule_GetPointer.restype = ctypes.c_void_p
+    ctypes.pythonapi.PyCapsule_GetPointer.argtypes = [ctypes.py_object, ctypes.c_char_p]
+    win = ctypes.pythonapi.PyCapsule_GetPointer(gdk_win.__gpointer__, None)
+    data = (ctypes.c_ulong * len(values))(*values)
+    lib.gdk_property_change(win, lib.gdk_atom_intern(name.encode(), False),
+                            lib.gdk_atom_intern(b"CARDINAL", False), 32,
+                            0,  # GDK_PROP_MODE_REPLACE
+                            data, len(values))
+
+
+_LIBGDK = None
+
+
+def _libgdk():
+    global _LIBGDK
+    if _LIBGDK is None:
+        lib = ctypes.CDLL("libgdk-3.so.0")
+        lib.gdk_atom_intern.restype = ctypes.c_void_p
+        lib.gdk_atom_intern.argtypes = [ctypes.c_char_p, ctypes.c_int]
+        lib.gdk_property_change.restype = None
+        lib.gdk_property_change.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
+                                            ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_int]
+        _LIBGDK = lib
+    return _LIBGDK
 DEFAULT_PINS = ["pcmanfm.desktop", "Firefox.desktop", "xterm.desktop"]
 # Entries that do nothing useful here
 HIDDEN = {
@@ -250,7 +291,7 @@ class App:
 def load_apps():
     apps = {}
     for info in Gio.AppInfo.get_all():
-        if not isinstance(info, Gio.DesktopAppInfo) or not info.should_show():
+        if not isinstance(info, DesktopAppInfo) or not info.should_show():
             continue
         path = info.get_filename() or ""
         app = App(info, path)
@@ -265,7 +306,7 @@ def load_apps():
             continue
         for f in os.listdir(folder):
             if f.endswith(".desktop") and f not in apps:
-                info = Gio.DesktopAppInfo.new_from_filename(os.path.join(folder, f))
+                info = DesktopAppInfo.new_from_filename(os.path.join(folder, f))
                 if info and info.should_show():
                     apps[f] = App(info, os.path.join(folder, f))
     return apps
@@ -753,17 +794,18 @@ class Panel(Gtk.Window):
         gdk_win = self.get_window()
         if not gdk_win:
             return
-        atom_strut = Gdk.Atom.intern("_NET_WM_STRUT_PARTIAL", False)
-        atom_cardinal = Gdk.Atom.intern("CARDINAL", False)
-        sw, sh = get_screen_size()
-        alloc = self.get_allocation()
-        bottom = sh - alloc.y
+        sw, _sh = get_screen_size()
+        # The panel sits PANEL_MARGIN above the bottom edge (see __init__), so
+        # reserve from its top edge down to the bottom of the screen
+        bottom = PANEL_HEIGHT + PANEL_MARGIN
         # _NET_WM_STRUT_PARTIAL: left, right, top, bottom,
         #   left_start_y, left_end_y, right_start_y, right_end_y,
         #   top_start_x, top_end_x, bottom_start_x, bottom_end_x
-        data = struct.pack("12I", 0, 0, 0, bottom, 0, 0, 0, 0, 0, 0, 0, sw)
-        gdk_win.property_change(atom_strut, atom_cardinal, 32,
-                                Gdk.PropMode.REPLACE, data)
+        try:
+            set_cardinal_property(gdk_win, "_NET_WM_STRUT_PARTIAL",
+                                  [0, 0, 0, bottom, 0, 0, 0, 0, 0, 0, 0, sw - 1])
+        except Exception as e:  # never let this take the panel down
+            print(f"Could not reserve space for the panel: {e}", file=sys.stderr)
 
     @staticmethod
     def separator():

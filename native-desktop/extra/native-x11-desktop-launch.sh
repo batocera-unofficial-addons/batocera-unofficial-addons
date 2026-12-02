@@ -41,11 +41,22 @@ export GTK_THEME=Adwaita:dark
 batocera-backglass disable 2>/dev/null
 batocera-mouse show
 
+# The exit script (taskbar EmulationStation button, Hotkey+Start) sends TERM
+# here. Stop the session and fall through to the cleanup below, instead of
+# dying with the desktop still on screen and Openbox still reconfigured.
+stop_session() {
+    rm -f "$pidfile"  # ends the session's restart loops
+    pkill -f "$install_dir/native-x11-desktop-(panel|desktop)\.py"
+}
+trap stop_session TERM INT HUP
+
 cd /userdata
 "$install_dir/native-x11-desktop-session.sh" &
 session_pid=$!
 wait $session_pid
 status=$?
+# A trapped signal makes wait return early: let the session finish
+while kill -0 $session_pid 2>/dev/null; do wait $session_pid; done
 
 # Cleanup: restore original Openbox config
 rm -f "$pidfile"
