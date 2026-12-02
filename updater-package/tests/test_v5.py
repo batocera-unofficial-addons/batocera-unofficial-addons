@@ -257,7 +257,67 @@ g["_bua_script_date"] = lambda path: time.time() if path == ref else None
 change = g["get_installer_change"](app)
 check(f"script {ref} used by {app} counts as an installer change", (change or {}).get("script") == ref, str(change))
 
-# 5. Translations.
+# 5. A moved GitHub repo is followed when GitHub confirms the move.
+real_text = open(g["get_dev_registration_adapter"]("Sunshine")).read()
+check("Sunshine's adapter still names LizardByte", "local bua_owner='LizardByte'" in real_text)
+g["_github_repo_moved"] = lambda *a: True
+moved = g["_bua_follow_moved_repo"]("Sunshine", real_text)
+check("confirmed move: adapter follows SunshineStream/Sunshine",
+      "local bua_owner='SunshineStream'" in moved and "local bua_repo='Sunshine'" in moved
+      and "LizardByte" not in moved.split("BUA_REGISTRATION_ONLY")[0].split("bua_owner=")[1][:40])
+g["_github_repo_moved"] = lambda *a: False
+check("unconfirmed move: adapter left as it is", g["_bua_follow_moved_repo"]("Sunshine", real_text) == real_text)
+same = real_text.replace("'LizardByte'", "'SunshineStream'")
+calls = []
+g["_github_repo_moved"] = lambda *a: calls.append(a) or True
+check("adapter already on the catalog's repo: no GitHub check",
+      g["_bua_follow_moved_repo"]("Sunshine", same) == same and not calls)
+
+fake = tempfile.NamedTemporaryFile("w", suffix=".sh", delete=False)
+fake.write("reg() {\n    local bua_owner='LizardByte'\n    local bua_repo='Sunshine'\n"
+           '    bua_register v2026.1 github_release "$bua_owner" "$bua_repo" custom "" "" "" v2026.1\n}\n'
+           'if [[ "${BUA_REGISTRATION_ONLY:-0}" == "1" ]]; then reg; exit $?; fi\nexit 1\n')
+fake.close()
+adapters = g["DEV_REGISTRATION_ADAPTERS"]
+saved_adapter = adapters.get("Sunshine")
+adapters["Sunshine"] = fake.name
+g["_github_repo_moved"] = lambda *a: True
+snap = g["get_catalog_registration_snapshot"]("Sunshine", use_cache=False)
+up = (snap.get("registration") or {}).get("upstream") or {}
+check("moved repo: version and upstream recorded from SunshineStream",
+      snap.get("supported") and up.get("owner") == "SunshineStream" and up.get("type") == "github_release",
+      str(snap)[:300])
+g["_github_repo_moved"] = lambda *a: False
+real_generic = g["get_generic_catalog_registration_snapshot"]
+g["get_generic_catalog_registration_snapshot"] = lambda a: {"supported": True, "registration": {"app_version": "gen"}}
+snap = g["get_catalog_registration_snapshot"]("Sunshine", use_cache=False)
+check("unconfirmed move: falls back to the catalog as before",
+      (snap.get("registration") or {}).get("app_version") == "gen", str(snap)[:300])
+g["get_generic_catalog_registration_snapshot"] = real_generic
+adapters["Sunshine"] = saved_adapter
+os.unlink(fake.name)
+
+class _Response:
+    def __init__(self, url): self.url = url
+    def geturl(self): return self.url
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+exec(compile(open(ADDONS + "/bua/updater/bua_updater_overlay.py").read(), "overlay", "exec"), g)  # real _github_repo_moved
+real_urlopen = g["urllib"].request.urlopen
+g["urllib"].request.urlopen = lambda req, timeout=None: _Response("https://github.com/SunshineStream/Sunshine")
+check("redirect to the new repo counts as a move",
+      g["_github_repo_moved"]("LizardByte", "Sunshine", "SunshineStream", "Sunshine") is True)
+g["urllib"].request.urlopen = lambda req, timeout=None: _Response("https://github.com/LizardByte/Sunshine")
+check("no redirect: not a move", g["_github_repo_moved"]("OldOwner", "App", "NewOwner", "App") is False)
+def _offline(req, timeout=None):
+    raise OSError("offline")
+g["urllib"].request.urlopen = _offline
+check("offline: not a move, and not remembered",
+      g["_github_repo_moved"]("Offline", "App", "New", "App") is False
+      and ("offline", "app", "new", "app") not in g["_GITHUB_MOVES"])
+g["urllib"].request.urlopen = real_urlopen
+
+# 6. Translations.
 import re
 overlay = open(ADDONS + "/bua/updater/bua_updater_overlay.py").read()
 keys = set(re.findall(r'\btr\(\s*"([a-z0-9_]+)"', overlay))

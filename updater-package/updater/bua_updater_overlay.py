@@ -1627,6 +1627,57 @@ def _bua_adapter_repo_mismatch(app_name: str, upstream: Dict) -> str | None:
     return f"adapter tracks {owner}/{repo}, installer now uses {cur_owner}/{cur_repo}"
 
 
+# BUA_ADAPTER_REPO_MOVE_V1: when the adapter's GitHub repo has moved (the
+# old address redirects to the repo the current installer uses, as GitHub
+# does for renamed and transferred repos), point the adapter at the new
+# repo instead of dropping it, so the Updater keeps following the app's
+# own releases (Sunshine: LizardByte -> SunshineStream). A move GitHub
+# doesn't confirm is not followed: the catalog's guess could be wrong.
+_ADAPTER_OWNER = re.compile(r"^(\s*local bua_owner=')([^']*)(')\s*$", re.M)
+_ADAPTER_REPO = re.compile(r"^(\s*local bua_repo=')([^']*)(')\s*$", re.M)
+_GITHUB_MOVES: Dict[tuple, bool] = {}
+
+
+def _github_repo_moved(old_owner: str, old_repo: str, new_owner: str, new_repo: str) -> bool:
+    key = (old_owner.lower(), old_repo.lower(), new_owner.lower(), new_repo.lower())
+    if key in _GITHUB_MOVES:
+        return _GITHUB_MOVES[key]
+    moved = False
+    try:
+        request = urllib.request.Request(
+            f"https://github.com/{urllib.parse.quote(old_owner)}/{urllib.parse.quote(old_repo)}",
+            headers={"User-Agent": "BUA-Updater"},
+        )
+        with urllib.request.urlopen(request, timeout=10) as response:
+            parts = [p for p in urlparse(response.geturl()).path.split("/") if p]
+        moved = len(parts) >= 2 and (parts[0].lower(), parts[1].lower()) == key[2:]
+    except Exception as exc:
+        print(f"[BUA] Could not check whether {old_owner}/{old_repo} moved: {exc}")
+        return False  # not cached: try again next time
+    _GITHUB_MOVES[key] = moved
+    return moved
+
+
+def _bua_follow_moved_repo(app_name: str, adapter_text: str) -> str:
+    owner = _ADAPTER_OWNER.search(adapter_text)
+    repo = _ADAPTER_REPO.search(adapter_text)
+    if not owner or not repo or len(_ADAPTER_OWNER.findall(adapter_text)) != 1 \
+            or len(_ADAPTER_REPO.findall(adapter_text)) != 1:
+        return adapter_text
+    old_owner, old_repo = owner.group(2), repo.group(2)
+    if not _bua_adapter_repo_mismatch(app_name, {"owner": old_owner, "repo": old_repo}):
+        return adapter_text
+    entry = get_global_manifest_entry(app_name) or {}
+    new_owner, new_repo = str(entry.get("github_owner")), str(entry.get("github_repo"))
+    if not (_GITHUB_NAME.fullmatch(old_owner) and _GITHUB_NAME.fullmatch(old_repo)):
+        return adapter_text
+    if not _github_repo_moved(old_owner, old_repo, new_owner, new_repo):
+        return adapter_text
+    print(f"[BUA] {app_name}: {old_owner}/{old_repo} moved to {new_owner}/{new_repo}; following it")
+    adapter_text = _ADAPTER_OWNER.sub(lambda m: m.group(1) + new_owner + m.group(3), adapter_text)
+    return _ADAPTER_REPO.sub(lambda m: m.group(1) + new_repo + m.group(3), adapter_text)
+
+
 def _bua_registration_fallback(app_name: str, result_data: Dict, use_cache: bool) -> Dict:
     """The catalog identity from the current installer when there is one,
     else result_data with its error."""
@@ -1692,6 +1743,7 @@ def get_catalog_registration_snapshot(
                 f"{exc}"
             )
             return result_data
+        installer_text = _bua_follow_moved_repo(app_name, installer_text)
 
     else:
         result_data["source"] = source_url
