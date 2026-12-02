@@ -2405,6 +2405,7 @@ def resolve_parent_update_asset(app_name: str) -> Dict:
                 for asset_name in release_asset_names(owner, repo, release_tag)
             ]}
 
+            candidates = []
             for asset in release.get("assets") or []:
                 name = str(asset.get("name") or "")
                 url = str(
@@ -2427,8 +2428,16 @@ def resolve_parent_update_asset(app_name: str) -> Dict:
                 ):
                     continue
 
-                download_url = url
-                break
+                candidates.append((name, url))
+
+            picked = _pick_asset_for_machine(candidates)
+            if candidates and not picked:
+                result["error"] = (
+                    f"No release file for this machine ({_machine_arch()})"
+                )
+                return result
+            if picked:
+                download_url = picked[1]
 
         except Exception as exc:
             result["error"] = (
@@ -2452,6 +2461,51 @@ def resolve_parent_update_asset(app_name: str) -> Dict:
     })
 
     return result
+
+
+_ARCH_CHECK = os.path.join(
+    "/userdata/system/add-ons/bua/updater", "tools", "check_binary_arch.py"
+)
+
+
+# BUA_ASSET_ARCH_V1: releases often carry one file per processor
+# (Sunshine: ...-x86_64.AppImage and ...-aarch64.AppImage). A recipe's
+# asset pattern can match all of them, and taking the first match
+# installed the ARM build of Sunshine on an x86_64 box. Prefer the file
+# named for this machine; never take one named only for another.
+_ASSET_ARCHES = {
+    "x86_64": ("x86_64", "x86-64", "amd64", "x64"),
+    "aarch64": ("aarch64", "arm64"),
+    "arm": ("armhf", "armv7", "armv7l", "armel"),
+    "i386": ("i386", "i686"),
+    "riscv64": ("riscv64",),
+}
+
+
+def _machine_arch() -> str:
+    machine = os.uname().machine.lower()
+    return {"amd64": "x86_64", "arm64": "aarch64", "armv7l": "arm", "i686": "i386"}.get(machine, machine)
+
+
+def _asset_arch(name: str) -> str | None:
+    """The processor a release file is named for, if any."""
+    lowered = name.lower()
+    for arch, tokens in _ASSET_ARCHES.items():
+        for token in tokens:
+            if re.search(rf"(?<![a-z0-9]){re.escape(token)}(?![a-z0-9])", lowered):
+                return arch
+    return None
+
+
+def _pick_asset_for_machine(candidates: List[Tuple[str, str]]) -> Tuple[str, str] | None:
+    """From (name, url) pairs that match a recipe: the one named for this
+    machine, else one named for no processor, else None."""
+    me = _machine_arch()
+    named = [c for c in candidates if _asset_arch(c[0]) == me]
+    if named:
+        return named[0]
+    neutral = [c for c in candidates if _asset_arch(c[0]) is None]
+    return neutral[0] if neutral else None
 
 
 BUA_SCANNED_RELEASES={}
@@ -3158,6 +3212,8 @@ def _build_payload_update_command(
             f"echo '[BUA] Downloading newest {app_name} payload'; "
             f'curl -fL --retry 3 -o "$TMP" {q_url}; '
             'test -s "$TMP"; '
+            # BUA_ASSET_ARCH_V1: never swap in a program for another processor
+            f"python3 {shlex.quote(_ARCH_CHECK)} \"$TMP\"; "
             + chmod_step
             + 'mv -f "$TMP" "$TARGET"; '
             'trap - EXIT; '

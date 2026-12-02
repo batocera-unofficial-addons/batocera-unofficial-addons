@@ -5,7 +5,7 @@ incomplete installs (BUA_INCOMPLETE_INSTALL_V1) and referenced scripts
 (BUA_REFERENCED_SCRIPTS_V1). run_tests.sh sets up the package, builds
 the catalog (BUA_TEST_CATALOG) and picks latest-versions.json
 (BUA_TEST_LATEST)."""
-import json, os, shutil, sys, tempfile, time
+import json, os, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "stubs"))
@@ -317,7 +317,65 @@ check("offline: not a move, and not remembered",
       and ("offline", "app", "new", "app") not in g["_GITHUB_MOVES"])
 g["urllib"].request.urlopen = real_urlopen
 
-# 6. Translations.
+# 6. Release files for the right processor (BUA_ASSET_ARCH_V1).
+me = g["_machine_arch"]()
+other = "aarch64" if me == "x86_64" else "x86_64"
+arch = g["_asset_arch"]
+check("file names map to processors",
+      arch("sunshine-x86_64.AppImage") == "x86_64" and arch("app-linux-amd64.tar.gz") == "x86_64"
+      and arch("App-Linux-x64.AppImage") == "x86_64" and arch("sunshine-aarch64.AppImage") == "aarch64"
+      and arch("tool_arm64.AppImage") == "aarch64" and arch("Sunshine.AppImage") is None
+      and arch("linux64.AppImage") is None, "")
+pick = g["_pick_asset_for_machine"]
+both = [(f"sunshine-{other}.AppImage", "u-other"), (f"sunshine-{me}.AppImage", "u-me")]
+check("several builds: this machine's is chosen, even when listed second", pick(both) == both[1])
+check("only another processor's build: nothing chosen", pick([both[0]]) is None)
+check("a file named for no processor is used when there's nothing better",
+      pick([both[0], ("Sunshine.AppImage", "u-neutral")]) == ("Sunshine.AppImage", "u-neutral"))
+
+class _Json:
+    def __init__(self, data): self.data = json.dumps(data).encode()
+    def read(self, *a): return self.data
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+release = {"tag_name": "v2026.914.233613", "assets": [
+    {"name": f"sunshine-{other}.AppImage", "browser_download_url": f"https://github.com/SunshineStream/Sunshine/releases/download/v2026.914.233613/sunshine-{other}.AppImage"},
+    {"name": f"sunshine-{me}.AppImage", "browser_download_url": f"https://github.com/SunshineStream/Sunshine/releases/download/v2026.914.233613/sunshine-{me}.AppImage"},
+]}
+real_snapshot, real_urlopen = g["get_catalog_registration_snapshot"], g["urllib"].request.urlopen
+g["get_catalog_registration_snapshot"] = lambda app, use_cache=True: {"supported": True, "registration": {
+    "app_version": "v2026.914.233613", "update_identity": "v2026.914.233613",
+    "upstream": {"type": "github_release", "owner": "SunshineStream", "repo": "Sunshine"}}}
+g["urllib"].request.urlopen = lambda req, timeout=None: _Json(release)
+resolved = g["resolve_parent_update_asset"]("Sunshine")
+check(f"Sunshine's direct update picks the {me} build, not {other}",
+      resolved.get("supported") and str(resolved.get("url")).endswith(f"sunshine-{me}.AppImage"), str(resolved)[:300])
+release["assets"] = release["assets"][:1]
+resolved = g["resolve_parent_update_asset"]("Sunshine")
+check("release with only another processor's build: no update, with a reason",
+      not resolved.get("supported") and "this machine" in str(resolved.get("error")), str(resolved)[:300])
+g["get_catalog_registration_snapshot"], g["urllib"].request.urlopen = real_snapshot, real_urlopen
+
+checker = ADDONS + "/bua/updater/tools/check_binary_arch.py"
+codes = {"x86_64": b"\x3e\x00", "aarch64": b"\xb7\x00"}
+def elf(machine):
+    path = os.path.join(work, "elf-" + machine)
+    open(path, "wb").write(b"\x7fELF" + b"\x00" * 14 + codes[machine] + b"\x00" * 64)
+    return path
+run = lambda path: subprocess.run([sys.executable, checker, path], capture_output=True, text=True)
+check("check script accepts this machine's program", run(elf(me)).returncode == 0)
+wrong = run(elf(other))
+check("check script refuses another processor's program", wrong.returncode == 1 and "not installed" in wrong.stdout,
+      wrong.stdout + wrong.stderr)
+plain = os.path.join(work, "plain.txt"); open(plain, "w").write("not a program")
+check("check script ignores files that aren't programs", run(plain).returncode == 0)
+overlay_src = open(ADDONS + "/bua/updater/bua_updater_overlay.py").read()
+block = overlay_src.split('if recipe_type == "replace_file":', 1)[1].split('if recipe_type == "replace_archive":', 1)[0]
+check("direct-update command runs the check before replacing the file",
+      "_ARCH_CHECK" in block and block.index("_ARCH_CHECK") < block.index('mv -f "$TMP" "$TARGET"')
+      and g["_ARCH_CHECK"].endswith("/updater/tools/check_binary_arch.py"))
+
+# 7. Translations.
 import re
 overlay = open(ADDONS + "/bua/updater/bua_updater_overlay.py").read()
 keys = set(re.findall(r'\btr\(\s*"([a-z0-9_]+)"', overlay))
