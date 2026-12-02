@@ -35,5 +35,7 @@
   "updater_queue_rest": "Mettre les autres mises à jour en file d'attente ?",
   "updater_install_incomplete": "Installation incomplète",
   "updater_install_incomplete_detail": "Aucun fichier dans {folder}",
-  "updater_cannot_check": "Impossible de vérifier les mises à jour pour le moment ({error}). Vérifiez la connexion Internet et réessayez."
+  "updater_cannot_check": "Impossible de vérifier les mises à jour pour le moment ({error}). Vérifiez la connexion Internet et réessayez.",
+  "updater_installed_nothing": "{app} s'est terminé sans erreur, mais rien n'a été installé dans {folder}.",
+  "updater_installed_nothing_hint": "Consultez le journal d'installation, puis réinstallez-le."
 }

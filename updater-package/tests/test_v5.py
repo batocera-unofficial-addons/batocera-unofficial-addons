@@ -191,8 +191,40 @@ try:
           and not scan.selected.get("Sunshine"), str(item) + " " + str(scan.selected))
     check("detail names the empty folder", item is not None and sun_dir in item[3], str(item))
 
+    # Right after an install that exited 0 but left the folder empty.
+    shown = []
+    real_push = g["push_screen"]
+    g["push_screen"] = lambda screen: shown.append(screen)
+    g["_REGISTRATION_FILES"].pop("Sunshine", None)
+    g["remove_package_state"]("Sunshine")
+    g["_hook_job_finished"]("Sunshine", True)
+    g["push_screen"] = real_push
+    check("empty install warned about straight away", len(shown) == 1
+          and isinstance(shown[0], g["InfoDialog"]), str(shown))
+    check("empty install gets no version recorded", not g["get_package_state"]("Sunshine"))
+
+    # A scan whose catalog can't be refreshed says so on screen.
+    real = (g["install_repo_catalog"], g["ensure_global_manifest_current"])
+    g["install_repo_catalog"] = lambda: False
+    g["ensure_global_manifest_current"] = lambda progress=None: {"rebuilt": False, "current": False,
+                                                                 "error": "Manifest rebuild exited 1"}
+    scan = g["_UpdaterScanState"](["Sunshine"])
+    g["UpdaterScreen"]._scan_selected(scan, ["Sunshine"], use_cache=False)
+    g["install_repo_catalog"], g["ensure_global_manifest_current"] = real
+    check("stale catalog shown as a notice on the results screen",
+          "could not be refreshed" in str(scan.notice) and "exited 1" in str(scan.notice), str(scan.notice))
+    scan = g["_UpdaterScanState"](["Sunshine"])
+    g["UpdaterScreen"]._scan_selected(scan, ["Sunshine"], use_cache=False)
+    check("no notice when the catalog is fine", scan.notice is None, str(scan.notice))
+
     open(os.path.join(sun_dir, "sunshine.AppImage"), "w").write("x")
     check("folder with files is complete", g["get_incomplete_install"]("Sunshine") is None)
+    shown = []
+    g["push_screen"] = lambda screen: shown.append(screen)
+    g["_hook_job_finished"]("Sunshine", True)
+    g["push_screen"] = real_push
+    check("no warning when the install put files there", not shown)
+    g["remove_package_state"]("Sunshine")  # that install may have recorded a version
     os.remove(os.path.join(sun_dir, "sunshine.AppImage"))
     os.makedirs(os.path.join(sun_dir, "lib"))
     check("only empty subfolders still counts as incomplete", g["get_incomplete_install"]("Sunshine") is not None)

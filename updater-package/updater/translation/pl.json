@@ -35,5 +35,7 @@
   "updater_queue_rest": "Dodać pozostałe aktualizacje do kolejki?",
   "updater_install_incomplete": "Instalacja niekompletna",
   "updater_install_incomplete_detail": "Brak plików w {folder}",
-  "updater_cannot_check": "Nie można teraz sprawdzić aktualizacji ({error}). Sprawdź połączenie z internetem i spróbuj ponownie."
+  "updater_cannot_check": "Nie można teraz sprawdzić aktualizacji ({error}). Sprawdź połączenie z internetem i spróbuj ponownie.",
+  "updater_installed_nothing": "{app} zakończył się bez błędów, ale w {folder} nic nie zainstalowano.",
+  "updater_installed_nothing_hint": "Sprawdź dziennik instalacji, a następnie zainstaluj ponownie."
 }

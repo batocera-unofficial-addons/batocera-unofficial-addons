@@ -5235,13 +5235,29 @@ def _hook_job_finished(job_name: str, success: bool):
             pass
     if not success or job_name not in APPS:
         return
-    if apply_install_registration(job_name, lines):
-        return
     try:
         if _UPDATE_CATALOG is None:  # the Updater hasn't scanned this session
             refresh_update_data(timeout=10)
     except Exception as exc:
         print(f"[BUA] Update catalog check failed: {exc}")
+    # BUA_EMPTY_INSTALL_WARNING_V1: an installer that exits 0 without
+    # installing anything (Sunshine's stale copy did) is reported here,
+    # not only at the next Updater scan, and gets no version recorded.
+    try:
+        incomplete = get_incomplete_install(job_name)
+    except Exception:
+        incomplete = None
+    if incomplete:
+        folders = ", ".join(incomplete["folders"])
+        print(f"[BUA] {job_name} reported success but installed nothing in {folders}")
+        push_screen(InfoDialog(job_name, [
+            tr("updater_installed_nothing", "{app} finished without errors, but nothing was installed in {folder}.",
+               app=job_name, folder=folders),
+            tr("updater_installed_nothing_hint", "Check the install log, then try installing it again."),
+        ]))
+        return
+    if apply_install_registration(job_name, lines):
+        return
     snapshot = get_catalog_registration_snapshot(job_name)
     registration = (snapshot.get("registration") or {}) if snapshot.get("supported") else {}
     registered = False

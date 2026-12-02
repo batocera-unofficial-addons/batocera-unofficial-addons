@@ -35,5 +35,7 @@
   "updater_queue_rest": "Queue the other updates?",
   "updater_install_incomplete": "Install incomplete",
   "updater_install_incomplete_detail": "No files in {folder}",
-  "updater_cannot_check": "Can't check for updates right now ({error}). Check the internet connection and try again."
+  "updater_cannot_check": "Can't check for updates right now ({error}). Check the internet connection and try again.",
+  "updater_installed_nothing": "{app} finished without errors, but nothing was installed in {folder}.",
+  "updater_installed_nothing_hint": "Check the install log, then try installing it again."
 }

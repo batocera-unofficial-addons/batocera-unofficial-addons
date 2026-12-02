@@ -6968,6 +6968,11 @@ UPDATER_PACKAGE_URL = (
 )
 UPDATER_PACKAGE_SHA256 = "a1d3100300328dfdaa46f9bdf91c90a3540cf8bb69a0f1eb5f786c68d28b565f"
 UPDATER_PACKAGE_MARKER = ".package-sha256"
+# After a failed download (an offline box), don't try the same release
+# again for this long, so BUA doesn't wait for the network on every start.
+# A new pin is tried straight away.
+UPDATER_PACKAGE_RETRY_AFTER = 3600
+UPDATER_PACKAGE_FAILED = ".bua-updater-failed"
 
 
 def update_updater_package(
@@ -6990,6 +6995,15 @@ def update_updater_package(
                 return False
     except OSError:
         pass
+    failed = os.path.join(os.path.dirname(package_dir), UPDATER_PACKAGE_FAILED)
+    try:
+        with open(failed, encoding="utf-8") as fh:
+            if (fh.read().strip() == sha256
+                    and time.time() - os.path.getmtime(failed) < UPDATER_PACKAGE_RETRY_AFTER):
+                print("[BUA] Updater package: last download failed recently; trying again later.")
+                return False
+    except OSError:
+        pass
     import shutil
     import tarfile
     import tempfile
@@ -7004,7 +7018,7 @@ def update_updater_package(
         return False
     try:
         archive = os.path.join(tmp, "updater.tar.gz")
-        with urllib.request.urlopen(url, timeout=15) as resp, open(archive, "wb") as out:
+        with urllib.request.urlopen(url, timeout=6) as resp, open(archive, "wb") as out:
             shutil.copyfileobj(resp, out)
         digest = hashlib.sha256()
         with open(archive, "rb") as fh:
@@ -7036,9 +7050,18 @@ def update_updater_package(
         if os.path.isfile(setup):
             subprocess.run([sys.executable, setup], timeout=120, check=False)
         print("[BUA] Updater package updated.")
+        try:
+            os.remove(failed)
+        except OSError:
+            pass
         return True
     except Exception as exc:
         print(f"[BUA] Updater package not updated: {exc}")
+        try:
+            with open(failed, "w", encoding="utf-8") as fh:
+                fh.write(sha256 + "\n")
+        except OSError:
+            pass
         return False
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

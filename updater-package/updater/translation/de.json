@@ -35,5 +35,7 @@
   "updater_queue_rest": "Die anderen Updates einreihen?",
   "updater_install_incomplete": "Installation unvollständig",
   "updater_install_incomplete_detail": "Keine Dateien in {folder}",
-  "updater_cannot_check": "Updates können gerade nicht geprüft werden ({error}). Prüfe die Internetverbindung und versuche es erneut."
+  "updater_cannot_check": "Updates können gerade nicht geprüft werden ({error}). Prüfe die Internetverbindung und versuche es erneut.",
+  "updater_installed_nothing": "{app} wurde ohne Fehler beendet, aber in {folder} wurde nichts installiert.",
+  "updater_installed_nothing_hint": "Prüfe das Installationsprotokoll und installiere es dann erneut."
 }

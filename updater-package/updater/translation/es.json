@@ -35,5 +35,7 @@
   "updater_queue_rest": "¿Poner en cola las demás actualizaciones?",
   "updater_install_incomplete": "Instalación incompleta",
   "updater_install_incomplete_detail": "No hay archivos en {folder}",
-  "updater_cannot_check": "Ahora mismo no se pueden buscar actualizaciones ({error}). Comprueba la conexión a internet y vuelve a intentarlo."
+  "updater_cannot_check": "Ahora mismo no se pueden buscar actualizaciones ({error}). Comprueba la conexión a internet y vuelve a intentarlo.",
+  "updater_installed_nothing": "{app} terminó sin errores, pero no se instaló nada en {folder}.",
+  "updater_installed_nothing_hint": "Revisa el registro de instalación y vuelve a instalarlo."
 }

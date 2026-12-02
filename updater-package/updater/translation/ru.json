@@ -35,5 +35,7 @@
   "updater_queue_rest": "Поставить остальные обновления в очередь?",
   "updater_install_incomplete": "Установка не завершена",
   "updater_install_incomplete_detail": "Нет файлов в {folder}",
-  "updater_cannot_check": "Сейчас не удаётся проверить обновления ({error}). Проверьте подключение к интернету и повторите попытку."
+  "updater_cannot_check": "Сейчас не удаётся проверить обновления ({error}). Проверьте подключение к интернету и повторите попытку.",
+  "updater_installed_nothing": "{app} завершился без ошибок, но в {folder} ничего не установлено.",
+  "updater_installed_nothing_hint": "Проверьте журнал установки и попробуйте установить ещё раз."
 }

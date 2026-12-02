@@ -47,6 +47,7 @@ export BUA_TEST_CATALOG="$WORK/catalog/global-update-manifest.json"
 # latest-versions.json from the checkout when it has one, else the fixture
 if [ -f "$LATEST" ]; then export BUA_TEST_LATEST="$LATEST"; else export BUA_TEST_LATEST="$HERE/fixtures/latest-versions.json"; fi
 cp -r "$HERE/stubs" "$HERE"/test_*.py "$WORK/"
+export BUA_PACKAGE_DIR="$PACKAGE"
 cd "$WORK"
 status=0
 for test in test_*.py; do
