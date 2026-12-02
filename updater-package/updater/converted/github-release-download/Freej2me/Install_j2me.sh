@@ -16,27 +16,14 @@ import urllib.request
 
 owner, repo = sys.argv[1:3]
 
-url = (
-    "https://api.github.com/repos/"
-    f"{owner}/{repo}/releases/latest"
-)
-
-req = urllib.request.Request(
-    url,
-    headers={
-        "User-Agent": "BUA-Updater",
-        "Accept": "application/vnd.github+json",
-        "Cache-Control": "no-cache",
-    },
-)
-
-with urllib.request.urlopen(
-    req,
-    timeout=25,
-) as response:
-    release = json.loads(
-        response.read().decode("utf-8")
-    )
+# BUA_LATEST_VERSIONS_V1: no GitHub API call. The updater passes this
+# repo's latest release in BUA_LATEST_RELEASE: its tag, id and upload time
+# from app/latest-versions.json on BUA's main, and its files from the
+# release's web page.
+import os as _bua_os
+release = json.loads(_bua_os.environ.get("BUA_LATEST_RELEASE") or "null")
+if not isinstance(release, dict) or not release.get("tag_name"):
+    raise SystemExit(f"{owner}/{repo} is not in latest-versions.json")
 
 tag = str(
     release.get("tag_name") or ""
@@ -80,7 +67,7 @@ digest = hashlib.sha256(
 ).hexdigest()
 
 identity = (
-    "github-release:"
+    "latest-release:"
     + str(release.get("id") or "unknown")
     + ":"
     + digest

@@ -15,10 +15,8 @@ before; a package that fails to load is rolled back.
 - `updater/bua_updater_overlay.py`: Updater screen, version and installer
   checks, update methods, install hooks.
 - `updater/catalog/`: update recipes, the update catalog builder
-  (`build_global_update_manifest.py`), Switch verification, GitHub API
-  cache, reinstall safety check. `catalog/global/` holds the catalog the
-  package ships with; the Updater prefers `app/update-catalog.json` from
-  main when it covers every add-on.
+  (`build_global_update_manifest.py`, run by CI), Switch verification,
+  reinstall safety check.
 - `updater/converted/`: registration adapters. Each one only reports an
   add-on's version (run with `BUA_REGISTRATION_ONLY=1`); installs always
   run the add-on's current installer from this repo. `build_bundle.py`
@@ -33,7 +31,20 @@ before; a package that fails to load is rolled back.
   a dev machine or CI, not on a Batocera box).
 - `pin_release.py`: points BUA at a release (the four pin lines).
 
-## Update catalog
+## Update data: only from main
+
+The package keeps no update data of its own and saves none on the box.
+Each time the Updater scans, it downloads two files from BUA's main
+branch into memory:
+
+- `app/update-catalog.json`: for every add-on, where it is downloaded
+  from and how its version is read;
+- `app/latest-versions.json`: the latest GitHub release of every upstream
+  project, refreshed hourly by `.github/workflows/latest-versions.yml`, so
+  boxes don't call the GitHub API.
+
+If either can't be downloaded, the Updater says it can't check for updates
+right now; it never falls back to an older copy.
 
 `app/update-catalog.json` lists, for every add-on, where it is downloaded
 from and how its version is read. The Updater package workflow rebuilds it

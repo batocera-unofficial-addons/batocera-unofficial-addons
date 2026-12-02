@@ -8,7 +8,6 @@
   "updater_scanning_selected": "Sprawdzanie wybranych aplikacji ({count})...",
   "updater_scan_starting": "Rozpoczynanie sprawdzania...",
   "updater_refreshing_catalog": "Odświeżanie katalogu aktualizacji...",
-  "updater_refreshing_catalog_progress": "Odświeżanie katalogu aktualizacji ({done}/{total})",
   "updater_checking_app": "Sprawdzanie: {app} ({number}/{total})",
   "updater_waiting_to_scan": "Oczekuje na sprawdzenie",
   "updater_select_one": "Wybierz co najmniej jedną zainstalowaną aplikację do sprawdzenia.",
@@ -35,5 +34,6 @@
   "updater_not_queued": "Nie udało się dodać do kolejki:",
   "updater_queue_rest": "Dodać pozostałe aktualizacje do kolejki?",
   "updater_install_incomplete": "Instalacja niekompletna",
-  "updater_install_incomplete_detail": "Brak plików w {folder}"
+  "updater_install_incomplete_detail": "Brak plików w {folder}",
+  "updater_cannot_check": "Nie można teraz sprawdzić aktualizacji ({error}). Sprawdź połączenie z internetem i spróbuj ponownie."
 }

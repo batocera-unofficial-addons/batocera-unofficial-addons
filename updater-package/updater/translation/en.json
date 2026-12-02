@@ -8,7 +8,6 @@
   "updater_scanning_selected": "Scanning selected applications ({count})...",
   "updater_scan_starting": "Starting scan...",
   "updater_refreshing_catalog": "Refreshing update catalog...",
-  "updater_refreshing_catalog_progress": "Refreshing update catalog ({done}/{total})",
   "updater_checking_app": "Checking {app} ({number}/{total})",
   "updater_waiting_to_scan": "Waiting to scan",
   "updater_select_one": "Select at least one installed application to scan.",
@@ -35,5 +34,6 @@
   "updater_not_queued": "These could not be queued:",
   "updater_queue_rest": "Queue the other updates?",
   "updater_install_incomplete": "Install incomplete",
-  "updater_install_incomplete_detail": "No files in {folder}"
+  "updater_install_incomplete_detail": "No files in {folder}",
+  "updater_cannot_check": "Can't check for updates right now ({error}). Check the internet connection and try again."
 }

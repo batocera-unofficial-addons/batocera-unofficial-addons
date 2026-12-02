@@ -1,0 +1,1067 @@
+{
+ "apps": {
+  "AM2R": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Amazon Luna": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Ambermoon": [
+   "Pyrdacor/Ambermoon.net"
+  ],
+  "Android": [
+   "DRLEdition19/DRLEdition_Interface@files"
+  ],
+  "Arcade Manager": [
+   "cosmo0/arcade-manager",
+   "cosmo0/arcade-manager@v25.1",
+   "cosmo0/arcade-manager@v7.1"
+  ],
+  "Assault Cube": [
+   "assaultcube/AC"
+  ],
+  "AzaharPlus": [
+   "AzaharPlus/AzaharPlus"
+  ],
+  "Brave": [
+   "brave/brave-browser",
+   "brave/brave-browser@v1.100.59",
+   "srevinsaju/Brave-AppImage"
+  ],
+  "Bridge": [
+   "Geomitron/Bridge"
+  ],
+  "CLI Tools": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Celeste": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Celeste 64": [
+   "ExOK/Celeste64"
+  ],
+  "Chiaki": [
+   "chiaki-ng/chiaki-ng"
+  ],
+  "Chrome": [
+   "ivan-hc/Chrome-appimage"
+  ],
+  "Clone Hero": [
+   "clonehero-game/releases"
+  ],
+  "Conty": [
+   "Kron4ek/Conty"
+  ],
+  "Crash Bandicoot - Back In Time": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Desktop": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Desktop (Docker)": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Docker": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Donkey Kong Advanced": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "EGGNOGG+": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Endless Sky": [
+   "endless-sky/endless-sky"
+  ],
+  "F1": [
+   "DRLEdition19/DRLEdition_Interface@files"
+  ],
+  "Fightcade": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Firefox": [
+   "srevinsaju/Firefox-AppImage@firefox-nightly"
+  ],
+  "FreeTube": [
+   "FreeTubeApp/FreeTube"
+  ],
+  "Freej2me": [
+   "DRLEdition19/batocera-unofficial-addons.add@files"
+  ],
+  "GParted": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Game Content Manager (GCM)": [
+   "klova5/Game-Content-Manager-GCM-for-Batocera",
+   "klova5/Game-Content-Manager-GCM-for-Batocera@GCM-v4.2"
+  ],
+  "Greenlight": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages",
+   "unknownskl/greenlight"
+  ],
+  "Heroic": [
+   "Heroic-Games-Launcher/HeroicGamesLauncher"
+  ],
+  "IPTV Nator": [
+   "4gray/iptvnator"
+  ],
+  "ITGMania": [
+   "ITGmania/ITGmania"
+  ],
+  "Jellyfin Player": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "KytyPS5": [
+   "KytyPS5/KytyPS5"
+  ],
+  "Luanti": [
+   "rollerozxa/luanti-appimage"
+  ],
+  "Lutris": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Maldita Castilla": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Minecraft": [
+   "minecraft-linux/appimage-builder"
+  ],
+  "Modern Modern Chef": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Moonlight": [
+   "moonlight-stream/moonlight-qt"
+  ],
+  "Nazi Zombies Portable": [
+   "nzp-team/nzportable@nightly"
+  ],
+  "OBS": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "OpenRA": [
+   "OpenRA/OpenRA"
+  ],
+  "PeaZip": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages",
+   "peazip/PeaZip",
+   "peazip/PeaZip@11.4.0"
+  ],
+  "PortMaster": [
+   "PortsMaster/PortMaster-GUI"
+  ],
+  "Prism Launcher": [
+   "PrismLauncher/PrismLauncher"
+  ],
+  "Quiver Launcher": [
+   "tgeorgiadis/quiver-launcher"
+  ],
+  "Raspberry Pi Imager": [
+   "raspberrypi/rpi-imager"
+  ],
+  "Riverhorse": [
+   "thenotoriousfox/riverhorse"
+  ],
+  "RunImage Desktop": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "SCP Containment Breach": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "SHRUBNAUT": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Secret Maryo Chronicles": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "ShadPS4": [
+   "AzaharPlus/shadPS4Plus@SHAD_PS4_PLUS_0_12_0_A"
+  ],
+  "Soar": [
+   "pkgforge/soar"
+  ],
+  "Sonic 3D in 2D": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Sonic Robo Blast 2": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Sonic Time Twisted": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Sonic Triple Trouble 16bit": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Space Quest 3D": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Spelunky": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Steam": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Streets of Rage Remake": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Sunshine": [
+   "SunshineStream/Sunshine"
+  ],
+  "Super Crate Box": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Super Smash Flash 2": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "SuperTux": [
+   "SuperTux/supertux"
+  ],
+  "SuperTuxKart": [
+   "supertuxkart/stk-code"
+  ],
+  "TMNT Rescue Palooza": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Telegraf": [
+   "influxdata/telegraf"
+  ],
+  "Tidal": [
+   "Mastermindzh/tidal-hifi",
+   "Mastermindzh/tidal-hifi@9.0.1"
+  ],
+  "UltraStar": [
+   "UltraStar-Deluxe/USDX"
+  ],
+  "Unreal Tournament": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "VLC": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Vesktop": [
+   "Vencord/Vesktop"
+  ],
+  "Warzone 2100": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Winconfig (Windows Game Fix)": [
+   "DRLEdition19/DRLEdition_Interface@files"
+  ],
+  "YARG": [
+   "YARC-Official/YARC-Launcher"
+  ],
+  "Zelda - Dungeons of Infinity": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Zelda 2 PC Remake": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "Zero-K": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
+  "qBittorrent": [
+   "c0re100/qBittorrent-Enhanced-Edition"
+  ],
+  "x86-64-v3 Migration": [
+   "klova5/batocera-wayland-v3-migrate",
+   "klova5/batocera-wayland-v3-migrate@v2.1.0"
+  ]
+ },
+ "repos": {
+  "4gray/iptvnator": {
+   "assets_updated_at": "2026-11-08T11:40:27Z",
+   "id": 438206980,
+   "prerelease": false,
+   "published_at": "2026-11-08T15:30:03Z",
+   "tag": "v0.25.0"
+  },
+  "AzaharPlus/AzaharPlus": {
+   "assets_updated_at": "2026-10-09T10:11:36Z",
+   "id": 407782573,
+   "prerelease": false,
+   "published_at": "2026-10-09T10:12:07Z",
+   "tag": "AZAHAR_PLUS_2126_2_A"
+  },
+  "AzaharPlus/shadPS4Plus@SHAD_PS4_PLUS_0_12_0_A": {
+   "assets": {
+    "ShadPs4Plus-0.12.0-A-linux.zip": "2025-12-02T06:53:47Z",
+    "ShadPs4Plus-0.12.0-A-windows.zip": "2025-12-02T06:53:52Z"
+   },
+   "assets_updated_at": "2025-12-02T06:53:52Z",
+   "id": 266616712,
+   "prerelease": false,
+   "published_at": "2025-12-02T06:54:00Z",
+   "tag": "SHAD_PS4_PLUS_0_12_0_A"
+  },
+  "DRLEdition19/DRLEdition_Interface@files": {
+   "assets": {
+    "Android_1.0.DRL": "2025-06-24T23:01:28Z",
+    "Android_5.0.DRL": "2025-06-25T23:35:55Z",
+    "Android_5.5.DRL": "2025-06-27T01:46:04Z",
+    "Android_5.6.1-old.DRL": "2025-06-29T09:49:44Z",
+    "Android_5.6.1.DRL": "2025-06-29T09:52:44Z",
+    "Android_5.6.2.DRL": "2025-07-18T01:49:12Z",
+    "Android_5.6.3.DRL": "2025-11-30T02:24:32Z",
+    "Antimicrox.DRL": "2025-06-21T03:28:03Z",
+    "Desktop_Update_8.6.1.DRL": "2025-07-20T18:06:23Z",
+    "Desktop_Update_8.6.DRL": "2025-07-18T01:55:53Z",
+    "Desktop_Update_8.7.0.DRL": "2025-11-27T22:28:04Z",
+    "Desktop_Update_8.7.1.DRL": "2025-11-30T02:33:21Z",
+    "Desktop_for_batocera_2.0.DRL": "2025-05-26T02:34:05Z",
+    "Desktop_for_batocera_3.0.DRL": "2025-06-01T11:55:24Z",
+    "Desktop_for_batocera_4.0.DRL": "2025-06-01T15:53:48Z",
+    "Desktop_for_batocera_5.0.DRL": "2025-06-05T06:43:20Z",
+    "Desktop_for_batocera_6.0.DRL": "2025-06-07T17:14:06Z",
+    "Desktop_for_batocera_7.0.DRL": "2025-06-08T09:31:21Z",
+    "Desktop_for_batocera_7.5.DRL": "2025-06-09T02:33:37Z",
+    "Desktop_for_batocera_8.0.DRL": "2025-06-22T01:03:54Z",
+    "Desktop_for_batocera_8.1.DRL": "2025-06-23T21:00:38Z",
+    "Desktop_for_batocera_8.2-old.DRL": "2025-06-29T09:49:44Z",
+    "Desktop_for_batocera_8.2.DRL": "2025-06-29T10:01:00Z",
+    "Desktop_for_batocera_8.5.DRL": "2025-07-03T00:43:56Z",
+    "Desktop_for_batocera_8.6.1.DRL": "2025-07-20T18:18:50Z",
+    "Desktop_for_batocera_8.6.DRL": "2025-07-18T01:55:37Z",
+    "Desktop_for_batocera_8.7.0.DRL": "2025-11-27T22:26:54Z",
+    "Desktop_for_batocera_8.7.1.DRL": "2025-11-30T02:41:20Z",
+    "Winconfig_Files_full_1.0.DRL": "2025-05-14T00:23:02Z",
+    "Winconfig_Files_full_2.0.DRL": "2025-05-14T00:26:40Z",
+    "Winconfig_Files_full_3.0.DRL": "2025-05-26T00:45:27Z",
+    "Winconfig_Files_full_4.0.DRL": "2025-06-01T04:07:27Z",
+    "Winconfig_Files_full_5.0.DRL": "2025-06-06T19:17:41Z",
+    "Winconfig_Files_full_6.0-old.DRL": "2025-06-29T09:49:44Z",
+    "Winconfig_Files_full_6.0.DRL": "2025-06-29T09:56:53Z",
+    "Winconfig_Files_full_6.5.1.DRL": "2025-11-30T02:31:08Z",
+    "Winconfig_Files_full_6.5.DRL": "2025-11-22T01:48:04Z"
+   },
+   "assets_updated_at": "2025-11-30T02:41:20Z",
+   "id": 218121749,
+   "prerelease": false,
+   "published_at": "2025-05-12T23:51:13Z",
+   "tag": "files"
+  },
+  "DRLEdition19/batocera-unofficial-addons.add@files": {
+   "assets": {
+    "Freej2me.DRL": "2025-03-30T01:50:15Z"
+   },
+   "assets_updated_at": "2025-03-30T01:50:15Z",
+   "id": 209166297,
+   "prerelease": true,
+   "published_at": "2025-03-29T18:04:04Z",
+   "tag": "files"
+  },
+  "ExOK/Celeste64": {
+   "assets_updated_at": "2024-02-06T01:32:29Z",
+   "id": 140013367,
+   "prerelease": false,
+   "published_at": "2024-02-06T01:31:03Z",
+   "tag": "v1.1.1"
+  },
+  "FreeTubeApp/FreeTube": {
+   "assets_updated_at": "2026-11-02T08:30:49Z",
+   "id": 430486738,
+   "prerelease": true,
+   "published_at": "2026-11-02T08:37:57Z",
+   "tag": "v0.26.0-beta"
+  },
+  "Geomitron/Bridge": {
+   "assets_updated_at": "2026-11-12T07:43:05Z",
+   "id": 442627618,
+   "prerelease": false,
+   "published_at": "2026-11-12T07:42:46Z",
+   "tag": "v3.4.6"
+  },
+  "Heroic-Games-Launcher/HeroicGamesLauncher": {
+   "assets_updated_at": "2026-11-21T16:47:16Z",
+   "id": 413337692,
+   "prerelease": false,
+   "published_at": "2026-10-15T02:27:48Z",
+   "tag": "v2.22.4"
+  },
+  "ITGmania/ITGmania": {
+   "assets_updated_at": "2026-07-01T01:55:16Z",
+   "id": 346676017,
+   "prerelease": false,
+   "published_at": "2026-07-01T01:56:30Z",
+   "tag": "v1.3.0"
+  },
+  "Kron4ek/Conty": {
+   "assets_updated_at": "2026-11-29T12:50:36Z",
+   "id": 462340772,
+   "prerelease": false,
+   "published_at": "2026-11-29T12:50:48Z",
+   "tag": "1.29.5"
+  },
+  "KytyPS5/KytyPS5": {
+   "assets_updated_at": "2026-11-30T19:21:56Z",
+   "id": 463833860,
+   "prerelease": false,
+   "published_at": "2026-11-30T19:21:57Z",
+   "tag": "KytyPS5-2026-11-30-86a5da1"
+  },
+  "Mastermindzh/tidal-hifi": {
+   "assets_updated_at": "2026-11-02T17:58:53Z",
+   "id": 431790855,
+   "prerelease": false,
+   "published_at": "2026-11-02T17:58:54Z",
+   "tag": "9.0.1"
+  },
+  "Mastermindzh/tidal-hifi@9.0.1": {
+   "assets": {
+    "tidal-hifi-9.0.1-aarch64.pacman": "2026-11-02T17:58:42Z",
+    "tidal-hifi-9.0.1-arm64-mac.zip": "2026-11-02T17:58:48Z",
+    "tidal-hifi-9.0.1-arm64.AppImage": "2026-11-02T17:58:45Z",
+    "tidal-hifi-9.0.1-arm64.dmg": "2026-11-02T17:58:45Z",
+    "tidal-hifi-9.0.1-arm64.tar.gz": "2026-11-02T17:58:45Z",
+    "tidal-hifi-9.0.1.AppImage": "2026-11-02T17:58:50Z",
+    "tidal-hifi-9.0.1.aarch64.rpm": "2026-11-02T17:58:41Z",
+    "tidal-hifi-9.0.1.freebsd": "2026-11-02T17:58:42Z",
+    "tidal-hifi-9.0.1.pacman": "2026-11-02T17:58:44Z",
+    "tidal-hifi-9.0.1.tar.gz": "2026-11-02T17:58:45Z",
+    "tidal-hifi-9.0.1.x86_64.rpm": "2026-11-02T17:58:42Z",
+    "tidal-hifi-mac-arm64-app.zip": "2026-11-02T17:58:53Z",
+    "tidal-hifi-unpacked-linux.zip": "2026-11-02T17:58:45Z",
+    "tidal-hifi_9.0.1_amd64.deb": "2026-11-02T17:58:43Z",
+    "tidal-hifi_9.0.1_amd64.snap": "2026-11-02T17:58:44Z",
+    "tidal-hifi_9.0.1_arm64.deb": "2026-11-02T17:58:44Z",
+    "tidal-hifi_9.0.1_arm64.snap": "2026-11-02T17:58:45Z",
+    "tidalhifi.msi": "2026-11-02T17:58:47Z"
+   },
+   "assets_updated_at": "2026-11-02T17:58:53Z",
+   "id": 431790855,
+   "prerelease": false,
+   "published_at": "2026-11-02T17:58:54Z",
+   "tag": "9.0.1"
+  },
+  "OpenRA/OpenRA": {
+   "assets_updated_at": "2025-03-30T18:24:43Z",
+   "id": 209218224,
+   "prerelease": false,
+   "published_at": "2025-03-30T17:36:43Z",
+   "tag": "release-20250330"
+  },
+  "PortsMaster/PortMaster-GUI": {
+   "assets_updated_at": "2026-11-17T07:02:09Z",
+   "id": 448264309,
+   "prerelease": false,
+   "published_at": "2026-11-17T07:02:11Z",
+   "tag": "2026.11.17-0700"
+  },
+  "PrismLauncher/PrismLauncher": {
+   "assets_updated_at": "2026-11-30T12:50:24Z",
+   "id": 463366436,
+   "prerelease": false,
+   "published_at": "2026-12-01T10:26:30Z",
+   "tag": "12.0.0"
+  },
+  "Pyrdacor/Ambermoon.net": {
+   "assets_updated_at": "2026-11-28T19:18:00Z",
+   "id": 461747829,
+   "prerelease": false,
+   "published_at": "2026-11-28T19:42:45Z",
+   "tag": "v1.16.1"
+  },
+  "SunshineStream/Sunshine": {
+   "assets_updated_at": "2026-09-15T02:06:05Z",
+   "id": 388807049,
+   "prerelease": false,
+   "published_at": "2026-09-15T01:17:17Z",
+   "tag": "v2026.914.233613"
+  },
+  "SuperTux/supertux": {
+   "assets_updated_at": "2026-11-22T14:43:16Z",
+   "id": 454211217,
+   "prerelease": false,
+   "published_at": "2026-11-22T05:23:49Z",
+   "tag": "v0.7.0.1"
+  },
+  "UltraStar-Deluxe/USDX": {
+   "assets_updated_at": "2026-11-07T09:22:16Z",
+   "id": 437466247,
+   "prerelease": false,
+   "published_at": "2026-11-07T09:22:25Z",
+   "tag": "v2026.11.0"
+  },
+  "Vencord/Vesktop": {
+   "assets_updated_at": "2026-11-27T18:06:43Z",
+   "id": 460917465,
+   "prerelease": false,
+   "published_at": "2026-11-27T18:08:27Z",
+   "tag": "v1.7.2"
+  },
+  "YARC-Official/YARC-Launcher": {
+   "assets_updated_at": "2026-04-11T09:05:57Z",
+   "id": 307829796,
+   "prerelease": false,
+   "published_at": "2026-04-11T09:16:01Z",
+   "tag": "v1.3.0"
+  },
+  "assaultcube/AC": {
+   "assets_updated_at": "2022-04-01T07:10:41Z",
+   "id": 62754067,
+   "prerelease": false,
+   "published_at": "2022-03-25T07:49:30Z",
+   "tag": "v1.3.0.2"
+  },
+  "batocera-unofficial-addons/batocera-unofficial-addons@AppImages": {
+   "assets": {
+    "AM2R.wsquashfs": "2025-11-25T01:21:18Z",
+    "Celeste.wsquashfs": "2025-04-10T16:51:06Z",
+    "CrashBandicoot-BackInTime.wsquashfs": "2025-02-10T18:19:20Z",
+    "DK_Advanced.wtgz": "2025-04-10T16:50:51Z",
+    "DK_Advanced.wtgz.keys": "2025-11-21T03:34:00Z",
+    "Desktop-arm64.AppImage": "2025-04-16T23:33:29Z",
+    "Desktop.AppImage": "2025-04-16T23:33:47Z",
+    "Desktop_for_batocera_8.8.squashfs": "2026-05-09T19:55:00Z",
+    "Desktop_for_batocera_8.8_arm64.squashfs": "2026-05-05T02:54:11Z",
+    "Flashbox-arm64.AppImage": "2025-04-30T16:10:53Z",
+    "Flashbox.AppImage": "2025-04-30T16:09:39Z",
+    "JellyfinPlayer-aarch64.AppImage": "2026-04-20T02:10:16Z",
+    "JellyfinPlayer-x86_64.AppImage": "2026-04-20T02:10:26Z",
+    "S3D2d.wsquashfs": "2025-11-25T02:00:39Z",
+    "SCP-ContainmentBreach.wsquashfs": "2025-11-25T03:36:44Z",
+    "SHRUBNAUT.wsquashfs": "2025-11-25T02:55:37Z",
+    "SMC.wsquashfs": "2025-11-25T03:23:55Z",
+    "SRB2.wsquashfs": "2025-03-06T01:58:13Z",
+    "SSF2.wsquashfs": "2025-02-10T03:54:23Z",
+    "SSF2.wsquashfs.keys": "2025-02-10T03:48:22Z",
+    "Space_Quest_3d.wsquashfs": "2025-04-10T16:50:41Z",
+    "SuperCrateBox.wsquashfs": "2025-11-21T04:04:24Z",
+    "TMNT_Rescue-Palooza.wsquashfs": "2025-02-10T17:19:20Z",
+    "TMNT_Rescue-Palooza.wsquashfs.keys": "2025-02-10T17:19:20Z",
+    "UnrealTournament.wsquashfs": "2025-11-21T02:22:51Z",
+    "Zelda-DungeonsOfInfinity.wsquashfs": "2025-02-10T16:30:44Z",
+    "Zelda2_Remake.wsquashfs": "2025-02-06T02:32:49Z",
+    "ZeroK.wsquashfs": "2025-11-25T04:11:21Z",
+    "batocera-containers": "2025-11-14T01:53:48Z",
+    "batocera-containers-aarch64": "2025-04-14T19:39:45Z",
+    "batocera-yarg.AppImage": "2025-01-12T02:47:31Z",
+    "cli.tar.xz": "2025-03-25T03:21:59Z",
+    "eggnoggplus.zip": "2025-11-25T02:24:25Z",
+    "flash.tar.xz": "2025-02-23T19:49:24Z",
+    "funkin-linux-64bit.zip": "2025-04-03T01:46:35Z",
+    "gparted.AppImage": "2025-12-11T02:15:14Z",
+    "greenlight.tar.xz": "2025-04-15T20:48:38Z",
+    "luna.tar.xz": "2025-04-15T21:36:08Z",
+    "lutris.AppImage": "2026-10-27T01:19:48Z",
+    "lutris_part_aa": "2025-02-20T02:11:08Z",
+    "lutris_part_ab": "2025-02-20T02:15:49Z",
+    "maldita_castilla.wsquashfs": "2025-04-10T16:51:03Z",
+    "mmc.wsquashfs": "2025-02-12T00:05:31Z",
+    "obs.AppImage": "2025-01-12T02:50:38Z",
+    "peazip.AppImage": "2025-03-02T19:35:34Z",
+    "ri-desktop-arm64.tar.xz": "2025-11-27T17:19:48Z",
+    "ri-desktop-x86_64.tar.xz": "2026-11-10T23:35:31Z",
+    "sonic-triple-trouble.wsquashfs": "2025-02-11T17:42:35Z",
+    "sonictimetwisted.wsquashfs": "2025-11-21T03:24:15Z",
+    "sorr.wsquashfs": "2025-11-21T03:31:25Z",
+    "spelunky.wsquashfs": "2025-04-10T16:50:47Z",
+    "steam.AppImage": "2026-04-16T21:21:09Z",
+    "steam_part_aa": "2025-02-19T05:31:34Z",
+    "steam_part_ab": "2025-02-19T05:39:49Z",
+    "vlc.AppImage": "2025-03-09T19:52:47Z",
+    "warzone2100-x86_64.AppImage": "2025-01-12T02:49:21Z",
+    "wine-staging_ge-proton_8-26-x86_64.AppImage": "2025-01-12T02:36:17Z",
+    "yttv-arm64.tar.xz": "2025-04-21T01:53:25Z",
+    "yttv.tar.xz": "2025-04-21T01:53:17Z"
+   },
+   "assets_updated_at": "2026-11-10T23:35:31Z",
+   "id": 194275201,
+   "prerelease": false,
+   "published_at": "2025-01-12T02:54:47Z",
+   "tag": "AppImages"
+  },
+  "brave/brave-browser": {
+   "assets_updated_at": "2026-12-02T17:45:54Z",
+   "id": 466187954,
+   "prerelease": false,
+   "published_at": "2026-12-02T11:12:42Z",
+   "tag": "v1.100.62"
+  },
+  "brave/brave-browser@v1.100.59": {
+   "assets": {
+    "Brave-Browser-arm64.dmg": "2026-11-24T12:49:27Z",
+    "Brave-Browser-arm64.dmg.sha256": "2026-11-24T12:49:13Z",
+    "Brave-Browser-arm64.dmg.sha256.asc": "2026-11-24T22:21:36Z",
+    "Brave-Browser-arm64.pkg": "2026-11-24T12:49:26Z",
+    "Brave-Browser-arm64.pkg.sha256": "2026-11-24T12:49:13Z",
+    "Brave-Browser-arm64.pkg.sha256.asc": "2026-11-24T22:21:36Z",
+    "Brave-Browser-universal.dmg": "2026-11-24T14:40:58Z",
+    "Brave-Browser-universal.dmg.sha256": "2026-11-24T14:40:49Z",
+    "Brave-Browser-universal.dmg.sha256.asc": "2026-11-24T22:21:36Z",
+    "Brave-Browser-universal.pkg": "2026-11-24T14:41:03Z",
+    "Brave-Browser-universal.pkg.sha256": "2026-11-24T14:40:53Z",
+    "Brave-Browser-universal.pkg.sha256.asc": "2026-11-24T22:21:36Z",
+    "Brave-Browser-x64.dmg": "2026-11-24T14:40:52Z",
+    "Brave-Browser-x64.dmg.sha256": "2026-11-24T14:40:35Z",
+    "Brave-Browser-x64.dmg.sha256.asc": "2026-11-24T22:21:36Z",
+    "Brave-Browser-x64.pkg": "2026-11-24T14:40:47Z",
+    "Brave-Browser-x64.pkg.sha256": "2026-11-24T14:40:35Z",
+    "Brave-Browser-x64.pkg.sha256.asc": "2026-11-24T22:21:38Z",
+    "Brave-Origin-arm64.dmg": "2026-11-24T12:12:12Z",
+    "Brave-Origin-arm64.dmg.sha256": "2026-11-24T12:12:02Z",
+    "Brave-Origin-arm64.dmg.sha256.asc": "2026-11-24T22:21:38Z",
+    "Brave-Origin-arm64.pkg": "2026-11-24T12:12:12Z",
+    "Brave-Origin-arm64.pkg.sha256": "2026-11-24T12:12:02Z",
+    "Brave-Origin-arm64.pkg.sha256.asc": "2026-11-24T22:21:38Z",
+    "Brave-Origin-universal.dmg": "2026-11-24T13:58:03Z",
+    "Brave-Origin-universal.dmg.sha256": "2026-11-24T13:57:56Z",
+    "Brave-Origin-universal.dmg.sha256.asc": "2026-11-24T22:21:38Z",
+    "Brave-Origin-universal.pkg": "2026-11-24T13:58:10Z",
+    "Brave-Origin-universal.pkg.sha256": "2026-11-24T13:57:57Z",
+    "Brave-Origin-universal.pkg.sha256.asc": "2026-11-24T22:21:38Z",
+    "Brave-Origin-x64.dmg": "2026-11-24T13:57:54Z",
+    "Brave-Origin-x64.dmg.sha256": "2026-11-24T13:57:44Z",
+    "Brave-Origin-x64.dmg.sha256.asc": "2026-11-24T22:21:39Z",
+    "Brave-Origin-x64.pkg": "2026-11-24T13:57:55Z",
+    "Brave-Origin-x64.pkg.sha256": "2026-11-24T13:57:44Z",
+    "Brave-Origin-x64.pkg.sha256.asc": "2026-11-24T22:21:39Z",
+    "BraveBrowserSetup.exe": "2026-11-24T09:18:45Z",
+    "BraveBrowserSetup.exe.sha256": "2026-11-24T09:18:45Z",
+    "BraveBrowserSetup.exe.sha256.asc": "2026-11-24T22:21:39Z",
+    "BraveBrowserStandaloneSetup.exe": "2026-11-24T09:18:54Z",
+    "BraveBrowserStandaloneSetup.exe.sha256": "2026-11-24T09:18:45Z",
+    "BraveBrowserStandaloneSetup.exe.sha256.asc": "2026-11-24T22:21:39Z",
+    "BraveBrowserStandaloneSetup32.exe": "2026-11-24T09:22:03Z",
+    "BraveBrowserStandaloneSetup32.exe.sha256": "2026-11-24T09:21:54Z",
+    "BraveBrowserStandaloneSetup32.exe.sha256.asc": "2026-11-24T22:21:39Z",
+    "BraveBrowserStandaloneSetupArm64.exe": "2026-11-24T08:51:23Z",
+    "BraveBrowserStandaloneSetupArm64.exe.sha256": "2026-11-24T08:51:15Z",
+    "BraveBrowserStandaloneSetupArm64.exe.sha256.asc": "2026-11-24T22:21:41Z",
+    "BraveBrowserStandaloneSilentSetup.exe": "2026-11-24T09:18:55Z",
+    "BraveBrowserStandaloneSilentSetup.exe.sha256": "2026-11-24T09:18:46Z",
+    "BraveBrowserStandaloneSilentSetup.exe.sha256.asc": "2026-11-24T22:21:41Z",
+    "BraveBrowserStandaloneSilentSetup32.exe": "2026-11-24T09:22:03Z",
+    "BraveBrowserStandaloneSilentSetup32.exe.sha256": "2026-11-24T09:21:54Z",
+    "BraveBrowserStandaloneSilentSetup32.exe.sha256.asc": "2026-11-24T22:21:41Z",
+    "BraveBrowserStandaloneSilentSetupArm64.exe": "2026-11-24T08:51:23Z",
+    "BraveBrowserStandaloneSilentSetupArm64.exe.sha256": "2026-11-24T08:51:15Z",
+    "BraveBrowserStandaloneSilentSetupArm64.exe.sha256.asc": "2026-11-24T22:21:41Z",
+    "BraveMonoarm.apk": "2026-11-24T22:20:39Z",
+    "BraveMonoarm.apk.sha256": "2026-11-24T22:20:22Z",
+    "BraveMonoarm.apk.sha256.asc": "2026-11-24T22:21:41Z",
+    "BraveMonoarm64.aab": "2026-11-24T22:20:36Z",
+    "BraveMonoarm64.aab.sha256": "2026-11-24T22:20:13Z",
+    "BraveMonoarm64.aab.sha256.asc": "2026-11-24T22:21:42Z",
+    "BraveMonoarm64.apk": "2026-11-24T22:20:44Z",
+    "BraveMonoarm64.apk.sha256": "2026-11-24T22:20:13Z",
+    "BraveMonoarm64.apk.sha256.asc": "2026-11-24T22:21:42Z",
+    "BraveMonox64.apk": "2026-11-24T22:20:47Z",
+    "BraveMonox64.apk.sha256": "2026-11-24T22:20:25Z",
+    "BraveMonox64.apk.sha256.asc": "2026-11-24T22:21:42Z",
+    "BraveMonox86.apk": "2026-11-24T22:20:44Z",
+    "BraveMonox86.apk.sha256": "2026-11-24T22:20:38Z",
+    "BraveMonox86.apk.sha256.asc": "2026-11-24T22:21:42Z",
+    "BraveOriginSetup.exe": "2026-11-24T09:06:35Z",
+    "BraveOriginSetup.exe.sha256": "2026-11-24T09:06:35Z",
+    "BraveOriginSetup.exe.sha256.asc": "2026-11-24T22:21:43Z",
+    "BraveOriginStandaloneSetup.exe": "2026-11-24T09:06:42Z",
+    "BraveOriginStandaloneSetup.exe.sha256": "2026-11-24T09:06:35Z",
+    "BraveOriginStandaloneSetup.exe.sha256.asc": "2026-11-24T22:21:44Z",
+    "BraveOriginStandaloneSetup32.exe": "2026-11-24T09:03:58Z",
+    "BraveOriginStandaloneSetup32.exe.sha256": "2026-11-24T09:03:52Z",
+    "BraveOriginStandaloneSetup32.exe.sha256.asc": "2026-11-24T22:21:44Z",
+    "BraveOriginStandaloneSetupArm64.exe": "2026-11-24T08:47:01Z",
+    "BraveOriginStandaloneSetupArm64.exe.sha256": "2026-11-24T08:46:53Z",
+    "BraveOriginStandaloneSetupArm64.exe.sha256.asc": "2026-11-24T22:21:44Z",
+    "BraveOriginStandaloneSilentSetup.exe": "2026-11-24T09:06:41Z",
+    "BraveOriginStandaloneSilentSetup.exe.sha256": "2026-11-24T09:06:36Z",
+    "BraveOriginStandaloneSilentSetup.exe.sha256.asc": "2026-11-24T22:21:44Z",
+    "BraveOriginStandaloneSilentSetup32.exe": "2026-11-24T09:03:57Z",
+    "BraveOriginStandaloneSilentSetup32.exe.sha256": "2026-11-24T09:03:52Z",
+    "BraveOriginStandaloneSilentSetup32.exe.sha256.asc": "2026-11-24T22:21:44Z",
+    "BraveOriginStandaloneSilentSetupArm64.exe": "2026-11-24T08:46:59Z",
+    "BraveOriginStandaloneSilentSetupArm64.exe.sha256": "2026-11-24T08:46:53Z",
+    "BraveOriginStandaloneSilentSetupArm64.exe.sha256.asc": "2026-11-24T22:21:45Z",
+    "Bravearm64Universal.apk": "2026-11-24T22:20:48Z",
+    "Bravearm64Universal.apk.sha256": "2026-11-24T22:20:41Z",
+    "Bravearm64Universal.apk.sha256.asc": "2026-11-24T22:21:45Z",
+    "brave-browser-1.100.59-1.aarch64.rpm": "2026-11-24T17:43:39Z",
+    "brave-browser-1.100.59-1.aarch64.rpm.sha256": "2026-11-24T17:43:30Z",
+    "brave-browser-1.100.59-1.aarch64.rpm.sha256.asc": "2026-11-24T22:21:45Z",
+    "brave-browser-1.100.59-1.x86_64.rpm": "2026-11-24T17:43:40Z",
+    "brave-browser-1.100.59-1.x86_64.rpm.sha256": "2026-11-24T17:43:30Z",
+    "brave-browser-1.100.59-1.x86_64.rpm.sha256.asc": "2026-11-24T22:21:46Z",
+    "brave-browser-1.100.59-linux-amd64.zip": "2026-11-24T08:02:27Z",
+    "brave-browser-1.100.59-linux-amd64.zip.sha256": "2026-11-24T08:02:17Z",
+    "brave-browser-1.100.59-linux-amd64.zip.sha256.asc": "2026-11-24T22:21:46Z",
+    "brave-browser-1.100.59-linux-arm64.zip": "2026-11-24T07:39:54Z",
+    "brave-browser-1.100.59-linux-arm64.zip.sha256": "2026-11-24T07:39:44Z",
+    "brave-browser-1.100.59-linux-arm64.zip.sha256.asc": "2026-11-24T22:21:47Z",
+    "brave-browser_1.100.59_amd64.deb": "2026-11-24T08:02:25Z",
+    "brave-browser_1.100.59_amd64.deb.sha256": "2026-11-24T08:02:17Z",
+    "brave-browser_1.100.59_amd64.deb.sha256.asc": "2026-11-24T22:21:47Z",
+    "brave-browser_1.100.59_arm64.deb": "2026-11-24T07:39:50Z",
+    "brave-browser_1.100.59_arm64.deb.sha256": "2026-11-24T07:39:44Z",
+    "brave-browser_1.100.59_arm64.deb.sha256.asc": "2026-11-24T22:21:47Z",
+    "brave-core-ios-1.100.59.app.dSYM.zip": "2026-11-24T09:13:32Z",
+    "brave-core-ios-1.100.59.app.dSYM.zip.sha256": "2026-11-24T09:13:06Z",
+    "brave-core-ios-1.100.59.app.dSYM.zip.sha256.asc": "2026-11-24T22:21:47Z",
+    "brave-core-ios-1.100.59.ipa": "2026-11-24T09:13:18Z",
+    "brave-core-ios-1.100.59.ipa.sha256": "2026-11-24T09:13:06Z",
+    "brave-core-ios-1.100.59.ipa.sha256.asc": "2026-11-24T22:21:47Z",
+    "brave-origin-1.100.59-1.aarch64.rpm": "2026-11-24T17:43:38Z",
+    "brave-origin-1.100.59-1.aarch64.rpm.sha256": "2026-11-24T17:43:33Z",
+    "brave-origin-1.100.59-1.aarch64.rpm.sha256.asc": "2026-11-24T22:21:48Z",
+    "brave-origin-1.100.59-1.x86_64.rpm": "2026-11-24T17:43:38Z",
+    "brave-origin-1.100.59-1.x86_64.rpm.sha256": "2026-11-24T17:43:31Z",
+    "brave-origin-1.100.59-1.x86_64.rpm.sha256.asc": "2026-11-24T22:21:48Z",
+    "brave-origin-1.100.59-linux-amd64.zip": "2026-11-24T07:56:24Z",
+    "brave-origin-1.100.59-linux-amd64.zip.sha256": "2026-11-24T07:56:17Z",
+    "brave-origin-1.100.59-linux-amd64.zip.sha256.asc": "2026-11-24T22:21:48Z",
+    "brave-origin-1.100.59-linux-arm64.zip": "2026-11-24T07:33:59Z",
+    "brave-origin-1.100.59-linux-arm64.zip.sha256": "2026-11-24T07:33:51Z",
+    "brave-origin-1.100.59-linux-arm64.zip.sha256.asc": "2026-11-24T22:21:49Z",
+    "brave-origin-v1.100.59-darwin-arm64-symbols.zip": "2026-11-24T12:12:23Z",
+    "brave-origin-v1.100.59-darwin-arm64-symbols.zip.sha256": "2026-11-24T12:12:04Z",
+    "brave-origin-v1.100.59-darwin-arm64-symbols.zip.sha256.asc": "2026-11-24T22:21:49Z",
+    "brave-origin-v1.100.59-darwin-arm64.zip": "2026-11-24T12:12:11Z",
+    "brave-origin-v1.100.59-darwin-arm64.zip.sha256": "2026-11-24T12:12:03Z",
+    "brave-origin-v1.100.59-darwin-arm64.zip.sha256.asc": "2026-11-24T22:21:50Z",
+    "brave-origin-v1.100.59-darwin-x64-symbols.zip": "2026-11-24T13:58:03Z",
+    "brave-origin-v1.100.59-darwin-x64-symbols.zip.sha256": "2026-11-24T13:57:46Z",
+    "brave-origin-v1.100.59-darwin-x64-symbols.zip.sha256.asc": "2026-11-24T22:21:50Z",
+    "brave-origin-v1.100.59-darwin-x64.zip": "2026-11-24T13:57:57Z",
+    "brave-origin-v1.100.59-darwin-x64.zip.sha256": "2026-11-24T13:57:45Z",
+    "brave-origin-v1.100.59-darwin-x64.zip.sha256.asc": "2026-11-24T22:21:50Z",
+    "brave-origin-v1.100.59-linux-arm64-symbols.zip": "2026-11-24T07:34:01Z",
+    "brave-origin-v1.100.59-linux-arm64-symbols.zip.sha256": "2026-11-24T07:33:52Z",
+    "brave-origin-v1.100.59-linux-arm64-symbols.zip.sha256.asc": "2026-11-24T22:21:50Z",
+    "brave-origin-v1.100.59-linux-x64-symbols.zip": "2026-11-24T07:56:28Z",
+    "brave-origin-v1.100.59-linux-x64-symbols.zip.sha256": "2026-11-24T07:56:18Z",
+    "brave-origin-v1.100.59-linux-x64-symbols.zip.sha256.asc": "2026-11-24T22:21:50Z",
+    "brave-origin-v1.100.59-win32-arm64-symbols.zip": "2026-11-24T08:48:16Z",
+    "brave-origin-v1.100.59-win32-arm64-symbols.zip.sha256": "2026-11-24T08:46:54Z",
+    "brave-origin-v1.100.59-win32-arm64-symbols.zip.sha256.asc": "2026-11-24T22:21:51Z",
+    "brave-origin-v1.100.59-win32-arm64.zip": "2026-11-24T08:47:01Z",
+    "brave-origin-v1.100.59-win32-arm64.zip.sha256": "2026-11-24T08:46:55Z",
+    "brave-origin-v1.100.59-win32-arm64.zip.sha256.asc": "2026-11-24T22:21:51Z",
+    "brave-origin-v1.100.59-win32-ia32-symbols.zip": "2026-11-24T09:04:45Z",
+    "brave-origin-v1.100.59-win32-ia32-symbols.zip.sha256": "2026-11-24T09:03:53Z",
+    "brave-origin-v1.100.59-win32-ia32-symbols.zip.sha256.asc": "2026-11-24T22:21:52Z",
+    "brave-origin-v1.100.59-win32-ia32.zip": "2026-11-24T09:04:01Z",
+    "brave-origin-v1.100.59-win32-ia32.zip.sha256": "2026-11-24T09:03:54Z",
+    "brave-origin-v1.100.59-win32-ia32.zip.sha256.asc": "2026-11-24T22:21:52Z",
+    "brave-origin-v1.100.59-win32-x64-symbols.zip": "2026-11-24T09:07:43Z",
+    "brave-origin-v1.100.59-win32-x64-symbols.zip.sha256": "2026-11-24T09:06:36Z",
+    "brave-origin-v1.100.59-win32-x64-symbols.zip.sha256.asc": "2026-11-24T22:21:52Z",
+    "brave-origin-v1.100.59-win32-x64.zip": "2026-11-24T09:06:46Z",
+    "brave-origin-v1.100.59-win32-x64.zip.sha256": "2026-11-24T09:06:37Z",
+    "brave-origin-v1.100.59-win32-x64.zip.sha256.asc": "2026-11-24T22:21:53Z",
+    "brave-origin_1.100.59_amd64.deb": "2026-11-24T07:56:22Z",
+    "brave-origin_1.100.59_amd64.deb.sha256": "2026-11-24T07:56:17Z",
+    "brave-origin_1.100.59_amd64.deb.sha256.asc": "2026-11-24T22:21:53Z",
+    "brave-origin_1.100.59_arm64.deb": "2026-11-24T07:33:57Z",
+    "brave-origin_1.100.59_arm64.deb.sha256": "2026-11-24T07:33:51Z",
+    "brave-origin_1.100.59_arm64.deb.sha256.asc": "2026-11-24T22:21:53Z",
+    "brave-v1.100.59-darwin-arm64-symbols.zip": "2026-11-24T12:49:31Z",
+    "brave-v1.100.59-darwin-arm64-symbols.zip.sha256": "2026-11-24T12:49:15Z",
+    "brave-v1.100.59-darwin-arm64-symbols.zip.sha256.asc": "2026-11-24T22:21:53Z",
+    "brave-v1.100.59-darwin-arm64.zip": "2026-11-24T12:49:30Z",
+    "brave-v1.100.59-darwin-arm64.zip.sha256": "2026-11-24T12:49:14Z",
+    "brave-v1.100.59-darwin-arm64.zip.sha256.asc": "2026-11-24T22:21:53Z",
+    "brave-v1.100.59-darwin-x64-symbols.zip": "2026-11-24T14:40:58Z",
+    "brave-v1.100.59-darwin-x64-symbols.zip.sha256": "2026-11-24T14:40:37Z",
+    "brave-v1.100.59-darwin-x64-symbols.zip.sha256.asc": "2026-11-24T22:21:54Z",
+    "brave-v1.100.59-darwin-x64.zip": "2026-11-24T14:40:51Z",
+    "brave-v1.100.59-darwin-x64.zip.sha256": "2026-11-24T14:40:36Z",
+    "brave-v1.100.59-darwin-x64.zip.sha256.asc": "2026-11-24T22:21:54Z",
+    "brave-v1.100.59-linux-arm64-symbols.zip": "2026-11-24T07:39:55Z",
+    "brave-v1.100.59-linux-arm64-symbols.zip.sha256": "2026-11-24T07:39:45Z",
+    "brave-v1.100.59-linux-arm64-symbols.zip.sha256.asc": "2026-11-24T22:21:55Z",
+    "brave-v1.100.59-linux-x64-symbols.zip": "2026-11-24T08:02:30Z",
+    "brave-v1.100.59-linux-x64-symbols.zip.sha256": "2026-11-24T08:02:18Z",
+    "brave-v1.100.59-linux-x64-symbols.zip.sha256.asc": "2026-11-24T22:21:55Z",
+    "brave-v1.100.59-win32-arm64-symbols.zip": "2026-11-24T08:52:19Z",
+    "brave-v1.100.59-win32-arm64-symbols.zip.sha256": "2026-11-24T08:51:16Z",
+    "brave-v1.100.59-win32-arm64-symbols.zip.sha256.asc": "2026-11-24T22:21:55Z",
+    "brave-v1.100.59-win32-arm64.zip": "2026-11-24T08:51:25Z",
+    "brave-v1.100.59-win32-arm64.zip.sha256": "2026-11-24T08:51:17Z",
+    "brave-v1.100.59-win32-arm64.zip.sha256.asc": "2026-11-24T22:21:56Z",
+    "brave-v1.100.59-win32-ia32-symbols.zip": "2026-11-24T09:23:11Z",
+    "brave-v1.100.59-win32-ia32-symbols.zip.sha256": "2026-11-24T09:21:56Z",
+    "brave-v1.100.59-win32-ia32-symbols.zip.sha256.asc": "2026-11-24T22:21:56Z",
+    "brave-v1.100.59-win32-ia32.zip": "2026-11-24T09:22:05Z",
+    "brave-v1.100.59-win32-ia32.zip.sha256": "2026-11-24T09:21:57Z",
+    "brave-v1.100.59-win32-ia32.zip.sha256.asc": "2026-11-24T22:21:56Z",
+    "brave-v1.100.59-win32-x64-symbols.zip": "2026-11-24T09:19:52Z",
+    "brave-v1.100.59-win32-x64-symbols.zip.sha256": "2026-11-24T09:18:46Z",
+    "brave-v1.100.59-win32-x64-symbols.zip.sha256.asc": "2026-11-24T22:21:56Z",
+    "brave-v1.100.59-win32-x64.zip": "2026-11-24T09:19:01Z",
+    "brave-v1.100.59-win32-x64.zip.sha256": "2026-11-24T09:18:47Z",
+    "brave-v1.100.59-win32-x64.zip.sha256.asc": "2026-11-24T22:21:56Z",
+    "policy_templates.zip": "2026-11-24T09:18:49Z",
+    "policy_templates.zip.sha256": "2026-11-24T09:18:50Z",
+    "policy_templates.zip.sha256.asc": "2026-11-24T22:21:57Z"
+   },
+   "assets_updated_at": "2026-11-24T22:21:57Z",
+   "id": 456426758,
+   "prerelease": false,
+   "published_at": "2026-11-24T07:26:03Z",
+   "tag": "v1.100.59"
+  },
+  "c0re100/qBittorrent-Enhanced-Edition": {
+   "assets_updated_at": "2026-11-28T19:48:04Z",
+   "id": 461765175,
+   "prerelease": false,
+   "published_at": "2026-11-28T18:23:57Z",
+   "tag": "release-5.3.1.10"
+  },
+  "chiaki-ng/chiaki-ng": {
+   "assets_updated_at": "2026-11-03T08:58:50Z",
+   "id": 432449715,
+   "prerelease": false,
+   "published_at": "2026-11-03T08:45:02Z",
+   "tag": "v1.10.1"
+  },
+  "clonehero-game/releases": {
+   "assets_updated_at": "2026-11-16T23:10:35Z",
+   "id": 444615631,
+   "prerelease": false,
+   "published_at": "2026-11-13T19:29:34Z",
+   "tag": "v1.1.0.6161-final"
+  },
+  "cosmo0/arcade-manager": {
+   "assets_updated_at": "2025-03-12T22:44:37Z",
+   "id": 205431112,
+   "prerelease": false,
+   "published_at": "2025-03-12T22:48:46Z",
+   "tag": "v25.1"
+  },
+  "cosmo0/arcade-manager@v25.1": {
+   "assets": {
+    "ArcadeManager-linux-25.1.0.AppImage": "2025-03-12T22:44:13Z",
+    "ArcadeManager-linux-25.1.0_amd64.snap": "2025-03-12T22:44:37Z",
+    "ArcadeManager-linux-console.zip": "2025-03-12T22:42:40Z",
+    "ArcadeManager-macos-25.1.0-arm64.dmg": "2025-03-12T22:43:04Z",
+    "ArcadeManager-macos-console.zip": "2025-03-12T22:43:05Z",
+    "ArcadeManager-win-25.1.0-win.zip": "2025-03-12T22:43:32Z",
+    "ArcadeManager-win-console.zip": "2025-03-12T22:43:05Z",
+    "ArcadeManager-win-setup-25.1.0.exe": "2025-03-12T22:43:56Z"
+   },
+   "assets_updated_at": "2025-03-12T22:44:37Z",
+   "id": 205431112,
+   "prerelease": false,
+   "published_at": "2025-03-12T22:48:46Z",
+   "tag": "v25.1"
+  },
+  "cosmo0/arcade-manager@v7.1": {
+   "assets": {
+    "ArcadeManager-7.1-linux-arm32.AppImage": "2023-01-12T20:15:19Z",
+    "ArcadeManager-7.1-linux-arm64.AppImage": "2023-01-12T20:10:19Z",
+    "ArcadeManager-7.1-linux-arm64.snap": "2023-01-12T20:10:19Z",
+    "ArcadeManager-7.1-linux-x64.AppImage": "2023-01-12T20:10:19Z",
+    "ArcadeManager-7.1-linux-x64.snap": "2023-01-12T20:10:19Z",
+    "ArcadeManager-7.1-mac-x64.dmg": "2023-01-12T20:10:19Z",
+    "ArcadeManager-7.1-win-arm64.zip": "2023-01-18T22:08:21Z",
+    "ArcadeManager-7.1-win-x64-setup.exe": "2023-01-18T21:58:20Z",
+    "ArcadeManager-7.1-win-x64.zip": "2023-01-18T21:58:10Z"
+   },
+   "assets_updated_at": "2023-01-18T22:08:21Z",
+   "id": 88219972,
+   "prerelease": false,
+   "published_at": "2023-01-07T22:20:33Z",
+   "tag": "v7.1"
+  },
+  "endless-sky/endless-sky": {
+   "assets_updated_at": "2026-10-31T18:06:45Z",
+   "id": 430046917,
+   "prerelease": false,
+   "published_at": "2026-10-31T18:13:21Z",
+   "tag": "v0.11.4"
+  },
+  "influxdata/telegraf": {
+   "assets_updated_at": null,
+   "id": 455977091,
+   "prerelease": false,
+   "published_at": "2026-11-23T21:38:24Z",
+   "tag": "v1.40.4"
+  },
+  "ivan-hc/Chrome-appimage": {
+   "assets_updated_at": "2026-11-30T09:36:16Z",
+   "id": 463153074,
+   "prerelease": false,
+   "published_at": "2026-11-30T09:35:39Z",
+   "tag": "continuous"
+  },
+  "klova5/Game-Content-Manager-GCM-for-Batocera": {
+   "assets_updated_at": "2026-11-30T05:27:43Z",
+   "id": 462950861,
+   "prerelease": false,
+   "published_at": "2026-11-30T05:27:51Z",
+   "tag": "GCM-v4.2"
+  },
+  "klova5/Game-Content-Manager-GCM-for-Batocera@GCM-v4.2": {
+   "assets": {
+    "gcm-v4.2-batocera44-x86_64.zip": "2026-11-30T05:27:43Z",
+    "gcm-v4.2-source.zip": "2026-11-30T05:27:41Z"
+   },
+   "assets_updated_at": "2026-11-30T05:27:43Z",
+   "id": 462950861,
+   "prerelease": false,
+   "published_at": "2026-11-30T05:27:51Z",
+   "tag": "GCM-v4.2"
+  },
+  "klova5/batocera-wayland-v3-migrate": {
+   "assets_updated_at": "2026-11-24T22:31:51Z",
+   "id": 457412954,
+   "prerelease": false,
+   "published_at": "2026-11-24T22:32:36Z",
+   "tag": "v2.1.0"
+  },
+  "klova5/batocera-wayland-v3-migrate@v2.1.0": {
+   "assets": {
+    "batocera_v3_migrate.py": "2026-11-24T22:31:51Z"
+   },
+   "assets_updated_at": "2026-11-24T22:31:51Z",
+   "id": 457412954,
+   "prerelease": false,
+   "published_at": "2026-11-24T22:32:36Z",
+   "tag": "v2.1.0"
+  },
+  "minecraft-linux/appimage-builder": {
+   "assets_updated_at": "2024-10-23T20:43:03Z",
+   "id": 181583248,
+   "prerelease": false,
+   "published_at": "2024-10-23T20:43:03Z",
+   "tag": "v1.1.1-802"
+  },
+  "moonlight-stream/moonlight-qt": {
+   "assets_updated_at": "2026-10-04T00:44:34Z",
+   "id": 402745037,
+   "prerelease": false,
+   "published_at": "2026-10-04T00:44:48Z",
+   "tag": "v6.2.0"
+  },
+  "nzp-team/nzportable@nightly": {
+   "assets": {
+    "build-version.txt": "2026-12-02T04:16:38Z",
+    "nzportable-3ds.zip": "2026-12-02T04:16:42Z",
+    "nzportable-linux32.zip": "2026-12-02T04:16:42Z",
+    "nzportable-linux64.zip": "2026-12-02T04:16:42Z",
+    "nzportable-linuxarm64.zip": "2026-12-02T04:16:42Z",
+    "nzportable-linuxarmhf.zip": "2026-12-02T04:16:42Z",
+    "nzportable-nspire.zip": "2026-12-02T04:16:39Z",
+    "nzportable-ps2.zip": "2026-12-02T04:16:41Z",
+    "nzportable-ps3.zip": "2026-12-02T04:16:41Z",
+    "nzportable-ps4.zip": "2026-12-02T04:16:42Z",
+    "nzportable-psp.zip": "2026-12-02T04:16:41Z",
+    "nzportable-switch.zip": "2026-12-02T04:16:42Z",
+    "nzportable-vita.zip": "2026-12-02T04:16:42Z",
+    "nzportable-win32.zip": "2026-12-02T04:16:43Z",
+    "nzportable-win64.zip": "2026-12-02T04:16:42Z",
+    "nzportable-xbox.zip": "2026-12-02T04:16:41Z",
+    "nzportable-xbox360.zip": "2026-12-02T04:16:42Z"
+   },
+   "assets_updated_at": "2026-12-02T04:16:43Z",
+   "id": 465807294,
+   "prerelease": false,
+   "published_at": "2026-12-02T04:16:35Z",
+   "tag": "nightly"
+  },
+  "peazip/PeaZip": {
+   "assets_updated_at": "2026-10-17T06:08:53Z",
+   "id": 415619453,
+   "prerelease": false,
+   "published_at": "2026-10-17T06:08:59Z",
+   "tag": "11.4.0"
+  },
+  "peazip/PeaZip@11.4.0": {
+   "assets": {
+    "PeaZip_11.4.0.0_x64__m1xx1d1szsx2y.msix": "2026-10-17T06:06:54Z",
+    "SHA256.txt": "2026-10-17T06:08:53Z",
+    "peazip-11.4.0.DARWIN.aarch64.dmg": "2026-10-17T06:07:53Z",
+    "peazip-11.4.0.DARWIN.x86_64.dmg": "2026-10-17T06:08:03Z",
+    "peazip-11.4.0.DARWIN.x86_64.zip": "2026-10-17T06:08:12Z",
+    "peazip-11.4.0.LINUX.GTK2-1.x86_64.rpm": "2026-10-17T06:08:21Z",
+    "peazip-11.4.0.LINUX.Qt6-1.x86_64.rpm": "2026-10-17T06:08:26Z",
+    "peazip-11.4.0.WIN64.exe": "2026-10-17T06:08:50Z",
+    "peazip-11.4.0.WINDOWS.exe": "2026-10-17T06:08:52Z",
+    "peazip-11.4.0.about_translations.zip": "2026-10-17T06:07:46Z",
+    "peazip-11.4.0.pack.zip": "2026-10-17T06:08:44Z",
+    "peazip-11.4.0.src.zip": "2026-10-17T06:08:46Z",
+    "peazip_11.4.0.LINUX.GTK2-1_amd64.deb": "2026-10-17T06:07:00Z",
+    "peazip_11.4.0.LINUX.Qt6-1_amd64.deb": "2026-10-17T06:07:09Z",
+    "peazip_help.pdf": "2026-10-17T06:07:10Z",
+    "peazip_portable-11.4.0.BSD.GTK2.x86_64.tar.gz": "2026-10-17T06:07:13Z",
+    "peazip_portable-11.4.0.LINUX.GTK2.aarch64.tar.gz": "2026-10-17T06:07:18Z",
+    "peazip_portable-11.4.0.LINUX.GTK2.x86_64.tar.gz": "2026-10-17T06:07:24Z",
+    "peazip_portable-11.4.0.LINUX.GTK3-alpha.x86_64.tar.gz": "2026-10-17T06:07:30Z",
+    "peazip_portable-11.4.0.LINUX.Qt6.x86_64.tar.gz": "2026-10-17T06:07:35Z",
+    "peazip_portable-11.4.0.WIN64.zip": "2026-10-17T06:07:41Z",
+    "peazip_portable-11.4.0.WINDOWS.zip": "2026-10-17T06:07:45Z"
+   },
+   "assets_updated_at": "2026-10-17T06:08:53Z",
+   "id": 415619453,
+   "prerelease": false,
+   "published_at": "2026-10-17T06:08:59Z",
+   "tag": "11.4.0"
+  },
+  "pkgforge/soar": {
+   "assets_updated_at": "2026-11-15T07:53:47Z",
+   "id": 445892635,
+   "prerelease": false,
+   "published_at": "2026-11-15T07:49:06Z",
+   "tag": "v0.14.2"
+  },
+  "raspberrypi/rpi-imager": {
+   "assets_updated_at": "2026-10-08T16:34:02Z",
+   "id": 407048651,
+   "prerelease": false,
+   "published_at": "2026-10-08T16:36:14Z",
+   "tag": "v2.0.12"
+  },
+  "rollerozxa/luanti-appimage": {
+   "assets_updated_at": "2026-12-01T17:09:57Z",
+   "id": 465109405,
+   "prerelease": false,
+   "published_at": "2026-12-01T17:11:10Z",
+   "tag": "5.18.1"
+  },
+  "srevinsaju/Brave-AppImage": {
+   "assets_updated_at": "2026-12-02T16:29:09Z",
+   "id": 466591943,
+   "prerelease": false,
+   "published_at": "2026-12-02T16:28:58Z",
+   "tag": "v1.100.62"
+  },
+  "srevinsaju/Firefox-AppImage@firefox-nightly": {
+   "assets": {
+    "firefox-nightly-163.0.r20261202095609-x86_64.AppImage": "2026-12-02T12:24:18Z",
+    "firefox-nightly-163.0.r20261202095609-x86_64.AppImage.zsync": "2026-12-02T12:24:19Z"
+   },
+   "assets_updated_at": "2026-12-02T12:24:19Z",
+   "id": 466268702,
+   "prerelease": false,
+   "published_at": "2026-12-02T12:24:12Z",
+   "tag": "firefox-nightly"
+  },
+  "supertuxkart/stk-code": {
+   "assets_updated_at": "2025-10-21T15:03:53Z",
+   "id": 255610604,
+   "prerelease": false,
+   "published_at": "2025-10-20T16:48:01Z",
+   "tag": "1.5"
+  },
+  "tgeorgiadis/quiver-launcher": {
+   "assets_updated_at": "2026-12-01T04:10:55Z",
+   "id": 464270075,
+   "prerelease": false,
+   "published_at": "2026-12-01T07:26:16Z",
+   "tag": "v4.0.0"
+  },
+  "thenotoriousfox/riverhorse": {
+   "assets_updated_at": "2026-11-26T02:28:33Z",
+   "id": 458873132,
+   "prerelease": false,
+   "published_at": "2026-11-26T02:28:03Z",
+   "tag": "v1.4.0"
+  },
+  "unknownskl/greenlight": {
+   "assets_updated_at": "2026-06-05T17:31:10Z",
+   "id": 328418263,
+   "prerelease": false,
+   "published_at": "2026-06-05T23:33:31Z",
+   "tag": "v2.4.2"
+  }
+ },
+ "schema": 1
+}

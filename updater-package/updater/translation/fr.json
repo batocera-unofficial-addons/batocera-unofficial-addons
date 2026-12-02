@@ -8,7 +8,6 @@
   "updater_scanning_selected": "Analyse des applications sélectionnées ({count})...",
   "updater_scan_starting": "Démarrage de l'analyse...",
   "updater_refreshing_catalog": "Actualisation du catalogue de mises à jour...",
-  "updater_refreshing_catalog_progress": "Actualisation du catalogue de mises à jour ({done}/{total})",
   "updater_checking_app": "Vérification de {app} ({number}/{total})",
   "updater_waiting_to_scan": "En attente d'analyse",
   "updater_select_one": "Sélectionnez au moins une application installée à analyser.",
@@ -35,5 +34,6 @@
   "updater_not_queued": "Impossible de mettre en file d'attente :",
   "updater_queue_rest": "Mettre les autres mises à jour en file d'attente ?",
   "updater_install_incomplete": "Installation incomplète",
-  "updater_install_incomplete_detail": "Aucun fichier dans {folder}"
+  "updater_install_incomplete_detail": "Aucun fichier dans {folder}",
+  "updater_cannot_check": "Impossible de vérifier les mises à jour pour le moment ({error}). Vérifiez la connexion Internet et réessayez."
 }

@@ -232,14 +232,38 @@ def _save_cache(path, cache):
         pass
 
 
-def describe_remote_asset(url, archive, cache, download=_download):
+def remote_asset_fingerprint(url):
+    """What the server says about the file at url right now: its size and
+    upload time (Last-Modified, else ETag), or None if it doesn't say."""
+    try:
+        request = urllib.request.Request(
+            url, method="HEAD",
+            headers={"User-Agent": "BUA-Switch-Verify/1", "Cache-Control": "no-cache"})
+        with urllib.request.urlopen(request, timeout=20) as response:
+            size = response.headers.get("Content-Length")
+            stamp = response.headers.get("Last-Modified") or response.headers.get("ETag")
+        if size and stamp:
+            return f"{size}|{stamp}"
+    except Exception:
+        pass
+    return None
+
+
+def describe_remote_asset(url, archive, cache, download=_download,
+                          fingerprint=remote_asset_fingerprint):
     """Return {"sha256":..., ["members":...]} for one release asset.
 
-    Asset URLs carry their version/commit, so a cached result stays
-    valid for that URL. Cache entries are re-validated before use.
+    BUA_SWITCH_CACHE_CHECKED_V1: a saved hash is used only while the
+    server still reports the same size and upload time for the file, so a
+    release re-uploaded under the same address is downloaded and hashed
+    again instead of being matched against a stale hash. When the server
+    doesn't report them, nothing is reused.
     """
+    current = fingerprint(url)
     entry = cache.get(url)
-    if (isinstance(entry, dict)
+    if (current
+            and isinstance(entry, dict)
+            and entry.get("fingerprint") == current
             and re.fullmatch(r"[0-9a-f]{64}", str(entry.get("sha256", "")))
             and (not archive or isinstance(entry.get("members"), dict))):
         return entry
@@ -250,7 +274,10 @@ def describe_remote_asset(url, archive, cache, download=_download):
         entry = {"sha256": sha256_file(path)}
         if archive:
             entry["members"] = ryujinx_archive_members(path)
-        cache[url] = entry
+        if current:
+            cache[url] = dict(entry, fingerprint=current)
+        else:
+            cache.pop(url, None)
         return entry
     finally:
         for name in os.listdir(work):

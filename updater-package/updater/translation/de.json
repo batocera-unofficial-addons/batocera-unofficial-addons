@@ -8,7 +8,6 @@
   "updater_scanning_selected": "Ausgewählte Anwendungen werden geprüft ({count})...",
   "updater_scan_starting": "Prüfung startet...",
   "updater_refreshing_catalog": "Update-Katalog wird aktualisiert...",
-  "updater_refreshing_catalog_progress": "Update-Katalog wird aktualisiert ({done}/{total})",
   "updater_checking_app": "{app} wird geprüft ({number}/{total})",
   "updater_waiting_to_scan": "Wartet auf Prüfung",
   "updater_select_one": "Wähle mindestens eine installierte Anwendung zum Prüfen aus.",
@@ -35,5 +34,6 @@
   "updater_not_queued": "Diese konnten nicht eingereiht werden:",
   "updater_queue_rest": "Die anderen Updates einreihen?",
   "updater_install_incomplete": "Installation unvollständig",
-  "updater_install_incomplete_detail": "Keine Dateien in {folder}"
+  "updater_install_incomplete_detail": "Keine Dateien in {folder}",
+  "updater_cannot_check": "Updates können gerade nicht geprüft werden ({error}). Prüfe die Internetverbindung und versuche es erneut."
 }

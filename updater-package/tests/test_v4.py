@@ -14,6 +14,10 @@ if os.environ.get("BUA_APPS_JSON"):  # the checkout's app list, not main's
     g["APPS_JSON_URL"] = "file://" + os.path.abspath(os.environ["BUA_APPS_JSON"])
 g["load_app_tables"]()
 APPS = g["APPS"]
+# The update data the Updater downloads from BUA's main: here, local files.
+g["REPO_CATALOG_URL"] = "file://" + os.environ["BUA_TEST_CATALOG"]
+g["LATEST_VERSIONS_URL"] = "file://" + os.environ["BUA_TEST_LATEST"]
+assert g["refresh_update_data"](timeout=5) is None
 failures = []
 
 

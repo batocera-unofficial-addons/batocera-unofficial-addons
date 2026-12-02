@@ -1,8 +1,10 @@
-"""Headless checks for updater package v5: the update catalog from the
-BUA repo (BUA_REPO_CATALOG_V1), incomplete installs
-(BUA_INCOMPLETE_INSTALL_V1) and referenced scripts
-(BUA_REFERENCED_SCRIPTS_V1). Expects /userdata/system/add-ons/bua/updater
-with a catalog built for BUA's current app list (run_tests.sh sets it up)."""
+"""Headless checks for updater package v5: update data from BUA's main
+only, in memory (BUA_CATALOG_FROM_MAIN_V2), latest versions from
+latest-versions.json (BUA_LATEST_VERSIONS_V1), the Switch hash check,
+incomplete installs (BUA_INCOMPLETE_INSTALL_V1) and referenced scripts
+(BUA_REFERENCED_SCRIPTS_V1). run_tests.sh sets up the package, builds
+the catalog (BUA_TEST_CATALOG) and picks latest-versions.json
+(BUA_TEST_LATEST)."""
 import json, os, shutil, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,56 +30,107 @@ def check(name, cond, detail=""):
 
 
 work = tempfile.mkdtemp(prefix="bua-v5-test-")
-manifest_path = g["GLOBAL_MANIFEST_PATH"]
-built = json.loads(manifest_path.read_text(encoding="utf-8"))
-print("apps in BUA list:", len(APPS), "| catalog entries:", len(built["apps"]))
+CATALOG = os.environ["BUA_TEST_CATALOG"]
+LATEST = os.environ["BUA_TEST_LATEST"]
+built = json.load(open(CATALOG))
+latest = json.load(open(LATEST))
+print("apps in BUA list:", len(APPS), "| catalog entries:", len(built["apps"]),
+      "| latest-versions repos:", len(latest["repos"]))
 
-# A "repo catalog" like the BUA repo's CI makes: same builder, repo mode.
-repo_catalog = dict(built, frontend="repo")
-for entry in repo_catalog["apps"]:
-    entry["cached_installer"] = None
-good = os.path.join(work, "update-catalog.json")
-open(good, "w").write(json.dumps(repo_catalog, indent=2, sort_keys=True))
-g["REPO_CATALOG_CACHE"] = g["Path"](work) / "cache" / "update-catalog.json"
 
-# 1. Download: a valid catalog is cached; a broken one keeps the last good copy.
-g["REPO_CATALOG_URL"] = "file://" + good
-check("valid catalog downloaded into the cache", g["download_repo_catalog"](timeout=5)
-      and g["REPO_CATALOG_CACHE"].read_bytes() == open(good, "rb").read())
+def use(catalog_path, latest_path):
+    g["REPO_CATALOG_URL"] = "file://" + catalog_path
+    g["LATEST_VERSIONS_URL"] = "file://" + latest_path
+    return g["refresh_update_data"](timeout=5)
+
+
+cache_dir = os.path.join(ADDONS, "bua", ".updater-cache")
+before_files = set(os.listdir(cache_dir)) if os.path.isdir(cache_dir) else set()
+
+# 1. Update data comes from main, fresh, into memory only (BUA_CATALOG_FROM_MAIN_V2).
+check("catalog and latest versions downloaded", use(CATALOG, LATEST) is None)
+check("catalog in memory", g["get_global_manifest_entry"]("Sunshine") is not None)
+check("registration adapters mapped from it", "Sunshine" in g["DEV_REGISTRATION_ADAPTERS"])
+after_files = set(os.listdir(cache_dir)) if os.path.isdir(cache_dir) else set()
+check("nothing saved on the box", after_files == before_files, str(after_files - before_files))
+check("no catalog shipped in the package",
+      not os.path.exists(ADDONS + "/bua/updater/catalog/global/global-update-manifest.json"))
 bad = os.path.join(work, "bad.json")
 open(bad, "w").write('{"schema": 1, "apps": "nope"}')
-g["REPO_CATALOG_URL"] = "file://" + bad
-check("invalid catalog rejected, last good copy kept", g["download_repo_catalog"](timeout=5)
-      and g["REPO_CATALOG_CACHE"].read_bytes() == open(good, "rb").read())
+err = use(bad, LATEST)
+check("broken catalog: refused with a reason", bool(err) and "not an update catalog" in err, str(err))
+check("broken catalog: nothing older used either", g["get_global_manifest_entry"]("Sunshine") is None
+      and not g["DEV_REGISTRATION_ADAPTERS"].get("Sunshine"))
+err = use(CATALOG, os.path.join(work, "missing.json"))
+check("missing latest-versions.json: refused", bool(err))
+check("update data restored", use(CATALOG, LATEST) is None)
+
+# 2. A scan that can't download says so and lists nothing.
 g["REPO_CATALOG_URL"] = "file://" + os.path.join(work, "missing.json")
-check("unreachable catalog keeps last good copy", g["download_repo_catalog"](timeout=5))
-mtime = g["REPO_CATALOG_CACHE"].stat().st_mtime
-g["REPO_CATALOG_URL"] = "file://" + good
-g["download_repo_catalog"](timeout=5, force=False)
-check("startup download skipped when the cache is fresh", g["REPO_CATALOG_CACHE"].stat().st_mtime == mtime)
+scan = g["_UpdaterScanState"](["Sunshine"])
+g["UpdaterScreen"]._scan_selected(scan, ["Sunshine"], use_cache=False)
+check("offline scan: \"Can't check for updates right now\"",
+      "Can't check for updates right now" in str(scan.error) and not scan.items, str(scan.error))
+check("update data restored again", use(CATALOG, LATEST) is None)
 
-# 2. Install: a catalog covering every live app becomes the active one and
-#    counts as current, so the slow rebuild on the box is skipped.
-manifest_path.write_text('{"schema": 1, "apps": [{"app": "stale"}]}', encoding="utf-8")
-g["GLOBAL_MANIFEST_FINGERPRINT_PATH"].write_text("old\n", encoding="utf-8")
-g["DEV_REGISTRATION_ADAPTERS"].clear()
-check("covering catalog installed", g["install_repo_catalog"]())
-check("installed catalog is the repo catalog", manifest_path.read_bytes() == open(good, "rb").read())
-builder = g["GLOBAL_MANIFEST_BUILDER"]
-g["GLOBAL_MANIFEST_BUILDER"] = g["Path"]("/nonexistent/builder.py")  # a rebuild would fail
-result = g["ensure_global_manifest_current"]()
-g["GLOBAL_MANIFEST_BUILDER"] = builder
-check("no rebuild needed after install", result.get("current") and not result.get("rebuilt"), str(result))
-check("registration adapters mapped again", "Sunshine" in g["DEV_REGISTRATION_ADAPTERS"])
-check("second install is a no-op", g["install_repo_catalog"]())
+# 3. Latest versions from latest-versions.json, not the GitHub API (BUA_LATEST_VERSIONS_V1).
+sun_tag = latest["repos"]["SunshineStream/Sunshine"]["tag"]
+check("Sunshine's latest release from latest-versions.json",
+      g["get_latest_github_release_version"]("SunshineStream", "Sunshine") == sun_tag)
+check("repo names match regardless of case",
+      g["get_latest_github_release_version"]("sunshinestream", "sunshine") == sun_tag)
+check("repo not listed: no answer (and no API call)",
+      g["get_latest_github_release_version"]("nobody", "nothing") is None)
+adapter_dir = ADDONS + "/bua/updater/converted"
+api_calls = [os.path.join(r, f) for r, _d, fs in os.walk(adapter_dir) for f in fs
+             if "api.github.com" in open(os.path.join(r, f), errors="ignore").read()]
+check("no registration adapter calls the GitHub API", not api_calls, ", ".join(api_calls[:3]))
 
-short = dict(repo_catalog, apps=[e for e in repo_catalog["apps"] if e["app"] != "Sunshine"])
-g["REPO_CATALOG_CACHE"].write_text(json.dumps(short), encoding="utf-8")
-before = manifest_path.read_bytes()
-check("catalog missing a live app is not used", not g["install_repo_catalog"]()
-      and manifest_path.read_bytes() == before)
-g["REPO_CATALOG_CACHE"].write_bytes(open(good, "rb").read())
-g["install_repo_catalog"]()
+app_api = next((a for a, keys in latest["apps"].items() if a in APPS and len(keys) == 1 and "@" not in keys[0]
+                and "BUA_LATEST_VERSIONS_V1" in open(g["get_dev_registration_adapter"](a) or os.devnull).read()), None)
+check("an add-on whose adapter used the API is in latest-versions.json", app_api is not None)
+if app_api:
+    owner, repo = latest["apps"][app_api][0].split("/")
+    entry = latest["repos"][latest["apps"][app_api][0]]
+    real_names = g["release_asset_names"]
+    g["release_asset_names"] = lambda o, r, t: [f"{repo}-x86_64.AppImage"]
+    snap = g["get_catalog_registration_snapshot"](app_api, use_cache=False)
+    g["release_asset_names"] = real_names
+    reg = snap.get("registration") or {}
+    check(f"{app_api}: version from latest-versions.json ({entry['tag']})",
+          snap.get("supported") and reg.get("app_version") == entry["tag"], str(snap)[:300])
+    check(f"{app_api}: identity marked as latest-release",
+          str(reg.get("update_identity", "")).startswith("latest-release:"), str(reg)[:200])
+
+# Different kinds of identity at the same version are not an update.
+real = {k: g[k] for k in ("get_registered_version_metadata", "get_catalog_registration_snapshot",
+                          "get_latest_app_version")}
+g["get_registered_version_metadata"] = lambda a: {"app_version": "v1.2", "update_identity": "github-release:7:aaa"}
+g["get_latest_app_version"] = lambda a: None
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True, "registration": {
+    "app_version": "v1.2", "update_identity": "latest-release:7:bbb"}}
+st = g["_get_release_version_status"]("Celeste 64")
+check("API identity vs latest-versions identity, same version: up to date", st.get("status") == "current", str(st)[:200])
+g["get_registered_version_metadata"] = lambda a: {"app_version": "v1.2", "update_identity": "latest-release:7:aaa"}
+st = g["_get_release_version_status"]("Celeste 64")
+check("same kind, re-uploaded release: update", st.get("status") == "update_available", str(st)[:200])
+g.update(real)
+
+# 4. Switch: a saved hash is used only while the server still says the same.
+sys.path.insert(0, ADDONS + "/bua/updater/catalog")
+import switch_component_binding as scb
+downloads = []
+def fake_download(url, path):
+    downloads.append(url); open(path, "wb").write(b"payload")
+cache = {}
+scb.describe_remote_asset("https://x/a", False, cache, download=fake_download, fingerprint=lambda u: "10|Mon")
+scb.describe_remote_asset("https://x/a", False, cache, download=fake_download, fingerprint=lambda u: "10|Mon")
+check("Switch: same size and upload time, hash reused", len(downloads) == 1)
+scb.describe_remote_asset("https://x/a", False, cache, download=fake_download, fingerprint=lambda u: "12|Tue")
+check("Switch: re-uploaded file, downloaded and hashed again", len(downloads) == 2)
+scb.describe_remote_asset("https://x/b", False, cache, download=fake_download, fingerprint=lambda u: None)
+scb.describe_remote_asset("https://x/b", False, cache, download=fake_download, fingerprint=lambda u: None)
+check("Switch: server doesn't say, nothing reused or saved", len(downloads) == 4 and "https://x/b" not in cache)
 
 # 3. Incomplete installs.
 sun_entry = g["get_global_manifest_entry"]("Sunshine") or {}
@@ -141,7 +194,8 @@ finally:
 # 4. Referenced scripts from the catalog feed the installer-change check.
 exec(compile(open(ADDONS + "/bua/updater/bua_updater_overlay.py").read(), "overlay", "exec"), g)  # undo the stubs above
 g["run_hooks"] = lambda *a, **k: None
-entries = json.loads(manifest_path.read_text(encoding="utf-8"))["apps"]
+use(CATALOG, LATEST)
+entries = built["apps"]
 app = next(e["app"] for e in entries if e.get("referenced_scripts") and e["app"] in APPS)
 ref = next(e["referenced_scripts"][0] for e in entries if e["app"] == app)
 g["_bua_install_time"] = lambda a: time.time() - 86400

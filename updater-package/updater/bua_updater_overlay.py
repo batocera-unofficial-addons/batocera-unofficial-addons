@@ -18,16 +18,9 @@ from urllib.parse import urlparse, urlsplit
 from pathlib import Path
 
 
-# Route the updater's GitHub API requests through its shared cache, which
-# also stops calling GitHub once the rate limit is reached
-# (BUA_GITHUB_API_CACHE_V1).
-try:
-    sys.path.append("/userdata/system/add-ons/bua/updater/catalog")
-    import bua_github_api as _bua_github_api
-
-    _bua_github_api.install()
-except Exception:
-    _bua_github_api = None
+# BUA_NO_API_CACHE_V1: the updater no longer caches GitHub answers, or
+# replaces urllib in BUA (BUA puts back what a package replaces anyway).
+# Latest versions come from app/latest-versions.json on BUA's main.
 
 
 # Safe display initialization that never corrupts the Batocera framebuffer
@@ -509,11 +502,6 @@ def apply_install_registration(
 def get_bua_registration_shell_helper() -> str:
     """Return the shell helper injected into BUA installers."""
     return r"""
-# GitHub API requests from python3 helpers go through the updater's cache
-# (BUA_GITHUB_API_CACHE_V1).
-if [ -d /userdata/system/add-ons/bua/updater/catalog/pyhooks ]; then
-    export PYTHONPATH="/userdata/system/add-ons/bua/updater/catalog/pyhooks${PYTHONPATH:+:$PYTHONPATH}"
-fi
 bua_register() {
     local app_version="$1"
     local upstream_type="$2"
@@ -1042,16 +1030,19 @@ def migrate_package_state_from_history(
 
 REGISTRATION_SNAPSHOT_CACHE: Dict[str, Dict] = {}
 
+# BUA_CATALOG_FROM_MAIN_V2: the update catalog (app/update-catalog.json)
+# and the latest releases (app/latest-versions.json) are downloaded from
+# BUA's main branch each time the Updater scans, and kept in memory only:
+# nothing is saved on the box, so nothing can go stale there.
+_UPDATE_CATALOG: Dict[str, Dict] | None = None   # app -> catalog entry
+_LATEST_VERSIONS: Dict | None = None             # the latest-versions.json payload
+
 
 def _build_dev_registration_adapters() -> Dict[str, str]:
     import json
 
     base = Path("/userdata/system/add-ons/bua/updater")
     converted = base / "converted"
-    manifest_path = (
-        base
-        / "catalog/global/global-update-manifest.json"
-    )
 
     priority = {
         "vendor-api": 10,
@@ -1078,14 +1069,9 @@ def _build_dev_registration_adapters() -> Dict[str, str]:
             str(value).lower(),
         )
 
-    try:
-        manifest = json.loads(
-            manifest_path.read_text(
-                encoding="utf-8",
-            )
-        )
-    except Exception:
+    if _UPDATE_CATALOG is None:
         return {}
+    manifest = {"apps": list(_UPDATE_CATALOG.values())}
 
     scripts = []
 
@@ -1196,34 +1182,14 @@ def get_dev_registration_adapter(app_name: str) -> str | None:
 
 def get_global_manifest_entry(app_name: str) -> Dict | None:
     """
-    Return the canonical global-manifest entry for one live BUA app.
+    Return the update catalog entry for one live BUA app, from this
+    session's download of app/update-catalog.json (BUA_CATALOG_FROM_MAIN_V2).
     """
-    manifest_path = Path(
-        "/userdata/system/add-ons/bua/updater/catalog/global/"
-        "global-update-manifest.json"
-    )
-
-    try:
-        payload = json.loads(
-            manifest_path.read_text(
-                encoding="utf-8"
-            )
-        )
-    except Exception:
+    if _UPDATE_CATALOG is None:
         return None
-
-    items = payload.get("apps", [])
-
-    if not isinstance(items, list):
-        return None
-
-    # Preferred join: exact live catalog app name.
-    for item in items:
-        if (
-            isinstance(item, dict)
-            and item.get("app") == app_name
-        ):
-            return item
+    item = _UPDATE_CATALOG.get(app_name)
+    if isinstance(item, dict):
+        return item
 
     return None
 
@@ -2046,6 +2012,9 @@ def get_catalog_registration_snapshot(
             + installed_variant
             + "'\n"
         )
+        + "export BUA_LATEST_RELEASE="
+        + shlex.quote(latest_release_for_adapter(installer_text))
+        + "\n"
         + installer_text
         + "\n"
     )
@@ -2422,44 +2391,94 @@ def get_installed_app_version(app_name: str) -> str | None:
     return None
 
 
+# BUA_LATEST_VERSIONS_V1: latest releases come from app/latest-versions.json
+# on BUA's main (refreshed hourly by the repo's workflow), downloaded with
+# the update catalog. Boxes don't ask the GitHub API.
+def latest_release_entry(owner: str, repo: str) -> Dict | None:
+    """The latest release of owner/repo as latest-versions.json lists it:
+    {"tag", "id", "published_at", "assets_updated_at"}, or None."""
+    repos = (_LATEST_VERSIONS or {}).get("repos") or {}
+    wanted = f"{owner}/{repo}".lower()
+    for key, entry in repos.items():
+        if str(key).lower() == wanted and isinstance(entry, dict) and entry.get("tag"):
+            return entry
+    return None
+
+
+_RELEASE_ASSET_HREF = re.compile(r'href="/([^/"]+)/([^/"]+)/releases/download/([^/"]+)/([^/"?#]+)"')
+
+
+def release_asset_names(owner: str, repo: str, tag: str) -> List[str]:
+    """File names of one GitHub release, from its web page (not the API)."""
+    from urllib.parse import quote, unquote
+    url = (f"https://github.com/{quote(owner)}/{quote(repo)}/releases/"
+           f"expanded_assets/{quote(tag, safe='')}")
+    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 BUA-Updater"})
+    with urllib.request.urlopen(request, timeout=20) as response:
+        page = response.read(4 * 1024 * 1024).decode("utf-8", "replace")
+    names = []
+    for h_owner, h_repo, h_tag, h_name in _RELEASE_ASSET_HREF.findall(page):
+        if (h_owner.lower(), h_repo.lower()) == (owner.lower(), repo.lower()) and unquote(h_tag) == tag:
+            name = unquote(h_name)
+            if name not in names:
+                names.append(name)
+    return names
+
+
+_ADAPTER_SHELL_REPO = (re.compile(r"^\s*local bua_owner='([^']*)'", re.M),
+                       re.compile(r"^\s*local bua_repo='([^']*)'", re.M))
+_ADAPTER_PY_REPO = (re.compile(r'^owner = "([^"]*)"', re.M), re.compile(r'^repo = "([^"]*)"', re.M))
+
+
+def adapter_github_repo(adapter_text: str) -> Tuple[str, str] | None:
+    for owner_re, repo_re in (_ADAPTER_SHELL_REPO, _ADAPTER_PY_REPO):
+        owners, repos = owner_re.findall(adapter_text), repo_re.findall(adapter_text)
+        if len(owners) == 1 and len(repos) == 1:
+            return owners[0], repos[0]
+    return None
+
+
+def latest_release_for_adapter(adapter_text: str) -> str:
+    """BUA_LATEST_RELEASE for a registration adapter: its repo's latest
+    release as JSON, shaped like the API's answer the adapters used to
+    read ("tag_name", "id", "updated_at", "assets"), or "" when
+    latest-versions.json doesn't list the repo."""
+    if "BUA_LATEST_VERSIONS_V1" not in adapter_text:
+        return ""
+    found = adapter_github_repo(adapter_text)
+    entry = latest_release_entry(*found) if found else None
+    if not entry:
+        return ""
+    owner, repo = found
+    tag = str(entry["tag"])
+    try:
+        names = release_asset_names(owner, repo, tag)
+    except Exception as exc:
+        print(f"[BUA] Files of {owner}/{repo} {tag} not read: {exc}")
+        names = []
+    from urllib.parse import quote
+    uploaded = entry.get("assets") if isinstance(entry.get("assets"), dict) else {}
+    return json.dumps({
+        "tag_name": tag,
+        "id": entry.get("id"),
+        "updated_at": entry.get("assets_updated_at") or entry.get("published_at"),
+        "published_at": entry.get("published_at"),
+        "assets": [{
+            "name": name,
+            "updated_at": uploaded.get(name),
+            "browser_download_url": f"https://github.com/{owner}/{repo}/releases/download/"
+                                    f"{quote(tag, safe='')}/{quote(name)}",
+        } for name in names],
+    }, sort_keys=True)
+
+
 def get_latest_github_release_version(
     owner: str,
     repo: str
 ) -> str | None:
-    """Return tag_name from the repository's latest GitHub release."""
-    try:
-        api_url = (
-            f"https://api.github.com/repos/"
-            f"{owner}/{repo}/releases/latest"
-        )
-
-        req = urllib.request.Request(
-            api_url,
-            headers={
-                "User-Agent": "BUA-Installer",
-                "Accept": "application/vnd.github+json",
-                "Cache-Control": "no-cache",
-            }
-        )
-
-        with urllib.request.urlopen(req, timeout=20) as response:
-            release = json.loads(
-                response.read().decode("utf-8")
-            )
-
-        tag = release.get("tag_name")
-
-        if not tag:
-            return None
-
-        return str(tag).strip()
-
-    except Exception as e:
-        print(
-            f"[BUA] GitHub release version error "
-            f"for {owner}/{repo}: {e}"
-        )
-        return None
+    """The tag of owner/repo's latest release, from latest-versions.json."""
+    entry = latest_release_entry(owner, repo)
+    return str(entry["tag"]).strip() if entry else None
 
 
 def get_latest_version_from_upstream(upstream: Dict) -> str | None:
@@ -2703,27 +2722,20 @@ def resolve_parent_update_asset(app_name: str) -> Dict:
             return result
 
         try:
-            api_url = (
-                f"https://api.github.com/repos/"
-                f"{owner}/{repo}/releases/latest"
-            )
-
-            req = urllib.request.Request(
-                api_url,
-                headers={
-                    "User-Agent": "BUA-Installer",
-                    "Accept": "application/vnd.github+json",
-                    "Cache-Control": "no-cache",
-                },
-            )
-
-            with urllib.request.urlopen(
-                req,
-                timeout=20,
-            ) as response:
-                release = json.loads(
-                    response.read().decode("utf-8")
-                )
+            # BUA_LATEST_VERSIONS_V1: the release from latest-versions.json,
+            # its file names from the release's web page; no API calls.
+            latest_entry = latest_release_entry(owner, repo)
+            if not latest_entry:
+                result["error"] = f"{owner}/{repo} is not in latest-versions.json"
+                return result
+            release_tag = str(latest_entry["tag"])
+            from urllib.parse import quote as _quote
+            release = {"assets": [
+                {"name": asset_name,
+                 "browser_download_url": f"https://github.com/{owner}/{repo}/releases/download/"
+                                         f"{_quote(release_tag, safe='')}/{_quote(asset_name)}"}
+                for asset_name in release_asset_names(owner, repo, release_tag)
+            ]}
 
             for asset in release.get("assets") or []:
                 name = str(asset.get("name") or "")
@@ -4200,6 +4212,14 @@ def get_app_version_status(app_name: str) -> Dict:
     return status
 
 
+def _identity_kind(identity) -> str:
+    """"github-release" for "github-release:123:abc...", "" for a plain
+    version string."""
+    text = str(identity or "")
+    kind = text.split(":", 1)[0] if ":" in text else ""
+    return kind if re.fullmatch(r"[a-z][a-z0-9-]*", kind) else ""
+
+
 def _get_release_version_status(app_name: str) -> Dict:
     """
     Compare the installed update identity with the latest identity
@@ -4441,19 +4461,25 @@ def _get_release_version_status(app_name: str) -> Dict:
             "registration_mismatch": registration_mismatch,
             "error": source_comparison_error,
         }
+    # BUA_LATEST_VERSIONS_V1: an identity recorded from the GitHub API
+    # ("github-release:...") and one built from latest-versions.json
+    # ("latest-release:...") describe the same release differently. At the
+    # same version they don't mean an update; from the next install on,
+    # both sides use the new kind and a re-uploaded release shows again.
+    same_kind = _identity_kind(installed_identity) == _identity_kind(latest_identity)
     if order is not None:
         # A lower published version must never count as an update.
         needs_update = order > 0
         # Preserve the original BUA revision/identity mechanism for
         # software with the same public version but a new BUA payload.
         if order == 0 and latest_source == "bua":
-            needs_update = installed_identity != latest_identity
+            needs_update = same_kind and installed_identity != latest_identity
     elif (
         installed_version is not None
         and latest_version is not None
         and str(installed_version).strip() == str(latest_version).strip()
     ):
-        needs_update = installed_identity != latest_identity
+        needs_update = same_kind and installed_identity != latest_identity
     else:
         # Nightlies, payload dates, commit hashes: no numeric order, but
         # a different identity from the latest release is not the latest
@@ -4492,68 +4518,14 @@ def can_auto_update(app_name: str) -> bool:
     return get_update_method(app_name) == "reinstall"
 
 
-GLOBAL_MANIFEST_PATH = Path(
-    "/userdata/system/add-ons/bua/updater/catalog/global/"
-    "global-update-manifest.json"
-)
-
-
-GLOBAL_MANIFEST_FINGERPRINT_PATH = Path(
-    "/userdata/system/add-ons/bua/updater/catalog/global/"
-    "catalog-apps-fingerprint.txt"
-)
-
-
-GLOBAL_MANIFEST_BUILDER = Path(
-    "/userdata/system/add-ons/bua/updater/catalog/"
-    "build_global_update_manifest.py"
-)
-
-
-def get_live_apps_fingerprint() -> str:
-    """
-    Return a stable fingerprint of the complete live BUA APPS catalog.
-
-    Any app addition, removal, rename, or installer-command change
-    changes this fingerprint.
-    """
-    import hashlib
-
-    payload = json.dumps(
-        sorted(
-            (
-                str(app),
-                str(command),
-            )
-            for app, command in APPS.items()
-        ),
-        ensure_ascii=False,
-        separators=(",", ":"),
-    ).encode("utf-8")
-
-    return hashlib.sha256(
-        payload
-    ).hexdigest()
-
-
-# BUA_REPO_CATALOG_V1: the update catalog comes from BUA's main branch
-# (app/update-catalog.json, rebuilt by the repo's CI whenever an installer
-# or apps_x86.json changes), so new add-ons and installer fixes reach the
-# Updater without a new package release. The last copy downloaded is kept
-# outside the package folder, so it survives package updates. When it is
-# missing or doesn't cover every app in BUA's live list, the Updater falls
-# back to rebuilding the catalog on the box, as before.
-REPO_CATALOG_URL = (
+REPO_BASE_URL = (
     "https://raw.githubusercontent.com/batocera-unofficial-addons/"
-    "batocera-unofficial-addons/main/app/update-catalog.json"
+    "batocera-unofficial-addons/main/app/"
 )
-REPO_CATALOG_CACHE = Path(
-    "/userdata/system/add-ons/bua/.updater-cache/update-catalog.json"
-)
-REPO_CATALOG_MAX_BYTES = 16 * 1024 * 1024
-# Outside the Updater screen, download at most this often.
-REPO_CATALOG_MIN_AGE = 600
-_REPO_CATALOG_LOCK = threading.Lock()
+REPO_CATALOG_URL = REPO_BASE_URL + "update-catalog.json"
+LATEST_VERSIONS_URL = REPO_BASE_URL + "latest-versions.json"
+REPO_DATA_MAX_BYTES = 16 * 1024 * 1024
+_UPDATE_DATA_LOCK = threading.Lock()
 
 
 def _valid_catalog(payload) -> bool:
@@ -4570,35 +4542,23 @@ def _valid_catalog(payload) -> bool:
     )
 
 
-def download_repo_catalog(timeout: float = 10, force: bool = True) -> bool:
-    """Download app/update-catalog.json from BUA's main branch into the
-    cache. True when the cache holds a catalog afterwards (this one or
-    an earlier download)."""
-    with _REPO_CATALOG_LOCK:
-        try:
-            age = time.time() - REPO_CATALOG_CACHE.stat().st_mtime
-        except OSError:
-            age = None
-        if not force and age is not None and age < REPO_CATALOG_MIN_AGE:
-            return True
-        try:
-            request = urllib.request.Request(
-                REPO_CATALOG_URL,
-                headers={"User-Agent": "BUA-Updater", "Cache-Control": "no-cache"},
-            )
-            with urllib.request.urlopen(request, timeout=timeout) as response:
-                raw = response.read(REPO_CATALOG_MAX_BYTES + 1)
-            if len(raw) > REPO_CATALOG_MAX_BYTES:
-                raise ValueError("catalog is too large")
-            if not _valid_catalog(json.loads(raw.decode("utf-8"))):
-                raise ValueError("not an update catalog")
-            REPO_CATALOG_CACHE.parent.mkdir(parents=True, exist_ok=True)
-            partial = REPO_CATALOG_CACHE.with_name(REPO_CATALOG_CACHE.name + ".part")
-            partial.write_bytes(raw)
-            os.replace(partial, REPO_CATALOG_CACHE)
-        except Exception as exc:
-            print(f"[BUA] Update catalog not downloaded: {exc}")
-        return REPO_CATALOG_CACHE.is_file()
+def _valid_latest_versions(payload) -> bool:
+    return (
+        isinstance(payload, dict)
+        and payload.get("schema") == 1
+        and isinstance(payload.get("apps"), dict)
+        and isinstance(payload.get("repos"), dict)
+    )
+
+
+def _fetch_repo_json(url: str, timeout: float):
+    request = urllib.request.Request(
+        url, headers={"User-Agent": "BUA-Updater", "Cache-Control": "no-cache"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        raw = response.read(REPO_DATA_MAX_BYTES + 1)
+    if len(raw) > REPO_DATA_MAX_BYTES:
+        raise ValueError(f"{url.rsplit('/', 1)[-1]} is too large")
+    return json.loads(raw.decode("utf-8"))
 
 
 def refresh_registration_adapters():
@@ -4611,205 +4571,35 @@ def refresh_registration_adapters():
         DEV_REGISTRATION_ADAPTERS["Wine Manager"] = wine_manager
 
 
-def install_repo_catalog() -> bool:
-    """Make the downloaded catalog the one the Updater uses, if it covers
-    every app in BUA's live list. True when it is in use."""
-    with _REPO_CATALOG_LOCK:
-        try:
-            raw = REPO_CATALOG_CACHE.read_bytes()
-            payload = json.loads(raw.decode("utf-8"))
-        except Exception:
-            return False
-        if not _valid_catalog(payload) or not APPS:
-            return False
-        names = {entry["app"] for entry in payload["apps"]}
-        missing = [app for app in APPS if app not in names]
-        if missing:
-            print(
-                f"[BUA] Update catalog from the BUA repo lacks {len(missing)} app(s) "
-                f"({', '.join(missing[:3])}); rebuilding on this box instead"
-            )
-            return False
-        live = get_live_apps_fingerprint()
-        try:
-            if GLOBAL_MANIFEST_PATH.read_bytes() == raw and _read_manifest_fingerprint() == live:
-                return True
-        except OSError:
-            pass
-        try:
-            GLOBAL_MANIFEST_PATH.parent.mkdir(parents=True, exist_ok=True)
-            partial = GLOBAL_MANIFEST_PATH.with_name(GLOBAL_MANIFEST_PATH.name + ".part")
-            partial.write_bytes(raw)
-            os.replace(partial, GLOBAL_MANIFEST_PATH)
-            GLOBAL_MANIFEST_FINGERPRINT_PATH.write_text(live + "\n", encoding="utf-8")
-        except OSError as exc:
-            print(f"[BUA] Update catalog from the BUA repo not used: {exc}")
-            return False
+def refresh_update_data(timeout: float = 15) -> str | None:
+    """Download app/update-catalog.json and app/latest-versions.json from
+    BUA's main branch into memory. None when both arrived, else why not;
+    on failure the Updater can't check for updates (there is no saved
+    copy to fall back on, by design)."""
+    global _UPDATE_CATALOG, _LATEST_VERSIONS
+    try:
+        catalog = _fetch_repo_json(REPO_CATALOG_URL, timeout)
+        if not _valid_catalog(catalog):
+            raise ValueError("update-catalog.json is not an update catalog")
+        latest = _fetch_repo_json(LATEST_VERSIONS_URL, timeout)
+        if not _valid_latest_versions(latest):
+            raise ValueError("latest-versions.json is not a latest-versions list")
+    except Exception as exc:
+        print(f"[BUA] Update data not downloaded: {exc}")
+        # Nothing older is used either: what the last download said may no
+        # longer be true.
+        with _UPDATE_DATA_LOCK:
+            _UPDATE_CATALOG = None
+            _LATEST_VERSIONS = None
+        REGISTRATION_SNAPSHOT_CACHE.clear()
+        refresh_registration_adapters()
+        return str(exc) or exc.__class__.__name__
+    with _UPDATE_DATA_LOCK:
+        _UPDATE_CATALOG = {entry["app"]: entry for entry in catalog["apps"]}
+        _LATEST_VERSIONS = latest
     REGISTRATION_SNAPSHOT_CACHE.clear()
     refresh_registration_adapters()
-    print("[BUA] Using the update catalog from the BUA repo")
-    return True
-
-
-def _repo_catalog_startup():
-    """At BUA start: download the catalog in the background, so a box
-    that is offline doesn't wait for it."""
-    threading.Thread(
-        target=lambda: download_repo_catalog(timeout=8, force=False),
-        daemon=True,
-    ).start()
-
-
-_GLOBAL_MANIFEST_LOCK = threading.Lock()
-
-
-GLOBAL_MANIFEST_LOCK_PATH = Path(
-    "/userdata/system/add-ons/bua/updater/catalog/global/"
-    ".manifest-rebuild.lock"
-)
-
-
-GLOBAL_MANIFEST_TIMEOUT = 300
-
-
-def _read_manifest_fingerprint() -> str:
-    try:
-        return GLOBAL_MANIFEST_FINGERPRINT_PATH.read_text(encoding="utf-8").strip()
-    except Exception:
-        return ""
-
-
-def ensure_global_manifest_current(progress=None) -> Dict:
-    """
-    Rebuild the canonical global update manifest only when the live
-    APPS catalog has changed.
-
-    Runs inside the updater scan thread, so network work never blocks
-    the pygame UI thread. Only one rebuild runs at a time
-    (BUA_SCAN_SINGLE_FLIGHT_V1): a second caller, from this process or
-    another BUA instance, waits for it and then reuses its result.
-    progress(done, total), when given, is called as installers finish.
-    """
-    result = {
-        "rebuilt": False,
-        "current": False,
-        "error": None,
-    }
-
-    live_fingerprint = get_live_apps_fingerprint()
-
-    def current() -> bool:
-        return (
-            GLOBAL_MANIFEST_PATH.is_file()
-            and _read_manifest_fingerprint() == live_fingerprint
-        )
-
-    if current():
-        result["current"] = True
-        return result
-
-    if not GLOBAL_MANIFEST_BUILDER.is_file():
-        result["error"] = "Global manifest builder is missing"
-        return result
-
-    with _GLOBAL_MANIFEST_LOCK:
-        lock_handle = None
-        try:
-            GLOBAL_MANIFEST_LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
-            lock_handle = open(GLOBAL_MANIFEST_LOCK_PATH, "a")
-            fcntl.flock(lock_handle, fcntl.LOCK_EX)
-        except Exception:
-            lock_handle = None  # still serialized within this process
-
-        try:
-            # Another scan may have finished the rebuild while we waited.
-            if current():
-                result["current"] = True
-                return result
-
-            output_tail: List[str] = []
-            try:
-                process = subprocess.Popen(
-                    [sys.executable, str(GLOBAL_MANIFEST_BUILDER)],
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.STDOUT,
-                    text=True,
-                    bufsize=1,
-                )
-            except Exception as exc:
-                result["error"] = f"Manifest rebuild failed: {exc}"
-                return result
-
-            timed_out = threading.Event()
-
-            def _kill_on_timeout():
-                timed_out.set()
-                process.kill()
-
-            timer = threading.Timer(GLOBAL_MANIFEST_TIMEOUT, _kill_on_timeout)
-            timer.start()
-            try:
-                assert process.stdout is not None
-                for line in process.stdout:
-                    line = line.rstrip("\n")
-                    output_tail = (output_tail + [line])[-20:]
-                    match = re.match(r"^\[(\d+)/(\d+)\]", line)
-                    if match and progress:
-                        try:
-                            progress(int(match.group(1)), int(match.group(2)))
-                        except Exception:
-                            pass
-                returncode = process.wait()
-            finally:
-                timer.cancel()
-
-            if returncode != 0:
-                if timed_out.is_set():
-                    result["error"] = (
-                        f"Manifest rebuild timed out after {GLOBAL_MANIFEST_TIMEOUT}s"
-                    )
-                else:
-                    result["error"] = f"Manifest rebuild exited {returncode}"
-                    output = "\n".join(output_tail).strip()
-                    if output:
-                        result["error"] += ": " + output[-500:]
-                return result
-
-            if not GLOBAL_MANIFEST_PATH.is_file():
-                result["error"] = (
-                    "Manifest rebuild completed but no manifest was produced"
-                )
-                return result
-
-            try:
-                GLOBAL_MANIFEST_FINGERPRINT_PATH.write_text(
-                    live_fingerprint + "\n",
-                    encoding="utf-8",
-                )
-            except Exception as exc:
-                result["error"] = (
-                    f"Manifest rebuilt but fingerprint could not be saved: {exc}"
-                )
-                # The rebuilt manifest itself is still usable.
-                result["rebuilt"] = True
-                result["current"] = True
-                return result
-
-            # Registration snapshots may have been generated from the old
-            # catalog. Force subsequent version checks to use the new manifest.
-            REGISTRATION_SNAPSHOT_CACHE.clear()
-            refresh_registration_adapters()
-
-            result["rebuilt"] = True
-            result["current"] = True
-            return result
-        finally:
-            if lock_handle is not None:
-                try:
-                    fcntl.flock(lock_handle, fcntl.LOCK_UN)
-                    lock_handle.close()
-                except Exception:
-                    pass
+    return None
 
 
 def repair_optional_integrations():
@@ -5105,33 +4895,13 @@ class UpdaterScreen(BaseScreen):
         try:
             self.scan_progress = tr("updater_refreshing_catalog", "Refreshing update catalog...")
 
-            def manifest_progress(done, total):
-                self.scan_progress = tr("updater_refreshing_catalog_progress",
-                                        "Refreshing update catalog ({done}/{total})", done=done, total=total)
-
-            download_repo_catalog()
-            install_repo_catalog()
-            manifest_refresh = (
-                ensure_global_manifest_current(manifest_progress)
-            )
-
-            if manifest_refresh.get("error"):
-                print(
-                    "[BUA] Global manifest refresh: "
-                    + str(
-                        manifest_refresh.get(
-                            "error"
-                        )
-                    )
-                )
-
-            elif manifest_refresh.get(
-                "rebuilt"
-            ):
-                print(
-                    "[BUA] Global update manifest "
-                    "rebuilt for current APPS catalog"
-                )
+            refresh_error = refresh_update_data()
+            if refresh_error:
+                raise RuntimeError(tr(
+                    "updater_cannot_check",
+                    "Can't check for updates right now ({error}). Check the internet connection and try again.",
+                    error=refresh_error[:160],
+                ))
 
             results = []
             # Apps offered an update only because no installed version is
@@ -5388,6 +5158,8 @@ class UpdaterScreen(BaseScreen):
 
         except Exception as e:
             self.error = str(e)
+            self.items = []  # a failed scan has no results to show
+            self.selected = {}
             self.phase = self.PHASE_RESULTS
 
         finally:
@@ -5856,7 +5628,8 @@ def _hook_job_finished(job_name: str, success: bool):
     if apply_install_registration(job_name, lines):
         return
     try:
-        install_repo_catalog()  # BUA_REPO_CATALOG_V1: the newest catalog we have
+        if _UPDATE_CATALOG is None:  # the Updater hasn't scanned this session
+            refresh_update_data(timeout=10)
     except Exception as exc:
         print(f"[BUA] Update catalog check failed: {exc}")
     snapshot = get_catalog_registration_snapshot(job_name)
@@ -5877,7 +5650,6 @@ def _hook_job_finished(job_name: str, success: bool):
 BUA_HOOKS["wrap_install"].append(_hook_wrap_install)
 BUA_HOOKS["job_finished"].append(_hook_job_finished)
 BUA_HOOKS["startup"].append(repair_optional_integrations)
-BUA_HOOKS["startup"].append(_repo_catalog_startup)
 
 
 def _bua_emit_shell(quoted_marker: str) -> str:

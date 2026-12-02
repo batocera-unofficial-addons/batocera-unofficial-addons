@@ -8,7 +8,6 @@
   "updater_scanning_selected": "Escaneando aplicaciones seleccionadas ({count})...",
   "updater_scan_starting": "Iniciando escaneo...",
   "updater_refreshing_catalog": "Actualizando catálogo de actualizaciones...",
-  "updater_refreshing_catalog_progress": "Actualizando catálogo de actualizaciones ({done}/{total})",
   "updater_checking_app": "Comprobando {app} ({number}/{total})",
   "updater_waiting_to_scan": "Esperando escaneo",
   "updater_select_one": "Selecciona al menos una aplicación instalada para escanear.",
@@ -35,5 +34,6 @@
   "updater_not_queued": "No se pudieron poner en cola:",
   "updater_queue_rest": "¿Poner en cola las demás actualizaciones?",
   "updater_install_incomplete": "Instalación incompleta",
-  "updater_install_incomplete_detail": "No hay archivos en {folder}"
+  "updater_install_incomplete_detail": "No hay archivos en {folder}",
+  "updater_cannot_check": "Ahora mismo no se pueden buscar actualizaciones ({error}). Comprueba la conexión a internet y vuelve a intentarlo."
 }
