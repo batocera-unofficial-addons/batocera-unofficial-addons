@@ -922,6 +922,40 @@ def expand_simple_shell_value(value, variables):
     return value
 
 
+# BUA_ADDON_DIRS_V1: the folders under /userdata/system/add-ons that an
+# installer creates or downloads into. The updater flags an app whose
+# install is recorded as successful but whose folders are all missing or
+# empty (Sunshine, when its stale installer copy downloaded nothing).
+_ADDON_DIR = re.compile(r"/userdata/system/add-ons/([A-Za-z0-9][A-Za-z0-9._+-]*)")
+_ADDON_WRITE = re.compile(
+    r"(?:mkdir\s+(?:-p\s+)?|-o\s+|-O\s+|--output\s+|-d\s+|-C\s+|>\s*"
+    r"|mv\s+(?:-f\s+)?\S+\s+|cp\s+(?:-[a-zA-Z]+\s+)?\S+\s+)"
+    r"[\"']?(/userdata/system/add-ons/[A-Za-z0-9][^\s\"';|)]*)"
+)
+# Shared folders, not one app's own.
+_ADDON_SHARED = {"bua", "bua_logos", ".dep", ".tmp", "tmp", "bin", "lib", "logs", "extra"}
+
+
+def addon_dirs(script):
+    variables = {}
+    for match in re.finditer(
+        r'(?m)^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(["\']?)([^"\'\n;]*?)\2\s*$',
+        script,
+    ):
+        variables.setdefault(match.group(1), match.group(3))
+    lowered = {name + ",,": value.lower() for name, value in variables.items()}
+    found = set()
+    for line in script.splitlines():
+        if line.lstrip().startswith("#"):
+            continue
+        line = expand_simple_shell_value(line, {**lowered, **variables})
+        for write in _ADDON_WRITE.finditer(line):
+            match = _ADDON_DIR.search(write.group(1))
+            if match and match.group(1) not in _ADDON_SHARED:
+                found.add(match.group(1))
+    return sorted(found)
+
+
 def declared_install_root(script):
     variables = simple_shell_variables(script)
 
@@ -1235,6 +1269,7 @@ def _build_record(index, app):
         "cached_installer": None,
         "reinstall_safety": None,
         "referenced_scripts": [],
+        "addon_dirs": [],
     })
 
     if not url:
@@ -1270,6 +1305,7 @@ def _build_record(index, app):
             record["cached_installer"] = str(
                 cache_path
             )
+        record["addon_dirs"] = addon_dirs(script)
         record["referenced_scripts"] = sorted(set(
             p for p in _BUA_SCRIPT_PATH.findall(script)
             if not p.endswith("_uninstall.sh")
