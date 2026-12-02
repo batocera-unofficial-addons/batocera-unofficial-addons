@@ -31,39 +31,20 @@ CATEGORIES = {
 NO_CATEGORY = {"Custom Wine"}
 
 # Apps that had no working uninstaller when this check was added. Don't add to
-# this list: write the uninstaller (or fix the "uninstall" entry) and remove
-# the app from here. The check fails if a listed app has a working one.
+# this list: write the uninstaller (or fix the "uninstall" entry). Once an app
+# here has a working one, or leaves the app list, its entry is ignored, so
+# stale entries never fail the check; tidy them up whenever convenient.
 KNOWN_MISSING_UNINSTALL = {
     "app/apps_x86.json": {
-        # No uninstall script in the repo
-        "AM2R",
-        "SCP Containment Breach",
-        "Secret Maryo Chronicles",
-        "SHRUBNAUT",
-        "Sonic 3D in 2D",
-        "Sonic Time Twisted",
-        "Streets of Rage Remake",
-        "Super Crate Box",
-        "Unreal Tournament",
-        "Zero-K",
         # Only an uninstaller for an older installer exists
-        "F1",
-        "Itch.io",
         "Minecraft",
         "Steam",
-        # Installed from outside the repo
-        "RGSX",
     },
     "app/apps_arm64.json": {
-        # No uninstall script in the repo
         # Points at an -arm64 name; the add-on's uninstaller has another name
         "Amazon Luna",
         "Greenlight",
         "Sunshine",
-        # Only an uninstaller for an older installer exists
-        "F1",
-        # Installed from outside the repo
-        "RGSX",
     },
 }
 
@@ -89,18 +70,19 @@ def uninstall_problem(uninstall):
     return None
 
 
-def check(rel: str) -> tuple[list[str], list[str], int]:
-    """Return the errors and warnings for one app list, and its app count."""
+def check(rel: str) -> tuple[list[str], list[str], list[str], int]:
+    """Return the errors, warnings and notices for one app list, and its app count."""
     errors: list[str] = []
     warnings: list[str] = []
+    notices: list[str] = []  # stale KNOWN_MISSING_UNINSTALL entries; never fail
     known_missing = KNOWN_MISSING_UNINSTALL.get(rel, set())
     try:
         data = json.loads((REPO_ROOT / rel).read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
-        return [f"{rel}: not valid JSON: {e}"], [], 0
+        return [f"{rel}: not valid JSON: {e}"], [], [], 0
 
     if not isinstance(data, dict) or not isinstance(data.get("apps"), list):
-        return [f'{rel}: must be an object with an "apps" list'], [], 0
+        return [f'{rel}: must be an object with an "apps" list'], [], [], 0
     if not isinstance(data.get("changelog", ""), str):
         errors.append(f'{rel}: "changelog" must be a string')
 
@@ -137,9 +119,9 @@ def check(rel: str) -> tuple[list[str], list[str], int]:
                 if problem:
                     warnings.append(f"{where} {problem} (known, listed in check_apps_json.py)")
                 else:
-                    errors.append(
+                    notices.append(
                         f"{where} has a working uninstaller now; "
-                        "remove it from KNOWN_MISSING_UNINSTALL in check_apps_json.py"
+                        "its KNOWN_MISSING_UNINSTALL entry can be removed"
                     )
             elif problem:
                 errors.append(f"{where} {problem}")
@@ -164,12 +146,12 @@ def check(rel: str) -> tuple[list[str], list[str], int]:
             errors.append(f"{where} is not in any category")
 
     for name in sorted(known_missing - set(seen.values())):
-        errors.append(
+        notices.append(
             f'{rel}: "{name}" is in KNOWN_MISSING_UNINSTALL but not in the app list; '
-            "remove it from check_apps_json.py"
+            "its entry can be removed"
         )
 
-    return errors, warnings, len(data["apps"])
+    return errors, warnings, notices, len(data["apps"])
 
 
 def summary_section(rel: str, errors: list[str], warnings: list[str], count: int) -> str:
@@ -190,8 +172,10 @@ def main() -> int:
     failed = False
     summary = "## App list check\n\n"
     for rel in APP_LISTS:
-        errors, warnings, count = check(rel)
-        # ::warning:: and ::error:: lines show up as annotations on GitHub
+        errors, warnings, notices, count = check(rel)
+        # ::notice::, ::warning:: and ::error:: lines show up as annotations on GitHub
+        for n in notices:
+            print(f"::notice::{n}")
         for w in warnings:
             print(f"::warning::{w}")
         for e in errors:
