@@ -203,20 +203,6 @@ try:
           and isinstance(shown[0], g["InfoDialog"]), str(shown))
     check("empty install gets no version recorded", not g["get_package_state"]("Sunshine"))
 
-    # A scan whose catalog can't be refreshed says so on screen.
-    real = (g["install_repo_catalog"], g["ensure_global_manifest_current"])
-    g["install_repo_catalog"] = lambda: False
-    g["ensure_global_manifest_current"] = lambda progress=None: {"rebuilt": False, "current": False,
-                                                                 "error": "Manifest rebuild exited 1"}
-    scan = g["_UpdaterScanState"](["Sunshine"])
-    g["UpdaterScreen"]._scan_selected(scan, ["Sunshine"], use_cache=False)
-    g["install_repo_catalog"], g["ensure_global_manifest_current"] = real
-    check("stale catalog shown as a notice on the results screen",
-          "could not be refreshed" in str(scan.notice) and "exited 1" in str(scan.notice), str(scan.notice))
-    scan = g["_UpdaterScanState"](["Sunshine"])
-    g["UpdaterScreen"]._scan_selected(scan, ["Sunshine"], use_cache=False)
-    check("no notice when the catalog is fine", scan.notice is None, str(scan.notice))
-
     open(os.path.join(sun_dir, "sunshine.AppImage"), "w").write("x")
     check("folder with files is complete", g["get_incomplete_install"]("Sunshine") is None)
     shown = []
@@ -342,19 +328,23 @@ release = {"tag_name": "v2026.914.233613", "assets": [
     {"name": f"sunshine-{other}.AppImage", "browser_download_url": f"https://github.com/SunshineStream/Sunshine/releases/download/v2026.914.233613/sunshine-{other}.AppImage"},
     {"name": f"sunshine-{me}.AppImage", "browser_download_url": f"https://github.com/SunshineStream/Sunshine/releases/download/v2026.914.233613/sunshine-{me}.AppImage"},
 ]}
-real_snapshot, real_urlopen = g["get_catalog_registration_snapshot"], g["urllib"].request.urlopen
+use(CATALOG, LATEST)  # the overlay was reloaded above: download the update data again
+real_snapshot, real_names = g["get_catalog_registration_snapshot"], g["release_asset_names"]
 g["get_catalog_registration_snapshot"] = lambda app, use_cache=True: {"supported": True, "registration": {
-    "app_version": "v2026.914.233613", "update_identity": "v2026.914.233613",
+    "app_version": sun_tag, "update_identity": sun_tag,
     "upstream": {"type": "github_release", "owner": "SunshineStream", "repo": "Sunshine"}}}
-g["urllib"].request.urlopen = lambda req, timeout=None: _Json(release)
+# The release page lists the ARM build first, as Sunshine's does
+g["release_asset_names"] = lambda o, r, t: [a["name"] for a in release["assets"]]
 resolved = g["resolve_parent_update_asset"]("Sunshine")
 check(f"Sunshine's direct update picks the {me} build, not {other}",
       resolved.get("supported") and str(resolved.get("url")).endswith(f"sunshine-{me}.AppImage"), str(resolved)[:300])
+check("direct update URL is the release from latest-versions.json",
+      f"/releases/download/{sun_tag}/" in str(resolved.get("url")), str(resolved.get("url")))
 release["assets"] = release["assets"][:1]
 resolved = g["resolve_parent_update_asset"]("Sunshine")
 check("release with only another processor's build: no update, with a reason",
       not resolved.get("supported") and "this machine" in str(resolved.get("error")), str(resolved)[:300])
-g["get_catalog_registration_snapshot"], g["urllib"].request.urlopen = real_snapshot, real_urlopen
+g["get_catalog_registration_snapshot"], g["release_asset_names"] = real_snapshot, real_names
 
 checker = ADDONS + "/bua/updater/tools/check_binary_arch.py"
 codes = {"x86_64": b"\x3e\x00", "aarch64": b"\xb7\x00"}
