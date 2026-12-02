@@ -31,7 +31,7 @@
 | `app/batocera-unofficial-addons.sh` | 2026-11-28 03:42:09 +0000 |
 | `app/bua_cli.py` | 2026-10-24 14:00:37 -0400 |
 | `app/bua_installerarm64.py` | 2026-11-26 23:30:19 -0500 |
-| `app/bua_installerx86.py` | 2026-11-27 11:49:34 -0700 |
+| `app/bua_installerx86.py` | 2026-12-02 00:14:01 +0000 |
 | `app/dep.sh` | 2025-05-22 17:16:35 +0100 |
 | `app/dep_arm64.sh` | 2025-05-22 17:16:49 +0100 |
 | `app/install.sh` | 2025-05-22 17:17:07 +0100 |

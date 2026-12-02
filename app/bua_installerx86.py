@@ -7024,8 +7024,8 @@ if __name__ == "__main__":
     try:
         # Run live update block before anything else
         live_update_block()
-        update_updater_package()
-        load_updater_package()
+        # update_updater_package()  # TEMP: updater overlay disabled - uncomment to restore
+        # load_updater_package()  # TEMP: updater overlay disabled - uncomment to restore
 
         play_splash_and_load()
         main()
