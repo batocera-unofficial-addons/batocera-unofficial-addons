@@ -5,11 +5,25 @@
 # App Info
 APPNAME="qBittorrent"
 LATEST=$(curl -s https://api.github.com/repos/c0re100/qBittorrent-Enhanced-Edition/releases/latest | grep '"tag_name"' | cut -d'"' -f4)
-APPLINK="https://github.com/c0re100/qBittorrent-Enhanced-Edition/releases/download/${LATEST}/qBittorrent-Enhanced-Edition-x86_64.AppImage"
 APPHOME="c0re100/qBittorrent-Enhanced-Edition"
 APPPATH="/userdata/system/add-ons/qbittorrent/qbittorrent.AppImage"
 ICON="https://e7.pngegg.com/pngimages/380/378/png-clipart-qbittorrent-comparison-of-bittorrent-clients-others-blue-trademark.png"
 COMMAND="/userdata/system/add-ons/qbittorrent/qbittorrent.AppImage"
+
+# Detect system architecture
+arch=$(uname -m)
+if [ "$arch" == "x86_64" ]; then
+    APPFILE="qBittorrent-Enhanced-Edition-x86_64.AppImage"
+elif [ "$arch" == "aarch64" ]; then
+    APPFILE="qBittorrent-Enhanced-Edition-aarch64.AppImage"
+else
+    dialog --title "$APPNAME" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
+    exit 1
+fi
+
+# Fall back to a known release if the GitHub API lookup failed
+[ -z "$LATEST" ] && LATEST="release-5.3.1.10"
+APPLINK="https://github.com/c0re100/qBittorrent-Enhanced-Edition/releases/download/${LATEST}/${APPFILE}"
 
 # Define paths
 add_ons="/userdata/system/add-ons"
@@ -23,8 +37,12 @@ mkdir -p "$extradir"
 cd "$extradir"
 echo "Downloading $APPNAME..."
 curl --progress-bar -L -O "$APPLINK"
-chmod +x qBittorrent-Enhanced-Edition-x86_64.AppImage
-mv qBittorrent-Enhanced-Edition-x86_64.AppImage "$APPPATH"
+if [ ! -s "$APPFILE" ]; then
+    dialog --title "$APPNAME" --msgbox "Failed to download $APPNAME AppImage." 8 60
+    exit 1
+fi
+chmod +x "$APPFILE"
+mv "$APPFILE" "$APPPATH"
 curl --progress-bar -L -o "icon.png" "$ICON"
 
 # Create Desktop Shortcut

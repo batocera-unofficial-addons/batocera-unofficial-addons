@@ -3,9 +3,12 @@
 # Variables to update for different apps
 APPNAME="OpenRGB"
 AMD_SUFFIX="OpenRGB_0.9_x86_64_b5f46e3.AppImage"
-ARM_SUFFIX=""
+ARM_SUFFIX="_arm64_"
+ARM_API_URL="https://codeberg.org/api/v1/repos/OpenRGB/OpenRGB/releases/latest"
+ARM_FALLBACK_URL="https://codeberg.org/OpenRGB/OpenRGB/releases/download/release_1.1/OpenRGB_1.1_arm64_8e16de2.AppImage"
 LOGO_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/openrgb/extra/openrgb-logo.png"
-REPO_BASE_URL="https://openrgb.org/releases/release_0.9/"
+# openrgb.org no longer hosts 0.9 (404); the same file is on Codeberg
+REPO_BASE_URL="https://codeberg.org/OpenRGB/OpenRGB/releases/download/release_0.9/"
 
 # Directories
 ADDONS_DIR="/userdata/system/add-ons"
@@ -31,7 +34,13 @@ if [ "$arch" == "x86_64" ]; then
 elif [ "$arch" == "aarch64" ]; then
     echo "Architecture: arm64 detected."
     if [ -n "$ARM_SUFFIX" ]; then
-        appimage_url="${REPO_BASE_URL}${ARM_SUFFIX}"
+        # The arm64 AppImage is only published on Codeberg (from 1.0 on)
+        appimage_url=$(curl -s "$ARM_API_URL" | jq -r --arg suffix "$ARM_SUFFIX" '
+            .assets[]? | select((.name | contains($suffix)) and (.name | endswith(".AppImage"))) | .browser_download_url' 2>/dev/null | head -n 1)
+        if [ -z "$appimage_url" ] || [ "$appimage_url" == "null" ]; then
+            echo "Codeberg API lookup failed, using fallback URL."
+            appimage_url="$ARM_FALLBACK_URL"
+        fi
     else
         dialog --title "$APPNAME" --msgbox "No ARM64 AppImage suffix provided. Skipping download. Exiting." 8 60
         exit 1

@@ -6,10 +6,20 @@ arch=$(uname -m)
 
 if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
-appimage_url=$(curl -s https://api.github.com/repos/ivan-hc/Chrome-appimage/releases/latest | jq -r '.assets[] | select(.name | endswith("x86_64.AppImage") and contains("Google-Chrome-stable")) | .browser_download_url')
-
+    asset_suffix="x86_64.AppImage"
+elif [ "$arch" == "aarch64" ]; then
+    echo "Architecture: arm64 detected."
+    asset_suffix="aarch64.AppImage"
 else
     dialog --title "Google Chrome" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
+    exit 1
+fi
+
+# The latest release carries stable, beta and unstable builds for both architectures
+appimage_url=$(curl -s https://api.github.com/repos/ivan-hc/Chrome-appimage/releases/latest | jq -r --arg suffix "$asset_suffix" '.assets[] | select(.name | endswith($suffix) and contains("Google-Chrome-stable")) | .browser_download_url' | head -n 1)
+
+if [ -z "$appimage_url" ]; then
+    dialog --title "Google Chrome" --msgbox "Could not find a Google Chrome AppImage for $arch." 8 60
     exit 1
 fi
 

@@ -1,5 +1,5 @@
 {
-  "changelog": "- Fixed uninstallers: they now remove only what the add-on installed and keep your saves/settings (F1, Prism Launcher, WayVNC, RunImage Desktop)\n- Uninstall now works for chdress, ps3i, RGSX, npsget and iso2zar\n- ps3i now listed on ARM64 (needs RPCS3: Snapdragon 8 Gen 2/3 boards)\n- New: BUA Doctor on the main screen - finds and fixes broken add-ons (F1 desktops, services, emulators after a Batocera update, leftovers), backing up everything it changes\n- Added Quiver Launcher - installs Linux apps and games and adds each to a Quiver system in EmulationStation (Batocera 43 and 44)\n- Added Riverhorse - PlayStation emulator, selectable alongside DuckStation for PlayStation games (Batocera 43 and 44)",
+  "changelog": "- Now on ARM64: Chrome, YouTube, Twitch, Brave, qBittorrent, Tidal, OpenRGB, JDownloader, Java Runtime, Sandtrix and NetWatch\n- Fixed uninstallers: they now remove only what the add-on installed and keep your saves/settings (F1, Prism Launcher, WayVNC, RunImage Desktop)\n- Uninstall now works for chdress, ps3i, RGSX, npsget and iso2zar\n- ps3i now listed on ARM64 (needs RPCS3: Snapdragon 8 Gen 2/3 boards)\n- New: BUA Doctor on the main screen - finds and fixes broken add-ons (F1 desktops, services, emulators after a Batocera update, leftovers), backing up everything it changes\n- Added Quiver Launcher - installs Linux apps and games and adds each to a Quiver system in EmulationStation (Batocera 43 and 44)\n- Added Riverhorse - PlayStation emulator, selectable alongside DuckStation for PlayStation games (Batocera 43 and 44)",
   "apps": [
     {
       "name": "Alpine XFCE (Webtop)",
@@ -47,6 +47,15 @@
       "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/docker/arrdownloaders_uninstall.sh | bash"
     },
     {
+      "name": "Brave",
+      "description": "Privacy-focused Brave browser.",
+      "categories": [
+        "System Utilities"
+      ],
+      "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/brave/brave.sh | bash",
+      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/brave/brave_uninstall.sh | bash"
+    },
+    {
       "name": "CasaOS",
       "description": "Simple home server UI and app store",
       "categories": [
@@ -81,6 +90,15 @@
       ],
       "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/chiaki/chiaki.sh | bash",
       "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/chiaki/chiaki_uninstall.sh | bash"
+    },
+    {
+      "name": "Chrome",
+      "description": "Google Chrome web browser.",
+      "categories": [
+        "System Utilities"
+      ],
+      "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/chrome/chrome.sh | bash",
+      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/chrome/chrome_uninstall.sh | bash"
     },
     {
       "name": "Conty",
@@ -182,6 +200,24 @@
       "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/iso2zar/iso2zar_uninstall.sh | bash"
     },
     {
+      "name": "Java Runtime",
+      "description": "Install the Java Runtime on your batocera.",
+      "categories": [
+        "Game Utilities"
+      ],
+      "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/java/java.sh | bash",
+      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/java/java_uninstall.sh | bash"
+    },
+    {
+      "name": "JDownloader",
+      "description": "Download manager with background service",
+      "categories": [
+        "System Utilities"
+      ],
+      "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/jdownloader/jdownloader.sh | bash",
+      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/jdownloader/jdownloader_uninstall.sh | bash"
+    },
+    {
       "name": "Jellyfin",
       "description": "Open-source media server",
       "categories": [
@@ -227,6 +263,15 @@
       "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/nzp/nzp_uninstall.sh | bash"
     },
     {
+      "name": "NetWatch",
+      "description": "Shows which devices connect to Batocera, with on-screen alerts and a web dashboard.",
+      "categories": [
+        "System Utilities"
+      ],
+      "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/netwatch/netwatch.sh | bash",
+      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/netwatch/netwatch_uninstall.sh | bash"
+    },
+    {
       "name": "npsget",
       "description": "Helper to download games, DLCs, updates, themes and avatars from NoPayStation",
       "categories": [
@@ -234,6 +279,15 @@
       ],
       "install": "curl -fsSL https://npsget.8101987.xyz | sh",
       "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/npsget/npsget_uninstall.sh | bash"
+    },
+    {
+      "name": "OpenRGB",
+      "description": "Manage RGB lighting on devices.",
+      "categories": [
+        "System Utilities"
+      ],
+      "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/openrgb/openrgb.sh | bash",
+      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/openrgb/openrgb_uninstall.sh | bash"
     },
     {
       "name": "ps3i",
@@ -270,6 +324,15 @@
       ],
       "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/prismlauncher/prismlauncher.sh | bash",
       "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/prismlauncher/prismlauncher_uninstall.sh | bash"
+    },
+    {
+      "name": "qBittorrent",
+      "description": "Free and open-source BitTorrent client",
+      "categories": [
+        "System Utilities"
+      ],
+      "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/qbittorrent/qbittorrent.sh | bash",
+      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/qbittorrent/qbittorrent_uninstall.sh | bash"
     },
     {
       "name": "Quiver Launcher",
@@ -327,6 +390,15 @@
       "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/desktop/ri-desktop_uninstall.sh | bash"
     },
     {
+      "name": "Sandtrix",
+      "description": "Falling sand physics puzzle game",
+      "categories": [
+        "Games"
+      ],
+      "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/sandtrix/sandtrix.sh | bash",
+      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/sandtrix/sandtrix_uninstall.sh | bash"
+    },
+    {
       "name": "Soar",
       "description": "Soar package manager (integrated with BUA)",
       "categories": [
@@ -381,6 +453,24 @@
       "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/telegraf/telegraf_uninstall.sh | bash"
     },
     {
+      "name": "Tidal",
+      "description": "HiFi music streaming",
+      "categories": [
+        "System Utilities"
+      ],
+      "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/tidal/tidal.sh | bash",
+      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/tidal/tidal_uninstall.sh | bash"
+    },
+    {
+      "name": "Twitch",
+      "description": "Twitch streaming app for Batocera.",
+      "categories": [
+        "System Utilities"
+      ],
+      "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/twitch/twitch.sh | bash",
+      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/twitch/twitch_uninstall.sh | bash"
+    },
+    {
       "name": "Ubuntu MATE (Webtop)",
       "description": "Ubuntu MATE desktop in browser (noVNC)",
       "categories": [
@@ -433,6 +523,15 @@
       ],
       "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/wayvnc_headless/wayvnc_headless.sh | bash",
       "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/wayvnc_headless/wayvnc_headless_uninstall.sh | bash"
+    },
+    {
+      "name": "YouTube",
+      "description": "YouTube client for Batocera.",
+      "categories": [
+        "System Utilities"
+      ],
+      "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/youtubetv/youtubetv.sh | bash",
+      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/youtubetv/youtubetv_uninstall.sh | bash"
     }
   ]
 }

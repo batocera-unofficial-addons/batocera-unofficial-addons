@@ -11,6 +11,22 @@ LOGO_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addo
 GAMELIST="/userdata/roms/ports/gamelist.xml"
 
 SAVE_DIR="$APPDIR/save"
+JAR_NAME="sandtrix-1.0-SNAPSHOT-jar-with-dependencies.jar"
+
+# Step 1: Check the architecture
+# The game (a libGDX jar) carries x86_64 and arm64 natives. The bundled Java
+# (jre/) and the Sandtrix launcher in the archive are x86_64 only, so on
+# aarch64 jre/ is replaced with the same Java (Temurin 22 JRE) for ARM and the
+# game is started with java directly.
+arch=$(uname -m)
+if [ "$arch" == "x86_64" ]; then
+  JRE_URL=""
+elif [ "$arch" == "aarch64" ]; then
+  JRE_URL="https://api.adoptium.net/v3/binary/latest/22/ga/linux/aarch64/jre/hotspot/normal/eclipse"
+else
+  dialog --title "$APPNAME" --msgbox "$APPNAME is not available for your architecture ($arch). It needs x86_64 or aarch64." 8 60
+  exit 1
+fi
 
 # Step 2: Install (or replace) the game files
 # The game keeps saves, settings and high scores in $SAVE_DIR. A reinstall
@@ -28,13 +44,32 @@ fi
 
 # Remove the previous program files (not save/)
 rm -rf "$APPDIR/jre"
-rm -f "$APPDIR/Sandtrix" "$APPDIR/Sandtrix.json" "$APPDIR/sandtrix-1.0-SNAPSHOT-jar-with-dependencies.jar"
+rm -f "$APPDIR/Sandtrix" "$APPDIR/Sandtrix.json" "$APPDIR/$JAR_NAME"
 
 # Extract the tar.gz file
 tar -xzf "$ZIP_PATH" -C "$APPDIR"
 
 # Remove the archive after extraction
 rm -f "$ZIP_PATH"
+
+# aarch64: swap the bundled x86_64 Java for the ARM one
+if [ -n "$JRE_URL" ]; then
+  echo "Downloading Java for $arch..."
+  JRE_PATH="$APPDIR/jre-$arch.tar.gz"
+  if ! curl -fL -o "$JRE_PATH" "$JRE_URL" || [ ! -s "$JRE_PATH" ]; then
+    rm -f "$JRE_PATH"
+    dialog --title "$APPNAME" --msgbox "Failed to download Java for $arch." 8 60
+    exit 1
+  fi
+  rm -rf "${APPDIR:?}/jre"
+  mkdir -p "$APPDIR/jre"
+  if ! tar -xzf "$JRE_PATH" --strip-components=1 -C "$APPDIR/jre" || [ ! -x "$APPDIR/jre/bin/java" ]; then
+    rm -f "$JRE_PATH"
+    dialog --title "$APPNAME" --msgbox "Failed to extract Java for $arch." 8 60
+    exit 1
+  fi
+  rm -f "$JRE_PATH"
+fi
 
 echo "$APPNAME setup completed."
 [ -d "$SAVE_DIR" ] && echo "Kept your saves and high scores in $SAVE_DIR."
@@ -44,11 +79,21 @@ mkdir -p "$(dirname "$PORT_SCRIPT")"  # Ensure the ports directory exists
 mkdir -p "$(dirname "$ICON_PATH")"   # Ensure the images directory exists
 
 # The game writes save/ in its working directory, so start it from $APPDIR.
+if [ "$arch" == "x86_64" ]; then
 cat << EOF > $PORT_SCRIPT
 #!/bin/bash
 cd "$APPDIR" || exit 1
 DISPLAY=:0.0 "$APPDIR/Sandtrix"
 EOF
+else
+# Same Java options as Sandtrix.json (read by the x86_64 launcher), minus ZGC,
+# which reserves more address space than some ARM kernels allow.
+cat << EOF > $PORT_SCRIPT
+#!/bin/bash
+cd "$APPDIR" || exit 1
+DISPLAY=:0.0 "$APPDIR/jre/bin/java" -Xmx4G -cp "$APPDIR/$JAR_NAME" net.mslivo.desktop.LauncherMain
+EOF
+fi
 
 chmod +x $PORT_SCRIPT
 

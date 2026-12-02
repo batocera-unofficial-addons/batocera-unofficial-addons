@@ -7,7 +7,6 @@
 # Variables
 APPNAME="JDownloader"
 PACKAGE_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/jdownloader/extra/jdownloader.tar.gz"
-JDK_URL="https://aka.ms/download-jdk/microsoft-jdk-17-linux-x64.tar.gz"
 ADDONS_DIR="/userdata/system/add-ons"
 INSTALL_DIR="${ADDONS_DIR}/jdownloader"
 JD_DIR="${INSTALL_DIR}/jd2"
@@ -29,8 +28,14 @@ error_exit() {
     exit 1
 }
 
-if [ "$(uname -m)" != "x86_64" ]; then
-    dialog --title "$APPNAME" --msgbox "${APPNAME} is only available for x86_64." 8 60
+# JDownloader itself is plain Java; only the Java 17 runtime depends on the CPU
+arch=$(uname -m)
+if [ "$arch" == "x86_64" ]; then
+    JDK_URL="https://aka.ms/download-jdk/microsoft-jdk-17-linux-x64.tar.gz"
+elif [ "$arch" == "aarch64" ]; then
+    JDK_URL="https://aka.ms/download-jdk/microsoft-jdk-17-linux-aarch64.tar.gz"
+else
+    dialog --title "$APPNAME" --msgbox "${APPNAME} is not available for your architecture (${arch}). It needs x86_64 or aarch64." 8 60
     exit 1
 fi
 
