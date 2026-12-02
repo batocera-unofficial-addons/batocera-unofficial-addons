@@ -1,0 +1,39 @@
+BUA GLOBAL UPDATE MANIFEST
+==========================
+
+Total APPS: 148
+
+FETCH STATUS
+------------
+error: 4
+ok: 143
+unresolved: 1
+
+SOURCE FAMILIES
+---------------
+github_release_download: 58
+github_release_api: 24
+direct_web: 19
+direct_archive: 13
+nested_bua: 12
+unknown: 10
+flathub: 8
+direct_appimage: 2
+github_raw: 1
+other_api: 1
+
+CONVERSION STATUS
+-----------------
+family_adapter_candidate: 64
+inspect_then_family_adapter: 36
+high_confidence_auto_candidate: 24
+variant_or_child_handling: 12
+custom_required: 6
+fetch_error: 4
+already_registration_capable: 2
+
+REGISTRATION STATUS
+-------------------
+not_supported: 141
+unknown: 5
+supported: 2
