@@ -82,6 +82,9 @@
   "Firefox": [
    "srevinsaju/Firefox-AppImage@firefox-nightly"
   ],
+  "Flatpak": [
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
   "FreeTube": [
    "FreeTubeApp/FreeTube"
   ],
@@ -534,9 +537,11 @@
     "batocera-containers": "2025-11-14T01:53:48Z",
     "batocera-containers-aarch64": "2025-04-14T19:39:45Z",
     "batocera-yarg.AppImage": "2025-01-12T02:47:31Z",
+    "bauh-aarch64.tar.gz": "2026-12-03T02:38:44Z",
     "cli.tar.xz": "2025-03-25T03:21:59Z",
     "eggnoggplus.zip": "2025-11-25T02:24:25Z",
     "flash.tar.xz": "2025-02-23T19:49:24Z",
+    "flatpak-aarch64.tar.gz": "2026-12-03T02:38:38Z",
     "funkin-linux-64bit.zip": "2025-04-03T01:46:35Z",
     "gparted.AppImage": "2025-12-11T02:15:14Z",
     "greenlight.tar.xz": "2025-04-15T20:48:38Z",
@@ -563,14 +568,14 @@
     "yttv-arm64.tar.xz": "2025-04-21T01:53:25Z",
     "yttv.tar.xz": "2025-04-21T01:53:17Z"
    },
-   "assets_updated_at": "2026-11-10T23:35:31Z",
+   "assets_updated_at": "2026-12-03T02:38:44Z",
    "id": 194275201,
    "prerelease": false,
    "published_at": "2025-01-12T02:54:47Z",
    "tag": "AppImages"
   },
   "brave/brave-browser": {
-   "assets_updated_at": "2026-12-02T17:45:54Z",
+   "assets_updated_at": "2026-12-02T21:09:41Z",
    "id": 466187954,
    "prerelease": false,
    "published_at": "2026-12-02T11:12:42Z",
@@ -876,10 +881,10 @@
    "tag": "v1.40.4"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-11-30T09:36:16Z",
-   "id": 463153074,
+   "assets_updated_at": "2026-12-02T22:34:44Z",
+   "id": 466985053,
    "prerelease": false,
-   "published_at": "2026-11-30T09:35:39Z",
+   "published_at": "2026-12-02T22:33:53Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
@@ -1017,21 +1022,21 @@
    "tag": "5.18.1"
   },
   "srevinsaju/Brave-AppImage": {
-   "assets_updated_at": "2026-12-02T16:29:09Z",
-   "id": 466591943,
+   "assets_updated_at": "2026-12-03T16:29:32Z",
+   "id": 468028711,
    "prerelease": false,
-   "published_at": "2026-12-02T16:28:58Z",
-   "tag": "v1.100.62"
+   "published_at": "2026-12-03T16:29:22Z",
+   "tag": "v1.101.62"
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-163.0.r20261202095609-x86_64.AppImage": "2026-12-02T12:24:18Z",
-    "firefox-nightly-163.0.r20261202095609-x86_64.AppImage.zsync": "2026-12-02T12:24:19Z"
+    "firefox-nightly-163.0.r20261203093301-x86_64.AppImage": "2026-12-03T12:24:17Z",
+    "firefox-nightly-163.0.r20261203093301-x86_64.AppImage.zsync": "2026-12-03T12:24:17Z"
    },
-   "assets_updated_at": "2026-12-02T12:24:19Z",
-   "id": 466268702,
+   "assets_updated_at": "2026-12-03T12:24:17Z",
+   "id": 467707088,
    "prerelease": false,
-   "published_at": "2026-12-02T12:24:12Z",
+   "published_at": "2026-12-03T12:24:12Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
