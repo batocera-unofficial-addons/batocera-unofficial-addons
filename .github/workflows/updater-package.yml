@@ -220,7 +220,12 @@ jobs:
         run: |
           BRANCH="updater-pin/$TAG"
           git checkout -B "$BRANCH" origin/main
-          python updater-package/pin_release.py "$TAG" "$SHA256"
+          PIN_OUTPUT=$(python updater-package/pin_release.py "$TAG" "$SHA256")
+          echo "$PIN_OUTPUT"
+          SWITCHED_ON=""
+          if echo "$PIN_OUTPUT" | grep -q "Switched the updater package back on"; then
+            SWITCHED_ON='It also switches the updater package back on (`update_updater_package()` / `load_updater_package()` in `app/bua_installerx86.py`), in the same change as the pin, so BUA never loads the package while it still points at an older release.'
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "Updater package: pin $TAG"
@@ -229,6 +234,8 @@ jobs:
           Pins BUA to updater package release [$TAG](https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG), built by the Updater package workflow from \`updater-package/\` at $SOURCE_SHA.
 
           Changes the release URL and SHA256 in \`app/bua_installerx86.py\` (\`UPDATER_PACKAGE_URL\` / \`UPDATER_PACKAGE_SHA256\`) and \`app/install_x86_new.sh\` (\`BUA_UPDATER_URL\` / \`BUA_UPDATER_SHA256\`). The workflow checked the published download matches: \`$SHA256\`.
+
+          $SWITCHED_ON
 
           Installed boxes pick up $TAG the next time BUA opens.
           BODY
