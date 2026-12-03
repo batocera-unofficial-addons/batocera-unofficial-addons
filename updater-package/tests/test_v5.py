@@ -116,6 +116,28 @@ st = g["_get_release_version_status"]("Celeste 64")
 check("same kind, re-uploaded release: update", st.get("status") == "update_available", str(st)[:200])
 g.update(real)
 
+# No GitHub API calls and no saved installer copies in the code that runs
+# on a box (review of #269): overlay, adapters, integrations, tools.
+on_box = [ADDONS + "/bua/updater/bua_updater_overlay.py",
+          ADDONS + "/bua/updater/catalog/switch_component_binding.py",
+          ADDONS + "/bua/updater/catalog/reinstall_safety.py"]
+for sub in ("converted", "integrations", "tools"):
+    for r, _d, fs in os.walk(ADDONS + "/bua/updater/" + sub):
+        on_box += [os.path.join(r, f) for f in fs if f.endswith((".py", ".sh"))]
+api = [p for p in on_box if "api.github.com" in open(p, errors="ignore").read()]
+check("no GitHub API call in code that runs on the box", not api, ", ".join(api[:3]))
+cached = [p for p in on_box if "cached_installer" in open(p, errors="ignore").read()]
+check("nothing reads a cached installer copy", not cached, ", ".join(cached))
+check("catalog entries carry no cached_installer field",
+      not any("cached_installer" in e for e in built["apps"]))
+real_entry = g["get_global_manifest_entry"]
+g["get_global_manifest_entry"] = lambda a: {"reinstall_safety": {"verdict": "may_reset", "paths": ["x"]}}
+check("reinstall safety comes from the catalog", g["get_reinstall_safety"]("Sunshine")["verdict"] == "may_reset")
+g["get_global_manifest_entry"] = lambda a: {}
+check("no verdict in the catalog: unknown (the Updater asks first)",
+      g["get_reinstall_safety"]("Sunshine")["verdict"] == "unknown")
+g["get_global_manifest_entry"] = real_entry
+
 # 4. Switch: a saved hash is used only while the server still says the same.
 sys.path.insert(0, ADDONS + "/bua/updater/catalog")
 import switch_component_binding as scb

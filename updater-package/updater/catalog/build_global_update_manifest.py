@@ -34,14 +34,12 @@ OUTDIR = Path(
     os.environ.get("BUA_CATALOG_OUTDIR", "").strip()
     or "/userdata/system/add-ons/bua/updater/catalog/global"
 )
-CACHEDIR = OUTDIR / "installer-cache"
 
 JSON_OUT = OUTDIR / "global-update-manifest.json"
 CSV_OUT = OUTDIR / "global-update-manifest.csv"
 SUMMARY_OUT = OUTDIR / "global-update-summary.txt"
 
 OUTDIR.mkdir(parents=True, exist_ok=True)
-CACHEDIR.mkdir(parents=True, exist_ok=True)
 
 # BUA_MANIFEST_NO_LOCAL_FRONTEND_V1: BUA runs bua_installerx86.py straight
 # from GitHub, so there is normally no local copy at FRONTEND. Use it when
@@ -1185,16 +1183,6 @@ def conversion_status(
     return "custom_required"
 
 
-def safe_filename(app):
-    slug = re.sub(
-        r'[^A-Za-z0-9._-]+',
-        '_',
-        app,
-    ).strip("_")
-
-    return slug or "app"
-
-
 apps = extract_apps()
 
 manifest = []
@@ -1266,7 +1254,6 @@ def _build_record(index, app):
         "post_install_registration": None,
         "safety_flags": [],
         "conversion_status": None,
-        "cached_installer": None,
         "reinstall_safety": None,
         "referenced_scripts": [],
         "addon_dirs": [],
@@ -1293,18 +1280,6 @@ def _build_record(index, app):
             raw
         ).hexdigest()
 
-        cache_name = (
-            f"{index:03d}-"
-            f"{safe_filename(name)}.sh"
-        )
-
-        if not LOCAL_REPO:
-            cache_path = CACHEDIR / cache_name
-            cache_path.write_bytes(raw)
-
-            record["cached_installer"] = str(
-                cache_path
-            )
         record["addon_dirs"] = addon_dirs(script)
         record["referenced_scripts"] = sorted(set(
             p for p in _BUA_SCRIPT_PATH.findall(script)
