@@ -2032,27 +2032,26 @@ def draw_monogram(surf, rect, name: str, font):
 
 LOGO_DIR = "/userdata/system/add-ons/bua_logos"
 LOGO_INDEX_FILE = os.path.join(LOGO_DIR, "index.json")
-REPO_TREE_URL = "https://api.github.com/repos/batocera-unofficial-addons/batocera-unofficial-addons/git/trees/main?recursive=1"
-LOGO_INDEX_MAX_AGE = 7 * 24 * 3600  # guess again after a week, to pick up new logos
-# Raise when the lookup rules change, so add-ons cached as having no logo
-# are looked up again with the new rules (logos already found are kept)
-LOGO_RULES = 2
-# How long "no logo" is remembered. Short, because a logo added to the repo
-# can take hours to show up: the updater package caches GitHub API answers
-# (the repo listing among them) for up to 6 hours.
-LOGO_MISS_MAX_AGE = 6 * 3600
+# Every image in the BUA repo with its git hash, written to main by a
+# workflow (.github/workflows/repo-images.yml). Read once per run, instead of
+# asking the GitHub API for the repo's file list, and used to notice a saved
+# logo that has changed in the repo (its hash changes).
+REPO_IMAGES_URL = f"{BUA_BASE_URL}/app/repo-images.json"
+# A logo from outside the BUA repo can't be checked for changes: it is
+# downloaded again after a week
+LOGO_EXTERNAL_MAX_AGE = 7 * 24 * 3600
 # Images that are not logos: key maps, controller pictures, backgrounds
 LOGO_SKIP = re.compile(r"(key|joy|acima|abaixo|direita|esquerda|button|screenshot|controller|wallpaper|background|splash)", re.I)
 
 _logo_lock = threading.Lock()
 _logo_index: Dict[str, str] = {}      # app -> logo file, or "" when none was found
-_logo_index_time = 0.0
-_logo_misses: Dict[str, float] = {}   # app -> when it was found to have no logo
+_logo_meta: Dict[str, dict] = {}      # app -> {"url", "sha", "time"} of its saved logo
 _logo_loaded = False
+_logo_checked = False                 # saved logos checked against the repo this run
 _logo_pending: List[str] = []
 _logo_requested: set = set()
 _logo_surfaces: Dict[tuple, pygame.Surface | None] = {}
-_logo_tree: List[str] | None = None
+_repo_image_list: Dict[str, str] | None = None   # repo path -> git hash, once per run
 _logo_thread: threading.Thread | None = None
 
 
@@ -2061,33 +2060,39 @@ def _slug(text: str) -> str:
 
 
 def _load_logo_index():
-    global _logo_index, _logo_index_time, _logo_loaded, _logo_misses
+    """Saved logos. Only logos found and still on disk are kept: "no logo" is
+    never saved, so a logo added to the repo shows up the next time BUA
+    starts. Logos from the repo are checked against its image list each run
+    (_check_saved_logos); others are kept for a week."""
+    global _logo_loaded
     _logo_loaded = True
     try:
         with open(LOGO_INDEX_FILE, encoding="utf-8") as f:
             data = json.load(f)
+        if data.get("schema") != 2:
+            return  # an older index has no hashes: look every logo up again once
         now = time.time()
-        if now - data.get("time", 0) < LOGO_INDEX_MAX_AGE:
-            _logo_index_time = data["time"]
-            same_rules = data.get("rules") == LOGO_RULES
-            # A miss is kept only while recent (and found under these rules);
-            # older ones, or ones with no time, are looked up again
-            _logo_misses = {k: t for k, t in data.get("misses", {}).items()
-                            if same_rules and now - t < LOGO_MISS_MAX_AGE}
-            _logo_index = {k: v for k, v in data.get("apps", {}).items()
-                           if (v and os.path.exists(v)) or (not v and k in _logo_misses)}
+        for app, entry in data.get("apps", {}).items():
+            if not isinstance(entry, dict):
+                continue
+            path = entry.get("file")
+            if not path or not os.path.exists(path):
+                continue
+            if not entry.get("sha") and now - (entry.get("time") or 0) >= LOGO_EXTERNAL_MAX_AGE:
+                continue
+            _logo_index[app] = path
+            _logo_meta[app] = {k: entry.get(k) for k in ("url", "sha", "time")}
     except Exception:
         pass
 
 
 def _save_logo_index():
-    global _logo_index_time
     try:
         os.makedirs(LOGO_DIR, exist_ok=True)
-        _logo_index_time = _logo_index_time or time.time()
         with _logo_lock:
-            data = {"time": _logo_index_time, "rules": LOGO_RULES, "apps": dict(_logo_index),
-                    "misses": dict(_logo_misses)}
+            data = {"schema": 2,
+                    "apps": {k: dict(_logo_meta.get(k, {}), file=v)
+                             for k, v in _logo_index.items() if v}}
         tmp = LOGO_INDEX_FILE + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(data, f)
@@ -2181,14 +2186,70 @@ def _installer_logo_url(app: str, last_resort: bool = False) -> str | None:
     return best
 
 
+def _repo_image_hashes() -> Dict[str, str]:
+    """Every image in the BUA repo with its git hash (app/repo-images.json on
+    main), downloaded once per run. Raises when it can't be downloaded."""
+    global _repo_image_list
+    if _repo_image_list is None:
+        data = json.loads(fetch_url_with_retry(
+            REPO_IMAGES_URL, {"User-Agent": "BUA", "Cache-Control": "no-cache"}, timeout=10))
+        images = data.get("images") if isinstance(data, dict) else None
+        if not isinstance(images, dict):
+            raise ValueError("repo-images.json has no image list")
+        _repo_image_list = {str(p): str(h) for p, h in images.items()}
+    return _repo_image_list
+
+
 def _repo_images() -> List[str]:
-    """Paths of every PNG/JPEG in the repo, fetched once per run."""
-    global _logo_tree
-    if _logo_tree is None:
-        data = json.loads(fetch_url_with_retry(REPO_TREE_URL, {"User-Agent": "BUA"}, timeout=10))
-        _logo_tree = [e["path"] for e in data.get("tree", [])
-                      if e.get("type") == "blob" and re.search(r"\.(png|jpe?g)$", e["path"], re.I)]
-    return _logo_tree
+    """Paths of every PNG/JPEG in the repo."""
+    return [p for p in _repo_image_hashes() if re.search(r"\.(png|jpe?g)$", p, re.I)]
+
+
+_REPO_FILE_URL = re.compile(
+    r"^https://(?:raw\.githubusercontent\.com/batocera-unofficial-addons/batocera-unofficial-addons"
+    r"|github\.com/batocera-unofficial-addons/batocera-unofficial-addons/raw)"
+    r"/(?:refs/heads/)?main/([^?#]+)")
+
+
+def _repo_path(url: str) -> str | None:
+    """The repo path of a file URL on BUA's main branch, else None."""
+    m = _REPO_FILE_URL.match(url or "")
+    return urllib.parse.unquote(m.group(1)) if m else None
+
+
+def _logo_hash(url: str) -> str | None:
+    """The repo's git hash for a logo URL on BUA's main branch; None for
+    logos from elsewhere, or when the image list can't be downloaded."""
+    path = _repo_path(url)
+    if not path:
+        return None
+    try:
+        return _repo_image_hashes().get(path)
+    except Exception:
+        return None
+
+
+def _check_saved_logos():
+    """Forget saved logos from the repo whose image has changed or gone since
+    they were downloaded, so they are downloaded again. Without the image
+    list (offline) the saved logos are kept."""
+    try:
+        hashes = _repo_image_hashes()
+    except Exception as e:
+        print(f"[BUA] Could not check saved logos: {e}")
+        return
+    changed = []
+    with _logo_lock:
+        for app, meta in list(_logo_meta.items()):
+            path = _repo_path(meta.get("url") or "")
+            if path and hashes.get(path) != meta.get("sha"):
+                changed.append(app)
+                _logo_index.pop(app, None)
+                _logo_meta.pop(app, None)
+                _logo_requested.discard(app)
+    if changed:
+        print(f"[BUA] Logos changed in the repo, downloading again: {', '.join(changed)}")
+        _save_logo_index()
 
 
 def _repo_logo_url(app: str) -> str | None:
@@ -2236,8 +2297,9 @@ def _download_logo(url: str) -> str:
     return path
 
 
-def _find_logo(app: str) -> str:
-    """Download the app's logo and return its file, or "" when there is none.
+def _find_logo(app: str) -> Tuple[str, str | None]:
+    """Download the app's logo and return its file and URL, or ("", None)
+    when there is none.
     A logo the app list or installer names that turns out missing or not an
     image falls back to the next way of finding one. If one failed to
     download and nothing else turned up, this raises instead of returning "",
@@ -2254,13 +2316,17 @@ def _find_logo(app: str) -> str:
         except urllib.error.HTTPError as e:
             path, failed = "", e
         if path:
-            return path
+            return path, url
     if failed is not None:
         raise failed
-    return ""
+    return "", None
 
 
 def _logo_worker():
+    global _logo_checked
+    if not _logo_checked:
+        _logo_checked = True
+        _check_saved_logos()
     while True:
         with _logo_lock:
             # Newest request first: that's what is on screen now
@@ -2268,18 +2334,18 @@ def _logo_worker():
         if app is None:
             return
         try:
-            path = _find_logo(app)
+            path, url = _find_logo(app)
         except Exception as e:
             # Probably offline: guess again next time BUA starts
             print(f"[BUA] No logo for {app} yet: {e}")
             continue
+        meta = {"url": url, "sha": _logo_hash(url), "time": time.time()} if path else None
         with _logo_lock:
             _logo_index[app] = path
-            if path:
-                _logo_misses.pop(app, None)
-            else:
-                _logo_misses[app] = time.time()
-        _save_logo_index()
+            if meta:
+                _logo_meta[app] = meta
+        if path:
+            _save_logo_index()
 
 
 def app_logo(app: str, box: Tuple[int, int]):
@@ -2289,18 +2355,20 @@ def app_logo(app: str, box: Tuple[int, int]):
     if not _logo_loaded:
         _load_logo_index()
     path = _logo_index.get(app)
-    if path is None:
-        if app not in _logo_requested:
-            _logo_requested.add(app)
-            with _logo_lock:
-                _logo_pending.append(app)
-            if _logo_thread is None or not _logo_thread.is_alive():
-                _logo_thread = threading.Thread(target=_logo_worker, daemon=True)
-                _logo_thread.start()
-        return None
+    wanted = path is None and app not in _logo_requested
+    if wanted:
+        _logo_requested.add(app)
+        with _logo_lock:
+            _logo_pending.append(app)
+    # The worker also checks saved logos against the repo, once per run
+    if (wanted or not _logo_checked) and (_logo_thread is None or not _logo_thread.is_alive()):
+        _logo_thread = threading.Thread(target=_logo_worker, daemon=True)
+        _logo_thread.start()
     if not path:
         return None
-    key = (app, box)
+    # The hash is in the key: a logo downloaded again into the same file
+    # after a change in the repo is loaded again
+    key = (app, path, (_logo_meta.get(app) or {}).get("sha"), box)
     if key not in _logo_surfaces:
         try:
             img = pygame.image.load(path).convert_alpha()
@@ -6975,6 +7043,29 @@ def update_updater_package(
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
+# Standard library functions the updater package must not replace. It runs
+# inside BUA, so a replacement would change every download and command BUA
+# makes, not just the updater's (a GitHub answer cache once hid a newly
+# added logo for hours). Their originals are saved here, before the package
+# loads, and put back after it loads and after each of its hooks runs.
+PROTECTED_STDLIB = (
+    (urllib.request, ("urlopen", "urlretrieve", "build_opener", "install_opener", "OpenerDirector")),
+    (subprocess, ("run", "Popen", "call", "check_call", "check_output")),
+    (os, ("system", "popen")),
+)
+_STDLIB_ORIGINALS = {(module, attr): getattr(module, attr)
+                     for module, attrs in PROTECTED_STDLIB for attr in attrs
+                     if hasattr(module, attr)}
+
+
+def restore_stdlib(context: str):
+    """Put back any protected function the updater package replaced."""
+    for (module, attr), original in _STDLIB_ORIGINALS.items():
+        if getattr(module, attr, None) is not original:
+            setattr(module, attr, original)
+            print(f"[BUA] Updater package replaced {module.__name__}.{attr} ({context}); put back")
+
+
 BUA_HOOKS = {"wrap_install": [], "job_finished": [], "startup": []}
 
 
@@ -6984,6 +7075,8 @@ def run_hooks(event: str, *args):
             hook(*args)
         except Exception as exc:
             print(f"[BUA] {event} hook failed: {exc}")
+        finally:
+            restore_stdlib(f"{event} hook")
 
 
 def run_wrap_install_hooks(name: str, cmd: str):
@@ -6995,12 +7088,15 @@ def run_wrap_install_hooks(name: str, cmd: str):
             extra += setup or ""
         except Exception as exc:
             print(f"[BUA] wrap_install hook failed: {exc}")
+        finally:
+            restore_stdlib("wrap_install hook")
     return cmd, extra
 
 
 def load_updater_package(path: str = UPDATER_PACKAGE) -> bool:
     """Load the updater package if it is installed. If it fails to load,
-    everything it changed is put back."""
+    everything it changed is put back. Standard library functions it
+    replaces (PROTECTED_STDLIB) are put back either way."""
     if not os.path.isfile(path):
         return False
     saved = dict(globals())
@@ -7015,7 +7111,9 @@ def load_updater_package(path: str = UPDATER_PACKAGE) -> bool:
         globals().update(saved)
         BUA_HOOKS.clear()
         BUA_HOOKS.update(saved_hooks)
+        restore_stdlib("failed load")
         return False
+    restore_stdlib("load")
     run_hooks("startup")
     return True
 

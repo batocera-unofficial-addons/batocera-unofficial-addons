@@ -1,0 +1,67 @@
+name: Update latest versions
+
+# Writes app/latest-versions.json: the latest GitHub release of every
+# upstream project an add-on downloads from. Boxes read this one file from
+# main each time instead of asking the GitHub API themselves, which allows
+# only 60 requests an hour without a token. The lookups here use the
+# workflow's token. The file only changes, and is only committed, when a
+# release does.
+
+on:
+  schedule:
+    - cron: "17 * * * *"  # hourly
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - "app/apps_x86.json"
+      - "app/apps_arm64.json"
+      - "**.sh"
+      - ".github/scripts/update_latest_versions.py"
+
+permissions:
+  contents: read
+
+# One run at a time; a newer run supersedes a queued one
+concurrency:
+  group: latest-versions
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.PUSH_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Look up latest releases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python .github/scripts/update_latest_versions.py
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet -- app/latest-versions.json && \
+             git ls-files --error-unmatch app/latest-versions.json >/dev/null 2>&1; then
+            echo "No release changed"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add app/latest-versions.json
+          git commit -m "chore: update latest versions [skip ci]"
+          # main may have moved on while the lookups ran
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep $((attempt * 10))
+          done
+          exit 1

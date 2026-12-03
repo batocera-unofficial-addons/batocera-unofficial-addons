@@ -1,0 +1,73 @@
+name: Update repo images list
+
+# Writes app/repo-images.json: every image in the repo with its git blob
+# hash. BUA's menu reads this one file from main to find add-on logos and to
+# notice when a saved logo has changed, instead of asking the GitHub API for
+# the repo's file list from every box.
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - "**.png"
+      - "**.PNG"
+      - "**.jpg"
+      - "**.JPG"
+      - "**.jpeg"
+      - "**.webp"
+      - "**.gif"
+      - ".github/scripts/update_repo_images.py"
+      - ".github/workflows/repo-images.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repo-images
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.PUSH_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: List images
+        run: python .github/scripts/update_repo_images.py
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet -- app/repo-images.json && \
+             git ls-files --error-unmatch app/repo-images.json >/dev/null 2>&1; then
+            echo "No image changed"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add app/repo-images.json
+          git commit -m "chore: update repo images list [skip ci]"
+          # main may have moved on meanwhile; the list is rebuilt from the
+          # rebased tree so an image pushed in between is not missed
+          for attempt in 1 2 3; do
+            if git pull --rebase origin main; then
+              python .github/scripts/update_repo_images.py
+              if ! git diff --quiet -- app/repo-images.json; then
+                git add app/repo-images.json
+                git commit -m "chore: update repo images list [skip ci]"
+              fi
+              git push && exit 0
+            fi
+            sleep $((attempt * 10))
+          done
+          exit 1
