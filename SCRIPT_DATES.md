@@ -4,7 +4,7 @@
 |------|------------------|
 | `.dep/mousemove.sh` | 2025-05-22 18:53:29 +0100 |
 | `.github/contribkit/build.sh` | 2026-11-20 20:43:12 +0000 |
-| `.github/scripts/check_apps_json.py` | 2026-11-30 14:16:08 -0300 |
+| `.github/scripts/check_apps_json.py` | 2026-12-02 16:31:13 +0000 |
 | `.github/scripts/update_script_dates.py` | 2025-11-27 21:41:34 +0000 |
 | `7zip/7zip.sh` | 2025-05-22 17:09:18 +0100 |
 | `7zip/7zip_uninstall.sh` | 2025-11-13 17:23:41 +0000 |
@@ -65,7 +65,7 @@
 | `azaharplus/launch/batocera_launch_azaharplus/__init__.py` | 2026-11-11 19:54:20 +0000 |
 | `bottles/bottles.sh` | 2026-11-26 16:35:27 +0000 |
 | `bottles/bottles_uninstall.sh` | 2025-11-13 17:23:41 +0000 |
-| `brave/brave.sh` | 2026-11-26 16:35:27 +0000 |
+| `brave/brave.sh` | 2026-12-02 14:37:43 +0000 |
 | `brave/brave_uninstall.sh` | 2026-10-23 12:36:20 -0400 |
 | `bridge/bridge.sh` | 2026-11-28 02:27:04 +0000 |
 | `bridge/bridge_uninstall.sh` | 2026-11-28 02:27:04 +0000 |
@@ -75,7 +75,7 @@
 | `celeste64/celeste64_uninstall.sh` | 2026-10-23 12:36:50 -0400 |
 | `chiaki/chiaki.sh` | 2026-11-28 23:16:50 -0500 |
 | `chiaki/chiaki_uninstall.sh` | 2025-11-13 17:23:41 +0000 |
-| `chrome/chrome.sh` | 2026-11-26 16:35:27 +0000 |
+| `chrome/chrome.sh` | 2026-12-02 14:37:43 +0000 |
 | `chrome/chrome_uninstall.sh` | 2026-10-24 09:10:45 -0400 |
 | `clonehero/clonehero.sh` | 2026-06-03 17:07:02 +0100 |
 | `clonehero/clonehero_uninstall.sh` | 2025-11-13 20:06:15 +0000 |
@@ -179,9 +179,9 @@
 | `itgmania/itgmania_uninstall.sh` | 2026-11-28 02:27:04 +0000 |
 | `java/java - Copia.sh` | 2025-01-07 22:20:11 -0300 |
 | `java/java-jdk19.sh` | 2025-11-13 23:41:52 +0000 |
-| `java/java.sh` | 2026-11-26 16:35:27 +0000 |
+| `java/java.sh` | 2026-12-02 14:37:43 +0000 |
 | `java/java_uninstall.sh` | 2026-10-18 16:21:51 -0400 |
-| `jdownloader/jdownloader.sh` | 2026-11-28 02:27:04 +0000 |
+| `jdownloader/jdownloader.sh` | 2026-12-02 14:37:43 +0000 |
 | `jdownloader/jdownloader_uninstall.sh` | 2026-11-28 02:27:04 +0000 |
 | `jellyfin-client/jellyfin-client.sh` | 2026-11-26 16:35:27 +0000 |
 | `jellyfin-client/jellyfin-client_uninstall.sh` | 2026-04-20 03:12:15 +0100 |
@@ -218,10 +218,10 @@
 | `moonlight/moonlight_uninstall.sh` | 2026-11-21 00:22:26 -0500 |
 | `mubi/mubi.sh` | 2026-11-26 16:35:27 +0000 |
 | `mubi/mubi_uninstall.sh` | 2026-10-24 09:12:00 -0400 |
-| `native-desktop/extra/native-x11-desktop-desktop.py` | 2026-11-26 18:21:41 +0000 |
+| `native-desktop/extra/native-x11-desktop-desktop.py` | 2026-12-02 14:11:06 -0500 |
 | `native-desktop/extra/native-x11-desktop-exit.sh` | 2026-11-26 17:29:14 +0000 |
-| `native-desktop/extra/native-x11-desktop-launch.sh` | 2026-11-26 17:29:14 +0000 |
-| `native-desktop/extra/native-x11-desktop-panel.py` | 2026-11-26 19:00:01 +0000 |
+| `native-desktop/extra/native-x11-desktop-launch.sh` | 2026-12-02 14:11:06 -0500 |
+| `native-desktop/extra/native-x11-desktop-panel.py` | 2026-12-02 14:11:06 -0500 |
 | `native-desktop/extra/native-x11-desktop-session.sh` | 2026-11-26 17:29:14 +0000 |
 | `native-desktop/extra/native-x11-desktop-theme.py` | 2026-11-26 19:00:01 +0000 |
 | `native-desktop/native-desktop-legacy-cleanup.sh` | 2026-11-26 19:08:41 +0000 |
@@ -254,7 +254,7 @@
 | `obs/obs_uninstall.sh` | 2025-11-13 17:23:41 +0000 |
 | `openra/openra.sh` | 2026-11-26 16:35:27 +0000 |
 | `openra/openra_uninstall.sh` | 2026-10-24 09:06:01 -0400 |
-| `openrgb/openrgb.sh` | 2026-11-26 16:35:27 +0000 |
+| `openrgb/openrgb.sh` | 2026-12-02 14:37:43 +0000 |
 | `openrgb/openrgb_uninstall.sh` | 2025-11-13 17:23:41 +0000 |
 | `openttd/openttd.sh` | 2026-11-26 16:35:27 +0000 |
 | `openttd/openttd_uninstall.sh` | 2026-10-24 09:06:32 -0400 |
@@ -262,7 +262,7 @@
 | `overlay-remove/overlay-remove_uninstall.sh` | 2026-11-17 14:58:31 -0500 |
 | `parsec/parsec.sh` | 2026-11-26 16:35:27 +0000 |
 | `parsec/parsec_uninstall.sh` | 2025-11-13 17:23:41 +0000 |
-| `peazip/peazip.sh` | 2026-11-26 16:35:27 +0000 |
+| `peazip/peazip.sh` | 2026-12-02 14:37:43 +0000 |
 | `peazip/peazip_uninstall.sh` | 2025-11-13 17:23:41 +0000 |
 | `plex/plex.sh` | 2026-11-26 16:35:27 +0000 |
 | `plex/plex_uninstall.sh` | 2025-11-13 17:23:41 +0000 |
@@ -273,7 +273,7 @@
 | `prismlauncher/prismlauncher.sh` | 2026-11-28 02:27:04 +0000 |
 | `prismlauncher/prismlauncher_uninstall.sh` | 2026-11-28 02:27:04 +0000 |
 | `ps3i/ps3i_uninstall.sh` | 2026-11-28 02:42:39 +0000 |
-| `qbittorrent/qbittorrent.sh` | 2026-04-17 14:03:29 +0100 |
+| `qbittorrent/qbittorrent.sh` | 2026-12-02 14:37:43 +0000 |
 | `qbittorrent/qbittorrent_uninstall.sh` | 2025-11-13 17:23:41 +0000 |
 | `qga/qga.sh` | 2025-05-22 18:10:40 +0100 |
 | `qga/qga_uninstall.sh` | 2026-10-18 16:29:19 -0400 |
@@ -288,7 +288,7 @@
 | `riverhorse/riverhorse_uninstall.sh` | 2026-11-26 19:52:37 +0000 |
 | `rpi/rpi.sh` | 2026-11-26 16:35:27 +0000 |
 | `rpi/rpi_uninstall.sh` | 2026-11-17 14:58:50 -0500 |
-| `sandtrix/sandtrix.sh` | 2026-11-28 02:27:04 +0000 |
+| `sandtrix/sandtrix.sh` | 2026-12-02 14:37:43 +0000 |
 | `sandtrix/sandtrix_uninstall.sh` | 2026-11-28 02:27:04 +0000 |
 | `shadps4plus/create_game_launchers.sh` | 2026-11-26 16:35:27 +0000 |
 | `shadps4plus/es_ps4/es_ps4_install.sh` | 2026-11-26 16:35:27 +0000 |
@@ -327,8 +327,8 @@
 | `tailscale/tailscale_uninstall.sh` | 2025-11-25 23:13:18 +0000 |
 | `telegraf/telegraf.sh` | 2026-11-28 02:27:04 +0000 |
 | `telegraf/telegraf_uninstall.sh` | 2026-11-28 02:27:04 +0000 |
-| `tidal/tidal.sh` | 2026-11-26 16:35:27 +0000 |
-| `tidal/tidal_uninstall.sh` | 2025-11-13 17:23:41 +0000 |
+| `tidal/tidal.sh` | 2026-12-02 14:37:43 +0000 |
+| `tidal/tidal_uninstall.sh` | 2026-12-02 14:37:43 +0000 |
 | `twitch/twitch.sh` | 2026-11-26 16:35:27 +0000 |
 | `twitch/twitch_uninstall.sh` | 2026-10-24 09:12:00 -0400 |
 | `usdeluxe/usdeluxe.sh` | 2026-11-26 16:35:27 +0000 |
