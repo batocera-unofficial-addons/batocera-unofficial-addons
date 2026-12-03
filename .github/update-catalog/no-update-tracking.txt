@@ -1,0 +1,12 @@
+# Add-ons in app/apps_x86.json that have no update tracking yet, so
+# check_update_catalog.py doesn't fail on them. One per line:
+#   <name as in apps_x86.json> | <why>
+# Take an add-on off the list once its installer calls bua_register, or
+# the update catalog can tell where it is downloaded from; CI says when.
+
+Arr-In-One Downloaders | Docker compose setup; the catalog can't tell which images it pulls
+NVIDIA Patcher | patches the system's NVIDIA driver; no upstream release to track
+Overlay Remove | system tool with no upstream release
+RGSX | installed through a bit.ly link the catalog can't follow
+Switch | emulators and launch scripts are tracked per component by the updater package
+VClean | system tool with no upstream release

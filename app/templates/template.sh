@@ -54,6 +54,13 @@ fi
 chmod a+x "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage"
 echo "$APP_NAME AppImage downloaded and marked as executable."
 
+# Tell BUA's Updater which release was installed (only when BUA runs this
+# installer with its updater package; otherwise bua_register isn't defined).
+release_tag=$(echo "$appimage_url" | sed -n 's#.*/releases/download/\([^/]*\)/.*#\1#p')
+if [ -n "$release_tag" ] && declare -F bua_register >/dev/null 2>&1; then
+    bua_register "$release_tag" "github_release" "${REPO%%/*}" "${REPO#*/}" "custom" "" "" "" "$release_tag"
+fi
+
 # Create persistent log directory
 mkdir -p "$LOGS_DIR"
 

@@ -1,0 +1,235 @@
+name: Updater package
+
+# BUA's updater package (updater-package/) and its update catalog.
+#
+# Pull requests: build the update catalog from the PR, fail if an add-on
+#   has no update tracking, run the package tests and build the package.
+# Pushes to main: rebuild app/update-catalog.json and commit it if it
+#   changed. The Updater loads it from main, so new add-ons and installer
+#   fixes need no package release.
+# Release (push an updater-vN tag on main, or run this workflow by hand
+#   with the tag): test, build bua-updater-x86_64.tar.gz from the source at
+#   that commit, publish it as release updater-vN with its SHA256, check
+#   the download, and open the PR that pins BUA to it.
+
+on:
+  pull_request:
+    paths:
+      - "**.sh"
+      - "app/apps_x86.json"
+      - "app/bua_installerx86.py"
+      - "updater-package/**"
+      - ".github/update-catalog/**"
+      - ".github/workflows/updater-package.yml"
+  push:
+    branches: [main]
+    tags: ["updater-v*"]
+    paths:
+      - "**.sh"
+      - "app/apps_x86.json"
+      - "updater-package/updater/catalog/**"
+      - ".github/update-catalog/**"
+      - ".github/workflows/updater-package.yml"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release to publish from main, e.g. updater-v6"
+        required: true
+
+concurrency:
+  group: updater-package-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  BUILDER: updater-package/updater/catalog/build_global_update_manifest.py
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Build the update catalog from this pull request
+        env:
+          BUA_LOCAL_REPO: ${{ github.workspace }}
+          BUA_CATALOG_OUTDIR: ${{ runner.temp }}/catalog
+          BUA_REQUIRE_OFFICIAL_JSON: "1"
+        run: python "$BUILDER"
+
+      - name: Check every add-on has update tracking
+        run: python .github/update-catalog/check_update_catalog.py "$RUNNER_TEMP/catalog/global-update-manifest.json"
+
+      - name: Test the updater package
+        run: sudo env "PATH=$PATH" bash updater-package/tests/run_tests.sh
+
+      - name: Build the updater package
+        run: python updater-package/build_bundle.py "$RUNNER_TEMP/bua-updater-x86_64.tar.gz"
+
+  catalog:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # needed so the bot can push
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.PUSH_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Build app/update-catalog.json
+        env:
+          BUA_LOCAL_REPO: ${{ github.workspace }}
+          BUA_CATALOG_OUTDIR: ${{ runner.temp }}/catalog
+          BUA_REQUIRE_OFFICIAL_JSON: "1"
+        run: |
+          python "$BUILDER"
+          cp "$RUNNER_TEMP/catalog/global-update-manifest.json" app/update-catalog.json
+
+      - name: Report add-ons without update tracking
+        # Reported, not enforced, on main: the pull request check enforces it.
+        run: python .github/update-catalog/check_update_catalog.py app/update-catalog.json || true
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet -- app/update-catalog.json && git ls-files --error-unmatch app/update-catalog.json >/dev/null 2>&1; then
+            echo "No changes to commit"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add app/update-catalog.json
+          git commit -m "chore: update the update catalog [skip ci]"
+          # Another bot commit (script dates) may have landed meanwhile.
+          for attempt in 1 2 3; do
+            git pull --rebase --quiet origin main && git push && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1
+
+  release:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/updater-v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # create the release
+      pull-requests: write  # open the pin PR
+
+    steps:
+      - name: Release tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then TAG="$INPUT_TAG"; else TAG="$GITHUB_REF_NAME"; fi
+          if ! [[ "$TAG" =~ ^updater-v[0-9]+$ ]]; then
+            echo "::error::Not an updater release tag: $TAG (expected updater-vN)"; exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repo
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # to check the release commit is on main
+          token: ${{ secrets.PUSH_TOKEN }}
+
+      - name: Release commit must be on main, release must not exist yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          git fetch --quiet origin main
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$TAG points at a commit that is not on main"; exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release $TAG already exists"; exit 1
+          fi
+          echo "SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Test the updater package
+        run: sudo env "PATH=$PATH" bash updater-package/tests/run_tests.sh
+
+      - name: Build bua-updater-x86_64.tar.gz
+        run: |
+          python updater-package/build_bundle.py dist/bua-updater-x86_64.tar.gz | tee build.log
+          echo "SHA256=$(sha256sum dist/bua-updater-x86_64.tar.gz | cut -d' ' -f1)" >> "$GITHUB_ENV"
+          echo "TAR_SHA256=$(sed -n 's/^tar sha256 //p' build.log)" >> "$GITHUB_ENV"
+
+      - name: Publish the release
+        env:
+          # The default token: a tag it creates doesn't start this workflow again.
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          cat > notes.md <<NOTES
+          BUA updater package, built by this repo's workflow from \`updater-package/\` at commit $SOURCE_SHA.
+
+          Asset: \`bua-updater-x86_64.tar.gz\`
+          SHA256: \`$SHA256\`
+
+          Check it matches the source at this tag:
+          \`\`\`
+          git checkout $TAG
+          curl -fLso bua-updater-x86_64.tar.gz https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/bua-updater-x86_64.tar.gz
+          python3 updater-package/build_bundle.py --verify bua-updater-x86_64.tar.gz
+          \`\`\`
+          (The tar inside is reproducible, tar SHA256 \`$TAR_SHA256\`; the gzip around it can differ between zlib versions.)
+          NOTES
+          gh release create "$TAG" dist/bua-updater-x86_64.tar.gz \
+            --target "$SOURCE_SHA" --title "$TAG" --notes-file notes.md
+
+      - name: Check the published download
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/bua-updater-x86_64.tar.gz"
+          for attempt in 1 2 3 4 5; do
+            GOT=$(curl -fLs "$URL" | sha256sum | cut -d' ' -f1) || GOT=""
+            [ "$GOT" = "$SHA256" ] && { echo "Download matches: $SHA256"; exit 0; }
+            sleep $((attempt * 10))
+          done
+          echo "::error::The published download does not match the build ($GOT vs $SHA256)"; exit 1
+
+      - name: Open the pin PR
+        env:
+          # PUSH_TOKEN, so the PR's checks run.
+          GH_TOKEN: ${{ secrets.PUSH_TOKEN }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          BRANCH="updater-pin/$TAG"
+          git checkout -B "$BRANCH" origin/main
+          python updater-package/pin_release.py "$TAG" "$SHA256"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Updater package: pin $TAG"
+          git push --force-with-lease origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" --title "Updater package: pin $TAG" --body "$(cat <<BODY
+          Pins BUA to updater package release [$TAG](https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG), built by the Updater package workflow from \`updater-package/\` at $SOURCE_SHA.
+
+          Changes the release URL and SHA256 in \`app/bua_installerx86.py\` (\`UPDATER_PACKAGE_URL\` / \`UPDATER_PACKAGE_SHA256\`) and \`app/install_x86_new.sh\` (\`BUA_UPDATER_URL\` / \`BUA_UPDATER_SHA256\`). The workflow checked the published download matches: \`$SHA256\`.
+
+          Installed boxes pick up $TAG the next time BUA opens.
+          BODY
+          )"

@@ -28,6 +28,13 @@ else
     exit 1
 fi
 
+# Tell BUA's Updater which release was installed (only when BUA runs this
+# installer with its updater package; otherwise bua_register isn't defined).
+SUNSHINE_TAG=$(echo "$APPIMAGE_URL" | sed -n 's#.*/releases/download/\([^/]*\)/.*#\1#p')
+if [ -n "$SUNSHINE_TAG" ] && declare -F bua_register >/dev/null 2>&1; then
+    bua_register "$SUNSHINE_TAG" "github_release" "SunshineStream" "Sunshine" "custom" "" "" "" "$SUNSHINE_TAG"
+fi
+
 # Sunshine links against libwayland-client, which Batocera's x86_64 image does not ship.
 # Keep a private copy next to the AppImage so the service does not depend on boot order.
 mkdir -p /userdata/system/add-ons/sunshine/lib
