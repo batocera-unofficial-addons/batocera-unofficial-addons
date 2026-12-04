@@ -278,11 +278,11 @@
    "tag": "v0.25.0"
   },
   "AzaharPlus/AzaharPlus": {
-   "assets_updated_at": "2026-10-09T10:11:36Z",
-   "id": 407782573,
+   "assets_updated_at": "2026-12-04T07:43:17Z",
+   "id": 468831957,
    "prerelease": false,
-   "published_at": "2026-10-09T10:12:07Z",
-   "tag": "AZAHAR_PLUS_2126_2_A"
+   "published_at": "2026-12-04T07:47:02Z",
+   "tag": "AZAHAR_PLUS_2127_1_A"
   },
   "AzaharPlus/shadPS4Plus@SHAD_PS4_PLUS_0_12_0_A": {
    "assets": {
@@ -394,11 +394,11 @@
    "tag": "1.29.5"
   },
   "KytyPS5/KytyPS5": {
-   "assets_updated_at": "2026-11-30T19:21:56Z",
-   "id": 463833860,
+   "assets_updated_at": "2026-12-04T01:23:54Z",
+   "id": 468561000,
    "prerelease": false,
-   "published_at": "2026-11-30T19:21:57Z",
-   "tag": "KytyPS5-2026-11-30-86a5da1"
+   "published_at": "2026-12-04T01:23:55Z",
+   "tag": "KytyPS5-2026-12-04-d3e3251"
   },
   "Mastermindzh/tidal-hifi": {
    "assets_updated_at": "2026-11-02T17:58:53Z",
@@ -881,10 +881,10 @@
    "tag": "v1.40.4"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-02T22:34:44Z",
-   "id": 466985053,
+   "assets_updated_at": "2026-12-04T01:57:01Z",
+   "id": 468584764,
    "prerelease": false,
-   "published_at": "2026-12-02T22:33:53Z",
+   "published_at": "2026-12-04T01:56:09Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
@@ -1030,13 +1030,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-163.0.r20261203093301-x86_64.AppImage": "2026-12-03T12:24:17Z",
-    "firefox-nightly-163.0.r20261203093301-x86_64.AppImage.zsync": "2026-12-03T12:24:17Z"
+    "firefox-nightly-164.0.r20261203190730-x86_64.AppImage": "2026-12-04T00:51:21Z",
+    "firefox-nightly-164.0.r20261203190730-x86_64.AppImage.zsync": "2026-12-04T00:51:22Z"
    },
-   "assets_updated_at": "2026-12-03T12:24:17Z",
-   "id": 467707088,
+   "assets_updated_at": "2026-12-04T00:51:22Z",
+   "id": 468542497,
    "prerelease": false,
-   "published_at": "2026-12-03T12:24:12Z",
+   "published_at": "2026-12-04T00:51:15Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
@@ -1047,18 +1047,18 @@
    "tag": "1.5"
   },
   "tgeorgiadis/quiver-launcher": {
-   "assets_updated_at": "2026-12-01T04:10:55Z",
-   "id": 464270075,
+   "assets_updated_at": "2026-12-04T02:04:25Z",
+   "id": 468590458,
    "prerelease": false,
-   "published_at": "2026-12-01T07:26:16Z",
-   "tag": "v4.0.0"
+   "published_at": "2026-12-04T02:22:35Z",
+   "tag": "v4.1.0"
   },
   "thenotoriousfox/riverhorse": {
-   "assets_updated_at": "2026-11-26T02:28:33Z",
-   "id": 458873132,
+   "assets_updated_at": "2026-12-04T07:10:57Z",
+   "id": 468804947,
    "prerelease": false,
-   "published_at": "2026-11-26T02:28:03Z",
-   "tag": "v1.4.0"
+   "published_at": "2026-12-04T07:10:20Z",
+   "tag": "v1.5.0"
   },
   "unknownskl/greenlight": {
    "assets_updated_at": "2026-06-05T17:31:10Z",
