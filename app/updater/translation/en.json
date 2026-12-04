@@ -37,5 +37,7 @@
   "updater_install_incomplete_detail": "No files in {folder}",
   "updater_cannot_check": "Can't check for updates right now ({error}). Check the internet connection and try again.",
   "updater_installed_nothing": "{app} finished without errors, but nothing was installed in {folder}.",
-  "updater_installed_nothing_hint": "Check the install log, then try installing it again."
+  "updater_installed_nothing_hint": "Check the install log, then try installing it again.",
+  "updater_wrong_arch": "Built for another processor",
+  "updater_wrong_arch_detail": "{file} is for {arch}; reinstalling installs this machine's build"
 }

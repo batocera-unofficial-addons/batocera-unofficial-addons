@@ -1,32 +1,18 @@
-"""Headless checks for updater package v5: update data from BUA's main
-only, in memory (BUA_CATALOG_FROM_MAIN_V2), latest versions from
-latest-versions.json (BUA_LATEST_VERSIONS_V1), the Switch hash check,
-incomplete installs (BUA_INCOMPLETE_INSTALL_V1) and referenced scripts
-(BUA_REFERENCED_SCRIPTS_V1). run_tests.sh sets up the package, builds
-the catalog (BUA_TEST_CATALOG) and picks latest-versions.json
+"""Headless checks for the Updater as it runs from main: update data from
+main only, in memory (BUA_CATALOG_FROM_MAIN_V2), latest versions from
+latest-versions.json (BUA_LATEST_VERSIONS_V1), adapters and helpers
+downloaded on demand (BUA_ADAPTERS_ON_DEMAND_V1), the Switch hash check,
+incomplete installs, wrong-processor installs, referenced scripts, moved
+repos and the right processor's file for direct updates. run_tests.sh
+builds the catalog (BUA_TEST_CATALOG) and picks latest-versions.json
 (BUA_TEST_LATEST)."""
 import json, os, shutil, subprocess, sys, tempfile, time
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "stubs"))
-import pygame  # noqa: F401  (stand-in)
+from bua_test_env import g, UPDATER, APPS, check, failures, finish, load_updater
 
 ADDONS = "/userdata/system/add-ons"
-g = {"__name__": "bua_test", "__file__": "bua_installerx86.py"}
-exec(compile(open(os.path.join(HERE, "bua_installerx86.py")).read(), "bua_installerx86.py", "exec"), g)
-g["run_hooks"] = lambda *a, **k: None
-assert g["load_updater_package"](ADDONS + "/bua/updater/bua_updater_overlay.py")
-if os.environ.get("BUA_APPS_JSON"):  # the checkout's app list, not main's
-    g["APPS_JSON_URL"] = "file://" + os.path.abspath(os.environ["BUA_APPS_JSON"])
-g["load_app_tables"]()
-APPS = g["APPS"]
-failures = []
-
-
-def check(name, cond, detail=""):
-    print(("PASS " if cond else "FAIL ") + name + (f"  [{detail}]" if detail and not cond else ""))
-    if not cond:
-        failures.append(name)
+load_updater()
+OVERLAY = os.path.join(UPDATER, "bua_updater_overlay.py")
 
 
 work = tempfile.mkdtemp(prefix="bua-v5-test-")
@@ -50,17 +36,19 @@ before_files = set(os.listdir(cache_dir)) if os.path.isdir(cache_dir) else set()
 # 1. Update data comes from main, fresh, into memory only (BUA_CATALOG_FROM_MAIN_V2).
 check("catalog and latest versions downloaded", use(CATALOG, LATEST) is None)
 check("catalog in memory", g["get_global_manifest_entry"]("Sunshine") is not None)
-check("registration adapters mapped from it", "Sunshine" in g["DEV_REGISTRATION_ADAPTERS"])
+check("catalog names Sunshine's registration adapter",
+      bool((g["get_global_manifest_entry"]("Sunshine") or {}).get("registration_adapter")))
 after_files = set(os.listdir(cache_dir)) if os.path.isdir(cache_dir) else set()
 check("nothing saved on the box", after_files == before_files, str(after_files - before_files))
-check("no catalog shipped in the package",
-      not os.path.exists(ADDONS + "/bua/updater/catalog/global/global-update-manifest.json"))
+check("no catalog in app/updater/ and no updater folder on the box",
+      not os.path.exists(os.path.join(UPDATER, "catalog/global/global-update-manifest.json"))
+      and not os.path.exists(ADDONS + "/bua/updater"))
 bad = os.path.join(work, "bad.json")
 open(bad, "w").write('{"schema": 1, "apps": "nope"}')
 err = use(bad, LATEST)
 check("broken catalog: refused with a reason", bool(err) and "not an update catalog" in err, str(err))
 check("broken catalog: nothing older used either", g["get_global_manifest_entry"]("Sunshine") is None
-      and not g["DEV_REGISTRATION_ADAPTERS"].get("Sunshine"))
+      and g["get_dev_registration_adapter"]("Sunshine") is None)
 err = use(CATALOG, os.path.join(work, "missing.json"))
 check("missing latest-versions.json: refused", bool(err))
 check("update data restored", use(CATALOG, LATEST) is None)
@@ -81,7 +69,7 @@ check("repo names match regardless of case",
       g["get_latest_github_release_version"]("sunshinestream", "sunshine") == sun_tag)
 check("repo not listed: no answer (and no API call)",
       g["get_latest_github_release_version"]("nobody", "nothing") is None)
-adapter_dir = ADDONS + "/bua/updater/converted"
+adapter_dir = os.path.join(UPDATER, "converted")
 api_calls = [os.path.join(r, f) for r, _d, fs in os.walk(adapter_dir) for f in fs
              if "api.github.com" in open(os.path.join(r, f), errors="ignore").read()]
 check("no registration adapter calls the GitHub API", not api_calls, ", ".join(api_calls[:3]))
@@ -118,12 +106,7 @@ g.update(real)
 
 # No GitHub API calls and no saved installer copies in the code that runs
 # on a box (review of #269): overlay, adapters, integrations, tools.
-on_box = [ADDONS + "/bua/updater/bua_updater_overlay.py",
-          ADDONS + "/bua/updater/catalog/switch_component_binding.py",
-          ADDONS + "/bua/updater/catalog/reinstall_safety.py"]
-for sub in ("converted", "integrations", "tools"):
-    for r, _d, fs in os.walk(ADDONS + "/bua/updater/" + sub):
-        on_box += [os.path.join(r, f) for f in fs if f.endswith((".py", ".sh"))]
+on_box = [os.path.join(r, f) for r, _d, fs in os.walk(UPDATER) for f in fs if f.endswith((".py", ".sh"))]
 api = [p for p in on_box if "api.github.com" in open(p, errors="ignore").read()]
 check("no GitHub API call in code that runs on the box", not api, ", ".join(api[:3]))
 cached = [p for p in on_box if "cached_installer" in open(p, errors="ignore").read()]
@@ -139,7 +122,7 @@ check("no verdict in the catalog: unknown (the Updater asks first)",
 g["get_global_manifest_entry"] = real_entry
 
 # 4. Switch: a saved hash is used only while the server still says the same.
-sys.path.insert(0, ADDONS + "/bua/updater/catalog")
+sys.path.insert(0, os.path.join(UPDATER, "catalog"))
 import switch_component_binding as scb
 downloads = []
 def fake_download(url, path):
@@ -232,7 +215,7 @@ finally:
         open(history_file, "w").write(saved_history)
 
 # 4. Referenced scripts from the catalog feed the installer-change check.
-exec(compile(open(ADDONS + "/bua/updater/bua_updater_overlay.py").read(), "overlay", "exec"), g)  # undo the stubs above
+exec(compile(open(OVERLAY).read(), "overlay", "exec"), g)  # undo the stubs above
 g["run_hooks"] = lambda *a, **k: None
 use(CATALOG, LATEST)
 entries = built["apps"]
@@ -264,9 +247,8 @@ fake.write("reg() {\n    local bua_owner='LizardByte'\n    local bua_repo='Sunsh
            '    bua_register v2026.1 github_release "$bua_owner" "$bua_repo" custom "" "" "" v2026.1\n}\n'
            'if [[ "${BUA_REGISTRATION_ONLY:-0}" == "1" ]]; then reg; exit $?; fi\nexit 1\n')
 fake.close()
-adapters = g["DEV_REGISTRATION_ADAPTERS"]
-saved_adapter = adapters.get("Sunshine")
-adapters["Sunshine"] = fake.name
+real_get_adapter = g["get_dev_registration_adapter"]
+g["get_dev_registration_adapter"] = lambda a: fake.name if a == "Sunshine" else real_get_adapter(a)
 g["_github_repo_moved"] = lambda *a: True
 snap = g["get_catalog_registration_snapshot"]("Sunshine", use_cache=False)
 up = (snap.get("registration") or {}).get("upstream") or {}
@@ -280,7 +262,7 @@ snap = g["get_catalog_registration_snapshot"]("Sunshine", use_cache=False)
 check("unconfirmed move: falls back to the catalog as before",
       (snap.get("registration") or {}).get("app_version") == "gen", str(snap)[:300])
 g["get_generic_catalog_registration_snapshot"] = real_generic
-adapters["Sunshine"] = saved_adapter
+g["get_dev_registration_adapter"] = real_get_adapter
 os.unlink(fake.name)
 
 class _Response:
@@ -288,7 +270,7 @@ class _Response:
     def geturl(self): return self.url
     def __enter__(self): return self
     def __exit__(self, *a): return False
-exec(compile(open(ADDONS + "/bua/updater/bua_updater_overlay.py").read(), "overlay", "exec"), g)  # real _github_repo_moved
+exec(compile(open(OVERLAY).read(), "overlay", "exec"), g)  # real _github_repo_moved
 real_urlopen = g["urllib"].request.urlopen
 g["urllib"].request.urlopen = lambda req, timeout=None: _Response("https://github.com/SunshineStream/Sunshine")
 check("redirect to the new repo counts as a move",
@@ -298,9 +280,13 @@ check("no redirect: not a move", g["_github_repo_moved"]("OldOwner", "App", "New
 def _offline(req, timeout=None):
     raise OSError("offline")
 g["urllib"].request.urlopen = _offline
-check("offline: not a move, and not remembered",
+check("offline: not a move, remembered for this run",
       g["_github_repo_moved"]("Offline", "App", "New", "App") is False
-      and ("offline", "app", "new", "app") not in g["_GITHUB_MOVES"])
+      and g["_GITHUB_MOVES"].get(("offline", "app", "new", "app")) is False)
+asked = []
+g["urllib"].request.urlopen = lambda req, timeout=None: asked.append(req) or _offline(req)
+check("offline: the same repo isn't asked again this run",
+      g["_github_repo_moved"]("Offline", "App", "New", "App") is False and not asked)
 g["urllib"].request.urlopen = real_urlopen
 
 # 6. Release files for the right processor (BUA_ASSET_ARCH_V1).
@@ -346,7 +332,7 @@ check("release with only another processor's build: no update, with a reason",
       not resolved.get("supported") and "this machine" in str(resolved.get("error")), str(resolved)[:300])
 g["get_catalog_registration_snapshot"], g["release_asset_names"] = real_snapshot, real_names
 
-checker = ADDONS + "/bua/updater/tools/check_binary_arch.py"
+checker = os.path.join(UPDATER, "tools", "check_binary_arch.py")
 codes = {"x86_64": b"\x3e\x00", "aarch64": b"\xb7\x00"}
 def elf(machine):
     path = os.path.join(work, "elf-" + machine)
@@ -359,20 +345,133 @@ check("check script refuses another processor's program", wrong.returncode == 1 
       wrong.stdout + wrong.stderr)
 plain = os.path.join(work, "plain.txt"); open(plain, "w").write("not a program")
 check("check script ignores files that aren't programs", run(plain).returncode == 0)
-overlay_src = open(ADDONS + "/bua/updater/bua_updater_overlay.py").read()
+overlay_src = open(OVERLAY).read()
 block = overlay_src.split('if recipe_type == "replace_file":', 1)[1].split('if recipe_type == "replace_archive":', 1)[0]
 check("direct-update command runs the check before replacing the file",
       "_ARCH_CHECK" in block and block.index("_ARCH_CHECK") < block.index('mv -f "$TMP" "$TARGET"')
-      and g["_ARCH_CHECK"].endswith("/updater/tools/check_binary_arch.py"))
+      and g["_ARCH_CHECK"] == os.path.join(g["UPDATER_DIR"], "tools", "check_binary_arch.py"))
 
-# 7. Translations.
+# Adapter helpers that used to ask the GitHub API now read GitHub's web
+# pages; checked here against canned pages.
+import contextlib, io, urllib.request as _ur
+class _Page:
+    def __init__(self, url, body): self.url, self.body = url, body.encode()
+    def geturl(self): return self.url
+    def read(self, *a): return self.body
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+def run_helper(name, pages):
+    real = _ur.urlopen
+    seen = []
+    def fake(req, timeout=None):
+        url = req.full_url if hasattr(req, "full_url") else req
+        seen.append(url)
+        for prefix, (final, body) in pages.items():
+            if url.startswith(prefix):
+                return _Page(final, body)
+        raise OSError("unexpected " + url)
+    _ur.urlopen = fake
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out):
+            exec(compile(open(os.path.join(UPDATER, "catalog", name)).read(), name, "exec"), {"__name__": "__main__"})
+    finally:
+        _ur.urlopen = real
+    return out.getvalue().split(), seen
+mc_arch = "x86_64" if me == "x86_64" else "arm64"
+mc_other = "arm64" if me == "x86_64" else "x86_64"
+base = "https://github.com/minecraft-linux/appimage-builder/releases"
+page = "".join(f'<a href="/minecraft-linux/appimage-builder/releases/download/v1.2.3/{n}">x</a>'
+               for n in (f"Launcher-{mc_other}.AppImage", f"Launcher-bookworm-{mc_arch}.AppImage",
+                         f"Launcher-{mc_arch}.AppImage"))
+out, seen = run_helper("minecraft_bedrock_identity.py", {
+    base + "/latest": (base + "/tag/v1.2.3", ""),
+    base + "/expanded_assets/v1.2.3": (base + "/expanded_assets/v1.2.3", page)})
+check("Minecraft Bedrock helper: tag and this machine's AppImage from the web pages",
+      out[:1] == ["v1.2.3"] and f":Launcher-{mc_arch}.AppImage:" in (out[1] if len(out) > 1 else ""), str(out))
+check("Minecraft Bedrock helper: no API call", not any("api.github.com" in u for u in seen), str(seen))
+sha = "0123456789abcdef0123456789abcdef01234567"
+out, seen = run_helper("nvidia_clocker_identity.py", {
+    "https://github.com/nicolai-6/batocera-nvidia-clocker/commits/main.atom":
+        ("x", f"<feed><entry><id>tag:github.com,2008:Grit::Commit/{sha}</id></entry></feed>")})
+check("NVIDIA Clocker helper: newest commit from the branch feed, no API call",
+      out == ["rolling", f"github-branch:nicolai-6:batocera-nvidia-clocker:main:{sha}"]
+      and not any("api.github.com" in u for u in seen), str(out))
+
+# 7. Helper files and the Switch integration are downloaded only when used.
+exec(compile(open(OVERLAY).read(), "overlay", "exec"), g)
+g["run_hooks"] = lambda *a, **k: None
+use(CATALOG, LATEST)
+mc = g["get_global_manifest_entry"]("Minecraft") or {}
+helpers = mc.get("adapter_files") or []
+check("catalog lists the Minecraft adapter's helper files", len(helpers) >= 3, str(helpers))
+before = [h for h in helpers if os.path.exists(os.path.join(g["UPDATER_DIR"], h))]
+path = g["get_dev_registration_adapter"]("Minecraft")
+after = [h for h in helpers if os.path.exists(os.path.join(g["UPDATER_DIR"], h))]
+check("helpers not there until needed, then downloaded with the adapter",
+      not before and after == helpers and bool(path), f"{before} -> {after}")
+text = open(path).read()
+check("adapter still names its helpers by the old package path (rewritten when it runs)",
+      "/userdata/system/add-ons/bua/updater/catalog/" in text)
+
+integ_dir = os.path.join(g["UPDATER_DIR"], "integrations")
+g["SWITCH_DIR"] = os.path.join(work, "no-switch")
+g["repair_optional_integrations"]()
+time.sleep(0.5)
+check("no Switch: integration not downloaded", not os.path.isdir(integ_dir))
+ran = []
+real_subprocess = g["subprocess"]
+g["subprocess"] = type("S", (), {"run": staticmethod(
+    lambda cmd, **k: ran.append(cmd) or type("R", (), {"returncode": 0})())})
+g["_repair_switch_integration"]()
+g["subprocess"] = real_subprocess
+check("Switch: integration downloaded and run",
+      sorted(os.listdir(integ_dir)) == sorted(os.path.basename(f) for f in g["INTEGRATION_FILES"])
+      and len(ran) == 1 and ran[0][-1].endswith("apply_switch_nextendo.py"), f"{ran}")
+
+# 8. A program a direct update replaced, built for another processor (BUA_WRONG_ARCH_INSTALL_V1).
+recipes = json.load(open(os.path.join(UPDATER, "catalog/global/app-update-recipes.json")))["apps"]
+target = recipes["Sunshine"]["target"]
+had_target_dir = os.path.isdir(os.path.dirname(target))
+check("test box has no real Sunshine", not had_target_dir)
+os.makedirs(os.path.dirname(target), exist_ok=True)
+try:
+    open(target, "wb").write(b"\x7fELF" + b"\x00" * 14 + codes[other] + b"\x00" * 64)
+    wrong = g["get_wrong_arch_install"]("Sunshine")
+    check(f"{other} Sunshine on {me}: found", wrong == {"file": target, "built_for": other}, str(wrong))
+    g["_get_release_version_status"] = lambda app: {
+        "status": "current", "needs_update": False, "installed_version": "v1",
+        "latest_version": "v1", "latest_source": "test", "latest_update_identity": "v1"}
+    g["get_installer_change"] = lambda app: None
+    st = g["get_app_version_status"]("Sunshine")
+    check("offered as an update", st.get("status") == "update_available" and st.get("wrong_arch"), str(st)[:200])
+    cmd, err = g["build_parent_update_command"]("Sunshine", st)
+    check("update reinstalls with Sunshine's installer (it picks this machine's build)",
+          cmd == APPS["Sunshine"] and g["UPDATE_METHODS"].get("Sunshine") == "reinstall", f"{cmd} {err}")
+    scan = g["_UpdaterScanState"](["Sunshine"])
+    g["UpdaterScreen"]._scan_selected(scan, ["Sunshine"], use_cache=False)
+    item = next((i for i in scan.items if i[0] == "Sunshine"), None)
+    check("Updater shows 'Built for another processor', ticked",
+          item is not None and item[1] == "Built for another processor" and scan.selected.get("Sunshine")
+          and other in item[3], str(item) + " " + str(scan.selected))
+    open(target, "wb").write(b"\x7fELF" + b"\x00" * 14 + codes[me] + b"\x00" * 64)
+    check("this machine's build: not flagged", g["get_wrong_arch_install"]("Sunshine") is None)
+    open(target, "w").write("#!/bin/sh\n")
+    check("not a program: not flagged", g["get_wrong_arch_install"]("Sunshine") is None)
+    check("app without an executable recipe: never flagged", g["get_wrong_arch_install"]("Switch") is None)
+finally:
+    if not had_target_dir:
+        shutil.rmtree(os.path.dirname(target), ignore_errors=True)
+exec(compile(open(OVERLAY).read(), "overlay", "exec"), g)  # undo the stubs above
+g["run_hooks"] = lambda *a, **k: None
+
+# 9. Translations.
 import re
-overlay = open(ADDONS + "/bua/updater/bua_updater_overlay.py").read()
+overlay = open(OVERLAY).read()
 keys = set(re.findall(r'\btr\(\s*"([a-z0-9_]+)"', overlay))
-tdir = ADDONS + "/bua/updater/translation"
+tdir = os.path.join(UPDATER, "translation")
 missing = [f"{f}:{k}" for f in os.listdir(tdir) for k in keys if k not in json.load(open(os.path.join(tdir, f)))]
 check("every tr() key exists in all languages", not missing, ", ".join(missing[:5]))
 
 shutil.rmtree(work, ignore_errors=True)
-print("\n%d failure(s)" % len(failures))
-sys.exit(1 if failures else 0)
+finish()

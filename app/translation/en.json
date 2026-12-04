@@ -23,6 +23,7 @@
   "custom_wine": "Custom Wine",
   "custom_wine_desc": "Download Wine/Proton versions",
   "updater": "Updater",
+  "updater_cannot_check": "Can't check for updates right now ({error}). Check the internet connection and try again.",
   "updater_desc": "Update/Uninstall installed add-ons",
   "doctor": "BUA Doctor",
   "doctor_desc": "Find and fix problems with installed add-ons",

@@ -1388,6 +1388,71 @@ with _futures.ThreadPoolExecutor(max_workers=MANIFEST_WORKERS) as _pool:
 manifest = list(_records)
 
 
+# BUA_ADAPTERS_ON_DEMAND_V1: which registration adapter (app/updater/
+# converted/) records each add-on's installed version, and which helper
+# files it uses. Boxes download just those from main when they need them.
+# Matching: the add-on's name or its installer's file name (never the
+# installer's folder: that paired every docker/*.sh app with the Docker
+# CLI adapter), best family first.
+ADAPTER_ROOT = (Path(LOCAL_REPO) if LOCAL_REPO else Path(__file__).resolve().parents[2]) / "app" / "updater"
+ADAPTER_PRIORITY = {
+    "vendor-api": 10, "vendor-web": 20, "sourceforge": 30, "itch": 40, "codeberg": 45,
+    "special-parents": 50, "github-filtered": 60, "trusted-github-parents": 70,
+    "github-web-parents": 80, "github-release-api": 90, "github-release-download": 100,
+    "flathub": 105, "web-wrappers": 110, "variant-packages": 115, "integration-packages": 120,
+}
+FIXED_ADAPTERS = {
+    "Wine Manager": "converted/integration-packages/wine-manager/061-Wine_Manager.sh",
+}
+_HELPER_REF = re.compile(r"/userdata/system/add-ons/bua/updater/((?:catalog)/[A-Za-z0-9_+./-]+)")
+
+
+def _norm(value):
+    return re.sub(r"[^a-z0-9]+", "", str(value).lower())
+
+
+def _adapters():
+    found = []
+    for path in sorted((ADAPTER_ROOT / "converted").rglob("*.sh")):
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        if "BUA_REGISTRATION_ONLY" not in text:
+            continue
+        rel = path.relative_to(ADAPTER_ROOT).as_posix()
+        helpers = sorted(set(h.rstrip(".") for h in _HELPER_REF.findall(text)))
+        missing = [h for h in helpers if not (ADAPTER_ROOT / h).is_file()]
+        if missing:
+            raise RuntimeError(f"{rel} uses helpers that aren't in app/updater/: {missing}")
+        found.append({
+            "path": rel,
+            "family": path.relative_to(ADAPTER_ROOT / "converted").parts[0],
+            "keys": {_norm(path.stem), _norm(path.parent.name)},
+            "helpers": helpers,
+        })
+    return found
+
+
+_ALL_ADAPTERS = _adapters()
+_BY_PATH = {a["path"]: a for a in _ALL_ADAPTERS}
+for item in manifest:
+    name = item["app"]
+    chosen = None
+    if name in FIXED_ADAPTERS:
+        chosen = _BY_PATH.get(FIXED_ADAPTERS[name])
+    else:
+        keys = {_norm(name)}
+        if item.get("installer_path"):
+            keys.add(_norm(Path(item["installer_path"]).stem))
+        hits = [a for a in _ALL_ADAPTERS if keys & a["keys"]]
+        if name == "Wine Dependencies x86":
+            hits = [a for a in hits if "dependencies32" in a["path"]]
+        elif name == "Wine Dependencies x64":
+            hits = [a for a in hits if "dependencies64" in a["path"]]
+        hits.sort(key=lambda a: (ADAPTER_PRIORITY.get(a["family"], 999), a["path"]))
+        chosen = hits[0] if hits else None
+    item["registration_adapter"] = chosen["path"] if chosen else None
+    item["adapter_files"] = chosen["helpers"] if chosen else []
+
+
 family_counts = {}
 conversion_counts = {}
 registration_counts = {}
