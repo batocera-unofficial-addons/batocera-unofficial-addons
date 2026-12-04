@@ -2930,7 +2930,12 @@ class Runner:
         # Execute the command and wait for completion
         # Add 'wait' to ensure all background processes finish
         # Keep the job's exit code: 'wait' on its own always returns 0
-        full_cmd = f"({cmd}); bua_rc=$?; wait; exit $bua_rc"
+        # The job runs in its own terminal (below), which is closed when the job
+        # ends. That sends SIGHUP to anything the job left running, so a service
+        # an installer starts in the background (Sunshine's supervisor, for one)
+        # stopped as soon as its install finished, until the next reboot. The
+        # job ignores SIGHUP, and so does everything it starts.
+        full_cmd = f"trap '' HUP; ({cmd}); bua_rc=$?; wait; exit $bua_rc"
 
         # Create a PTY so the subprocess has a controlling terminal.
         # Scripts like foclabroc's newswitch.sh redirect to /dev/tty, which
