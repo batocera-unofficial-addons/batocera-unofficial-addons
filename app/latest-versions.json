@@ -477,11 +477,11 @@
    "tag": "v0.7.0.1"
   },
   "UltraStar-Deluxe/USDX": {
-   "assets_updated_at": "2026-11-07T09:22:16Z",
-   "id": 437466247,
+   "assets_updated_at": "2026-12-04T13:24:16Z",
+   "id": 469194172,
    "prerelease": false,
-   "published_at": "2026-11-07T09:22:25Z",
-   "tag": "v2026.11.0"
+   "published_at": "2026-12-04T13:29:14Z",
+   "tag": "v2026.12.0"
   },
   "Vencord/Vesktop": {
    "assets_updated_at": "2026-11-27T18:06:43Z",
@@ -1030,13 +1030,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261203190730-x86_64.AppImage": "2026-12-04T00:51:21Z",
-    "firefox-nightly-164.0.r20261203190730-x86_64.AppImage.zsync": "2026-12-04T00:51:22Z"
+    "firefox-nightly-164.0.r20261204071355-x86_64.AppImage": "2026-12-04T12:18:06Z",
+    "firefox-nightly-164.0.r20261204071355-x86_64.AppImage.zsync": "2026-12-04T12:18:07Z"
    },
-   "assets_updated_at": "2026-12-04T00:51:22Z",
-   "id": 468542497,
+   "assets_updated_at": "2026-12-04T12:18:07Z",
+   "id": 469121153,
    "prerelease": false,
-   "published_at": "2026-12-04T00:51:15Z",
+   "published_at": "2026-12-04T12:17:59Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
