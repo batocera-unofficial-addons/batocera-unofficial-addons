@@ -22,6 +22,8 @@ import urllib.parse
 import time
 from typing import Dict, List, Tuple
 import hashlib
+import atexit
+import shutil
 
 # ------------------------------
 # Live Update Block
@@ -327,6 +329,7 @@ def t(key: str) -> str:
 
 # English for keys newer than the translation files on GitHub
 BUILTIN_STRINGS: Dict[str, str] = {
+    "updater_cannot_check": "Can't check for updates right now ({error}). Check the internet connection and try again.",
     "theme": "Theme",
     "theme_desc": "Change BUA's color palette",
     "theme_blue": "Blue",
@@ -3173,6 +3176,12 @@ class MenuScreen(BaseScreen):
             push_screen(SettingsScreen())
             return
         if name == t("updater"):
+            # The Updater runs from main. If it couldn't be downloaded when
+            # BUA started, try again now, and say so if it still can't.
+            if UPDATER_LOAD_ERROR and not load_updater_package():
+                push_screen(InfoDialog(t("updater"), [
+                    t("updater_cannot_check").replace("{error}", UPDATER_LOAD_ERROR[:160])]))
+                return
             push_screen(UpdaterScreen())
             return
         if name == t("doctor"):
@@ -6954,94 +6963,70 @@ def check_symlink_manager_and_warn():
         clock.tick(60)
 
 # ------------------------------
-# Optional updater package
+# Updater (runs from BUA's main branch)
 # ------------------------------
-# The BUA updater package (installed by install_x86_new.sh from a release
-# asset) adds the version-aware Updater screen. It is loaded into this
-# module and registers functions here; BUA runs unchanged without it.
-UPDATER_PACKAGE = "/userdata/system/add-ons/bua/updater/bua_updater_overlay.py"
-# Keep these in step with BUA_UPDATER_URL / BUA_UPDATER_SHA256 in
-# install_x86_new.sh. BUA keeps the installed package on this release.
-UPDATER_PACKAGE_URL = (
-    "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons"
-    "/releases/download/updater-v3/bua-updater-x86_64.tar.gz"
-)
-UPDATER_PACKAGE_SHA256 = "a1d3100300328dfdaa46f9bdf91c90a3540cf8bb69a0f1eb5f786c68d28b565f"
-UPDATER_PACKAGE_MARKER = ".package-sha256"
+# The version-aware Updater lives in app/updater/ in this repo and runs
+# straight from main, the way this file does. At start BUA downloads the
+# files app/updater/files.json lists into a temporary folder, deleted when
+# BUA exits, and runs bua_updater_overlay.py from it. Nothing is installed
+# or kept on the box: boxes run exactly what was reviewed on main. Files
+# the Updater needs only sometimes (an add-on's registration adapter, the
+# Switch integration) are downloaded when they're used, with
+# updater_fetch_file().
+UPDATER_BASE_URL = f"{BUA_BASE_URL}/app/updater"
+UPDATER_DIR = ""          # this run's temporary folder, once loaded
+UPDATER_LOADED = False
+UPDATER_LOAD_ERROR = ""   # why the Updater couldn't be loaded, if it couldn't
+_UPDATER_PATH = re.compile(r"[A-Za-z0-9_+.-]+(?:/[A-Za-z0-9_+.-]+)*")
+_UPDATER_MAX_BYTES = 4 * 1024 * 1024
 
 
-def update_updater_package(
-    url: str = UPDATER_PACKAGE_URL,
-    sha256: str = UPDATER_PACKAGE_SHA256,
-    package_dir: str = os.path.dirname(UPDATER_PACKAGE),
-) -> bool:
-    """Install the pinned updater package when the installed one differs.
+def _check_updater_path(relative: str):
+    if not _UPDATER_PATH.fullmatch(relative) or ".." in relative.split("/"):
+        raise ValueError(f"unsafe updater path: {relative}")
 
-    Downloads it only when the recorded hash differs, checks it against
-    the pinned SHA256, extracts regular files under updater/ only, and
-    swaps it in, keeping the old copy until the new one is in place. If
-    anything fails, BUA keeps the package it has (or runs without one).
-    Returns True when a new package was installed.
-    """
-    marker = os.path.join(package_dir, UPDATER_PACKAGE_MARKER)
-    try:
-        with open(marker, encoding="utf-8") as fh:
-            if fh.read().strip() == sha256:
-                return False
-    except OSError:
-        pass
-    import shutil
-    import tarfile
-    import tempfile
 
-    parent = os.path.dirname(package_dir)
-    previous = package_dir + ".previous"
-    try:
-        os.makedirs(parent, exist_ok=True)
-        tmp = tempfile.mkdtemp(prefix=".bua-updater-", dir=parent)
-    except OSError as exc:
-        print(f"[BUA] Updater package not updated: {exc}")
-        return False
-    try:
-        archive = os.path.join(tmp, "updater.tar.gz")
-        with urllib.request.urlopen(url, timeout=15) as resp, open(archive, "wb") as out:
-            shutil.copyfileobj(resp, out)
-        digest = hashlib.sha256()
-        with open(archive, "rb") as fh:
-            for block in iter(lambda: fh.read(1 << 20), b""):
-                digest.update(block)
-        if digest.hexdigest() != sha256:
-            raise ValueError("checksum mismatch")
-        extract = os.path.join(tmp, "x")
-        with tarfile.open(archive) as tar:
-            for member in tar.getmembers():
-                parts = member.name.split("/")
-                if (parts[0] != "updater" or member.name.startswith("/") or ".." in parts
-                        or not (member.isfile() or member.isdir())):
-                    raise ValueError(f"unsafe entry: {member.name}")
-            tar.extractall(extract)
-        with open(os.path.join(extract, "updater", UPDATER_PACKAGE_MARKER), "w", encoding="utf-8") as fh:
-            fh.write(sha256 + "\n")
-        shutil.rmtree(previous, ignore_errors=True)
-        if os.path.isdir(package_dir):
-            os.rename(package_dir, previous)
-        try:
-            os.rename(os.path.join(extract, "updater"), package_dir)
-        except OSError:
-            if os.path.isdir(previous) and not os.path.exists(package_dir):
-                os.rename(previous, package_dir)
-            raise
-        shutil.rmtree(previous, ignore_errors=True)
-        setup = os.path.join(package_dir, "install.py")
-        if os.path.isfile(setup):
-            subprocess.run([sys.executable, setup], timeout=120, check=False)
-        print("[BUA] Updater package updated.")
-        return True
-    except Exception as exc:
-        print(f"[BUA] Updater package not updated: {exc}")
-        return False
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+def _updater_fetch(relative: str, timeout: float = 10) -> bytes:
+    """One file of app/updater/ from main."""
+    _check_updater_path(relative)
+    request = urllib.request.Request(
+        f"{UPDATER_BASE_URL}/{relative}",
+        headers={"User-Agent": "BUA-Updater", "Cache-Control": "no-cache"},
+    )
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        data = response.read(_UPDATER_MAX_BYTES + 1)
+    if len(data) > _UPDATER_MAX_BYTES:
+        raise ValueError(f"{relative} is too large")
+    return data
+
+
+def _updater_write(base: str, relative: str, data: bytes) -> str:
+    path = os.path.join(base, *relative.split("/"))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".part", "wb") as fh:
+        fh.write(data)
+    os.replace(path + ".part", path)
+    return path
+
+
+def updater_fetch_file(relative: str) -> str:
+    """Download one file of app/updater/ into this run's folder, unless it's
+    already there, and return its path."""
+    _check_updater_path(relative)
+    if not UPDATER_DIR:
+        raise RuntimeError("the Updater isn't loaded")
+    path = os.path.join(UPDATER_DIR, *relative.split("/"))
+    if os.path.isfile(path):
+        return path
+    return _updater_write(UPDATER_DIR, relative, _updater_fetch(relative))
+
+
+def _remove_updater_dir():
+    if UPDATER_DIR:
+        shutil.rmtree(UPDATER_DIR, ignore_errors=True)
+
+
+atexit.register(_remove_updater_dir)
 
 # Standard library functions the updater package must not replace. It runs
 # inside BUA, so a replacement would change every download and command BUA
@@ -7093,26 +7078,68 @@ def run_wrap_install_hooks(name: str, cmd: str):
     return cmd, extra
 
 
-def load_updater_package(path: str = UPDATER_PACKAGE) -> bool:
-    """Load the updater package if it is installed. If it fails to load,
-    everything it changed is put back. Standard library functions it
-    replaces (PROTECTED_STDLIB) are put back either way."""
-    if not os.path.isfile(path):
-        return False
+# What the installed updater package (updater-v1 to v4) left on boxes.
+# Nothing uses it once the Updater runs from main.
+OLD_UPDATER_LEFTOVERS = (
+    "/userdata/system/add-ons/bua/updater",
+    "/userdata/system/add-ons/bua/updater.previous",
+    "/userdata/system/add-ons/bua/.updater-cache/github-api",
+    "/userdata/system/add-ons/bua/.updater-cache/update-catalog.json",
+    "/userdata/system/add-ons/bua/.bua-updater-failed",
+)
+
+
+def _remove_old_updater_package():
+    for path in OLD_UPDATER_LEFTOVERS:
+        try:
+            if os.path.isdir(path) and not os.path.islink(path):
+                shutil.rmtree(path)
+            elif os.path.lexists(path):
+                os.remove(path)
+            else:
+                continue
+            print(f"[BUA] Removed the old updater package's {path}")
+        except OSError as exc:
+            print(f"[BUA] Could not remove {path}: {exc}")
+
+
+def load_updater_package() -> bool:
+    """Download the Updater from main (app/updater/files.json) and load it.
+    If that fails, everything it changed is put back and UPDATER_LOAD_ERROR
+    says why; the Updater menu then tries again. Standard library functions
+    it replaces (PROTECTED_STDLIB) are put back either way."""
+    global UPDATER_DIR, UPDATER_LOADED, UPDATER_LOAD_ERROR
+    if UPDATER_LOADED:
+        return True
+    import tempfile
     saved = dict(globals())
     saved_hooks = {k: list(v) for k, v in BUA_HOOKS.items()}
+    work = tempfile.mkdtemp(prefix="bua-updater-")
     try:
-        with open(path, encoding="utf-8") as fh:
-            code = compile(fh.read(), path, "exec")
+        listing = json.loads(_updater_fetch("files.json").decode("utf-8"))
+        files = listing.get("files") if isinstance(listing, dict) else None
+        if not isinstance(files, list) or "bua_updater_overlay.py" not in files:
+            raise ValueError("app/updater/files.json lists no updater")
+        for relative in files:
+            _updater_write(work, str(relative), _updater_fetch(str(relative)))
+        with open(os.path.join(work, "bua_updater_overlay.py"), encoding="utf-8") as fh:
+            code = compile(fh.read(), f"{UPDATER_BASE_URL}/bua_updater_overlay.py", "exec")
+        UPDATER_DIR = work
         exec(code, globals())
     except Exception as exc:
-        print(f"[BUA] Updater package not loaded: {exc}")
+        print(f"[BUA] Updater not loaded: {exc}")
         globals().clear()
         globals().update(saved)
         BUA_HOOKS.clear()
         BUA_HOOKS.update(saved_hooks)
         restore_stdlib("failed load")
+        shutil.rmtree(work, ignore_errors=True)
+        UPDATER_DIR = ""
+        UPDATER_LOAD_ERROR = str(exc) or exc.__class__.__name__
         return False
+    UPDATER_LOADED = True
+    UPDATER_LOAD_ERROR = ""
+    _remove_old_updater_package()
     restore_stdlib("load")
     run_hooks("startup")
     return True
@@ -7122,7 +7149,6 @@ if __name__ == "__main__":
     try:
         # Run live update block before anything else
         live_update_block()
-        # update_updater_package()  # TEMP: updater overlay disabled - uncomment to restore
         # load_updater_package()  # TEMP: updater overlay disabled - uncomment to restore
 
         play_splash_and_load()
