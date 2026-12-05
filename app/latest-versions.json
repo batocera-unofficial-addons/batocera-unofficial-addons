@@ -881,10 +881,10 @@
    "tag": "v1.40.4"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-04T01:57:01Z",
-   "id": 468584764,
+   "assets_updated_at": "2026-12-05T08:55:06Z",
+   "id": 470167618,
    "prerelease": false,
-   "published_at": "2026-12-04T01:56:09Z",
+   "published_at": "2026-12-05T08:54:26Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
@@ -963,11 +963,11 @@
    "tag": "nightly"
   },
   "peazip/PeaZip": {
-   "assets_updated_at": "2026-10-17T06:08:53Z",
-   "id": 415619453,
+   "assets_updated_at": "2026-12-05T08:08:32Z",
+   "id": 470137285,
    "prerelease": false,
-   "published_at": "2026-10-17T06:08:59Z",
-   "tag": "11.4.0"
+   "published_at": "2026-12-05T08:14:24Z",
+   "tag": "11.5.0"
   },
   "peazip/PeaZip@11.4.0": {
    "assets": {
@@ -1047,11 +1047,11 @@
    "tag": "1.5"
   },
   "tgeorgiadis/quiver-launcher": {
-   "assets_updated_at": "2026-12-04T02:04:25Z",
-   "id": 468590458,
+   "assets_updated_at": "2026-12-05T02:44:07Z",
+   "id": 469961938,
    "prerelease": false,
-   "published_at": "2026-12-04T02:22:35Z",
-   "tag": "v4.1.0"
+   "published_at": "2026-12-05T02:58:42Z",
+   "tag": "v4.2.0"
   },
   "thenotoriousfox/riverhorse": {
    "assets_updated_at": "2026-12-04T07:10:57Z",
