@@ -1,4 +1,18 @@
 #!/bin/bash
+
+# Reject unsupported operating systems before any installation changes.
+if [ ! -f /usr/share/batocera/batocera.version ] ||
+   [ ! -s /usr/share/batocera/batocera.version ] ||
+   [ ! -f /usr/share/batocera/batocera.arch ] ||
+   [ ! -s /usr/share/batocera/batocera.arch ] ||
+   [ ! -f /usr/bin/batocera-settings-get ] ||
+   [ ! -x /usr/bin/batocera-settings-get ] ||
+   [ ! -f /usr/bin/batocera-save-overlay ] ||
+   [ ! -x /usr/bin/batocera-save-overlay ]; then
+    echo "ERROR: BUA is only supported on Batocera Linux." >&2
+    exit 1
+fi
+
 set -euo pipefail
 
 # URL of the script to download
