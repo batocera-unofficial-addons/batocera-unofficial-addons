@@ -30,6 +30,7 @@ if __name__ == "__main__":
 
 import threading
 import subprocess
+import signal
 import pygame
 import json
 import math
@@ -2955,7 +2956,12 @@ class Runner:
         # Execute the command and wait for completion
         # Add 'wait' to ensure all background processes finish
         # Keep the job's exit code: 'wait' on its own always returns 0
-        full_cmd = f"({cmd}); bua_rc=$?; wait; exit $bua_rc"
+        # The job runs in its own terminal (below), which is closed when the job
+        # ends. That sends SIGHUP to anything the job left running, so a service
+        # an installer starts in the background (Sunshine's supervisor, for one)
+        # stopped as soon as its install finished, until the next reboot. The
+        # job ignores SIGHUP, and so does everything it starts.
+        full_cmd = f"trap '' HUP; ({cmd}); bua_rc=$?; wait; exit $bua_rc"
 
         # Create a PTY so the subprocess has a controlling terminal.
         # Scripts like foclabroc's newswitch.sh redirect to /dev/tty, which
@@ -3008,7 +3014,18 @@ class Runner:
         threading.Thread(target=waiter, daemon=True).start()
 
     def kill(self):
+        # Stop the whole job, not just its shell: the job ignores SIGHUP (see
+        # run()), so what it started would otherwise keep running after the
+        # terminal closes, and a cancelled install would go on in the
+        # background. The job has its own process group; BUA's is never hit.
         if self.proc and self.proc.poll() is None:
+            try:
+                pgid = os.getpgid(self.proc.pid)
+                if pgid != os.getpgid(0):
+                    os.killpg(pgid, signal.SIGTERM)
+                    return
+            except Exception:
+                pass
             try:
                 self.proc.terminate()
             except Exception:
