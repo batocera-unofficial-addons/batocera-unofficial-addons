@@ -7028,18 +7028,41 @@ def _check_updater_path(relative: str):
         raise ValueError(f"unsafe updater path: {relative}")
 
 
+# Waits before the second and third try of an Updater download. GitHub often
+# resets one connection out of many on Wi-Fi, and the Updater makes about 15
+# at each start: without retrying, one reset meant no Updater.
+UPDATER_RETRY_WAITS = (1, 2)
+
+
+def updater_read_url(url: str, max_bytes: int, timeout: float = 10) -> bytes:
+    """GET url, at most max_bytes, tried up to 3 times. A 4xx answer or a
+    file that is too large is not tried again: those don't fix themselves."""
+    name = url.rsplit("/", 1)[-1]
+    waits = (0,) + UPDATER_RETRY_WAITS
+    for attempt, wait in enumerate(waits, 1):
+        if wait:
+            time.sleep(wait)
+        try:
+            request = urllib.request.Request(
+                url, headers={"User-Agent": "BUA-Updater", "Cache-Control": "no-cache"})
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                data = response.read(max_bytes + 1)
+        except Exception as exc:
+            permanent = isinstance(exc, urllib.error.HTTPError) and exc.code < 500
+            if permanent or attempt == len(waits):
+                raise
+            print(f"[BUA] {name}: {exc}; trying again")
+            continue
+        if len(data) > max_bytes:
+            raise ValueError(f"{name} is too large")
+        return data
+    raise AssertionError("unreachable")
+
+
 def _updater_fetch(relative: str, timeout: float = 10) -> bytes:
     """One file of app/updater/ from main."""
     _check_updater_path(relative)
-    request = urllib.request.Request(
-        f"{UPDATER_BASE_URL}/{relative}",
-        headers={"User-Agent": "BUA-Updater", "Cache-Control": "no-cache"},
-    )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        data = response.read(_UPDATER_MAX_BYTES + 1)
-    if len(data) > _UPDATER_MAX_BYTES:
-        raise ValueError(f"{relative} is too large")
-    return data
+    return updater_read_url(f"{UPDATER_BASE_URL}/{relative}", _UPDATER_MAX_BYTES, timeout)
 
 
 def _updater_write(base: str, relative: str, data: bytes) -> str:
