@@ -23,7 +23,24 @@ case "$game" in
     *.ipa|*.IPA) data_dir="/userdata/saves/ios" ;;
 esac
 
+# Batocera runs games as root with umask 077, so everything Lunaria creates
+# would be readable by root alone. iOS games run as the "mobile" user, and an
+# app whose bundle that user cannot read has no main bundle and stops at
+# start, so let others read (not write) what is made from here on, and open
+# up what an earlier run already made.
+umask 022
 mkdir -p "$config_dir" "$data_dir"
+case "$game" in
+    *.ipa|*.IPA)
+        chmod go+rX "$HOME/.cache" 2>/dev/null
+        [ -d "$HOME/.cache/lunaria" ] && chmod -R go+rX "$HOME/.cache/lunaria" "$data_dir" 2>/dev/null
+        # iOS games run offline: no host name resolves, as on a phone with no
+        # connection. Old games' sign-in servers are gone, and some wait on them
+        # forever (Angry Birds stays on LOADING). LUNARIA_IOS_OFFLINE=0 lets them
+        # online.
+        export LUNARIA_IOS_OFFLINE="${LUNARIA_IOS_OFFLINE:-1}"
+        ;;
+esac
 [ -f "$config_dir/lunaria.conf" ] || cp "$install_dir/lunaria.conf.sample" "$config_dir/lunaria.conf" 2>/dev/null
 
 # Full screen on the TV. Lunaria writes app data next to where it starts, so
@@ -81,6 +98,8 @@ wait "$lunaria_pid"
 status=$?
 # wait returns early when a signal arrives, so wait for Lunaria to be gone
 while kill -0 "$lunaria_pid" 2>/dev/null; do wait "$lunaria_pid"; status=$?; done
+# An iOS game's system daemons go with it
+pkill -9 -f "^lunaria [-]-ios-xpc-service" 2>/dev/null
 
 # Bring unclutter back. It stays running, so it must not keep batocera-launch's
 # output pipes open (batocera-launch waits for them to close before returning

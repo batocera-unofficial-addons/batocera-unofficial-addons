@@ -4,9 +4,14 @@
 # returns to EmulationStation. Matches the path, because games can rename
 # the process (Unity shows as __MONO__).
 pattern="/userdata/system/add-ons/lunaria/lunari[a]( |$)"
-pkill -f "$pattern" || exit 0
-for _ in 1 2 3 4 5 6 7 8 9 10; do
-    sleep 0.3
-    pgrep -f "$pattern" >/dev/null || exit 0
-done
-pkill -9 -f "$pattern"
+# The iOS system daemons a game started, which run as "lunaria --ios-xpc-service"
+daemons="^lunaria [-]-ios-xpc-service"
+if pkill -f "$pattern"; then
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        sleep 0.3
+        pgrep -f "$pattern" >/dev/null || break
+    done
+    pkill -9 -f "$pattern"
+fi
+pkill -9 -f "$daemons"
+exit 0
