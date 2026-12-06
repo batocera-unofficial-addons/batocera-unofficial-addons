@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installer for Lunaria, an Android translation layer that runs Android games
-# (.apk, .xapk, .apks, .aab) on Linux.
+# (.apk, .xapk, .apks, .apkm, .aab) on Linux.
 # Installs the latest official Linux build to /userdata/system/add-ons/lunaria
 # and adds an Android system to EmulationStation (Hotkey+Start exits).
 # Lunaria's own launcher window (installed apps, settings) opens from the
@@ -32,9 +32,10 @@ work_dir="/userdata/system/.lunaria-install-tmp"
 user_site=$(HOME=/userdata/system python3 -c 'import site; print(site.getusersitepackages())')
 base_url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/lunaria"
 bua_url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/app"
-# Tested release. 2026.11.13 stops drawing in Unity IL2CPP games such as
-# Black Clover: Asta Fight (black screen); 2026.11.11 reaches their title screen.
-lunaria_version="${LUNARIA_VERSION:-2026.11.11}"
+# Tested release: 2026.11.24 reaches the title screen of Black Clover: Asta
+# Fight and Jetpack Joyride on Batocera 44. (2026.11.13 drew a black screen in
+# Unity IL2CPP games such as Black Clover.)
+lunaria_version="${LUNARIA_VERSION:-2026.11.24}"
 if [ "$lunaria_version" = "latest" ]; then
     releases_api="https://api.github.com/repos/yui0/lunaria/releases?per_page=10"
 else
@@ -124,6 +125,13 @@ if [ -n "$digest" ]; then
     actual=$(sha256sum "$work_dir/lunaria.tar.gz" | cut -d' ' -f1)
     [ "$expected" = "$actual" ] || fail "Checksum mismatch (expected $expected, got $actual). Not installing."
     echo "Checksum OK."
+fi
+
+# Tell BUA's Updater which release was installed (only when BUA runs this
+# installer with its updater package; otherwise bua_register isn't defined).
+release_tag=$(echo "$lunaria_url" | sed -n 's#.*/releases/download/\([^/]*\)/.*#\1#p')
+if [ -n "$release_tag" ] && declare -F bua_register >/dev/null 2>&1; then
+    bua_register "$release_tag" "github_release" "yui0" "lunaria" "custom" "" "" "" "$release_tag"
 fi
 
 # Extract. Lunaria is closed first so its files can be replaced.
@@ -250,6 +258,6 @@ set_conf android.core lunaria
 set_conf android.bezel none
 
 # Finish
-echo "Lunaria installation complete. Put your Android games (.apk, .xapk, .apks, .aab) in $rom_dir."
+echo "Lunaria installation complete. Put your Android games (.apk, .xapk, .apks, .apkm, .aab) in $rom_dir."
 echo "If a game exits right away, check /userdata/system/logs/lunaria.log"
 killall -9 emulationstation

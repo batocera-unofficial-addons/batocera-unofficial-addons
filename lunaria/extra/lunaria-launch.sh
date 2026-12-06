@@ -1,7 +1,7 @@
 #!/bin/bash
 # Launch wrapper for Lunaria (Android games), called by the lunaria generator
 # (or batocera-launch emulator on Batocera 44+) with the game's package: .apk,
-# .xapk, .apks or .aab. With no game, or with the "Lunaria Launcher.lunaria"
+# .xapk, .apks, .apkm or .aab. With no game, or with the "Lunaria Launcher.lunaria"
 # entry in the Android list, it opens Lunaria's own launcher (installed apps
 # and settings), which is also what F1 > Applications does.
 
@@ -26,6 +26,25 @@ cd "$data_dir" || exit 1
 # them this way for both.
 export LUNARIA_CONF="$config_dir/lunaria.conf"
 export LUNARIA_DATA_ROOT="$data_dir"
+
+# Games' language. With none set, Lunaria uses Japanese, so use Batocera's
+# system language (en_US if unset), unless a language was picked in Lunaria's
+# own menu (that is saved as LUNARIA_LOCALE in lunaria.conf).
+if [ -z "$LUNARIA_LOCALE" ] && ! grep -q '^[[:space:]]*LUNARIA_LOCALE=' "$config_dir/lunaria.conf" 2>/dev/null; then
+    lang=$(batocera-settings-get system.language 2>/dev/null)
+    case "${lang:-en_US}" in
+        ja*) LUNARIA_LOCALE=ja-JP ;;
+        ko*) LUNARIA_LOCALE=ko-KR ;;
+        zh_TW*|zh_HK*) LUNARIA_LOCALE=zh-TW ;;
+        zh*) LUNARIA_LOCALE=zh-CN ;;
+        de*) LUNARIA_LOCALE=de-DE ;;
+        fr*) LUNARIA_LOCALE=fr-FR ;;
+        es*) LUNARIA_LOCALE=es-ES ;;
+        pt*) LUNARIA_LOCALE=pt-BR ;;
+        *) LUNARIA_LOCALE=en-US ;;
+    esac
+    export LUNARIA_LOCALE
+fi
 
 # The last argument is the game; with no arguments ${@: -1} would be $0.
 # "Lunaria Launcher.lunaria" in the Android list opens the launcher too.
