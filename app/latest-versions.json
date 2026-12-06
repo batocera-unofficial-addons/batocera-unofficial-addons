@@ -456,11 +456,11 @@
    "tag": "12.0.0"
   },
   "Pyrdacor/Ambermoon.net": {
-   "assets_updated_at": "2026-11-28T19:18:00Z",
-   "id": 461747829,
+   "assets_updated_at": "2026-12-06T14:15:11Z",
+   "id": 469332066,
    "prerelease": false,
-   "published_at": "2026-11-28T19:42:45Z",
-   "tag": "v1.16.1"
+   "published_at": "2026-12-06T14:39:16Z",
+   "tag": "v1.17.0"
   },
   "SunshineStream/Sunshine": {
    "assets_updated_at": "2026-09-15T02:06:05Z",
@@ -477,11 +477,11 @@
    "tag": "v0.7.0.1"
   },
   "UltraStar-Deluxe/USDX": {
-   "assets_updated_at": "2026-11-07T09:22:16Z",
-   "id": 437466247,
+   "assets_updated_at": "2026-12-04T13:24:16Z",
+   "id": 469194172,
    "prerelease": false,
-   "published_at": "2026-11-07T09:22:25Z",
-   "tag": "v2026.11.0"
+   "published_at": "2026-12-04T13:29:14Z",
+   "tag": "v2026.12.0"
   },
   "Vencord/Vesktop": {
    "assets_updated_at": "2026-11-27T18:06:43Z",
@@ -881,10 +881,10 @@
    "tag": "v1.40.4"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-04T01:57:01Z",
-   "id": 468584764,
+   "assets_updated_at": "2026-12-06T08:42:32Z",
+   "id": 471027354,
    "prerelease": false,
-   "published_at": "2026-12-04T01:56:09Z",
+   "published_at": "2026-12-06T08:41:52Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
@@ -963,11 +963,11 @@
    "tag": "nightly"
   },
   "peazip/PeaZip": {
-   "assets_updated_at": "2026-10-17T06:08:53Z",
-   "id": 415619453,
+   "assets_updated_at": "2026-12-05T08:08:32Z",
+   "id": 470137285,
    "prerelease": false,
-   "published_at": "2026-10-17T06:08:59Z",
-   "tag": "11.4.0"
+   "published_at": "2026-12-05T08:14:24Z",
+   "tag": "11.5.0"
   },
   "peazip/PeaZip@11.4.0": {
    "assets": {
@@ -1030,13 +1030,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261203190730-x86_64.AppImage": "2026-12-04T00:51:21Z",
-    "firefox-nightly-164.0.r20261203190730-x86_64.AppImage.zsync": "2026-12-04T00:51:22Z"
+    "firefox-nightly-164.0.r20261206090451-x86_64.AppImage": "2026-12-06T12:16:44Z",
+    "firefox-nightly-164.0.r20261206090451-x86_64.AppImage.zsync": "2026-12-06T12:16:45Z"
    },
-   "assets_updated_at": "2026-12-04T00:51:22Z",
-   "id": 468542497,
+   "assets_updated_at": "2026-12-06T12:16:45Z",
+   "id": 471160415,
    "prerelease": false,
-   "published_at": "2026-12-04T00:51:15Z",
+   "published_at": "2026-12-06T12:16:39Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
@@ -1047,11 +1047,11 @@
    "tag": "1.5"
   },
   "tgeorgiadis/quiver-launcher": {
-   "assets_updated_at": "2026-12-04T02:04:25Z",
-   "id": 468590458,
+   "assets_updated_at": "2026-12-06T12:19:38Z",
+   "id": 471102787,
    "prerelease": false,
-   "published_at": "2026-12-04T02:22:35Z",
-   "tag": "v4.1.0"
+   "published_at": "2026-12-06T12:27:38Z",
+   "tag": "v4.2.1"
   },
   "thenotoriousfox/riverhorse": {
    "assets_updated_at": "2026-12-04T07:10:57Z",

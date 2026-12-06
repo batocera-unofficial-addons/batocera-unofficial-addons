@@ -3,6 +3,31 @@
 
 import os
 import sys
+
+# Validate before importing GUI dependencies or performing startup work.
+def require_batocera():
+    markers = (
+        "/usr/share/batocera/batocera.version",
+        "/usr/share/batocera/batocera.arch",
+    )
+    utilities = (
+        "/usr/bin/batocera-settings-get",
+        "/usr/bin/batocera-save-overlay",
+    )
+    try:
+        supported = (
+            all(os.path.isfile(path) and os.path.getsize(path) > 0 for path in markers)
+            and all(os.path.isfile(path) and os.access(path, os.X_OK) for path in utilities)
+        )
+    except OSError:
+        supported = False
+    if not supported:
+        sys.exit("ERROR: BUA is only supported on Batocera Linux.")
+
+
+if __name__ == "__main__":
+    require_batocera()
+
 import threading
 import subprocess
 import signal
