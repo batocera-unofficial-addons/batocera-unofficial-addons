@@ -5122,6 +5122,12 @@ export -f desktop
                     # Look for URLs in the last 20 lines of output
                     url_lines = []
                     for line in self.runner.lines[-20:]:
+                        # BUA's own log lines don't count: its dialog shim
+                        # logs each dialog it shows ("[BUA] Dialog called
+                        # with: ..."), and a link in a dialog was already
+                        # shown in that dialog.
+                        if line.lstrip().startswith("[BUA]"):
+                            continue
                         # Detect http/https URLs
                         if "http://" in line or "https://" in line:
                             url_lines.append(line.strip())
