@@ -30,10 +30,16 @@ echo "Uninstalling: xbased"
 echo "========================================="
 echo ""
 
-# The AppImage, and xbased itself (it runs from the AppImage's mount, so the
-# path above doesn't match it, and a game can run in a process of its own)
+# Stop a running game. xbased runs from the AppImage's mount, as more than one
+# process (one is named "window"), and ignores SIGTERM, so find every process
+# whose program is the AppImage's usr/bin/xbased and kill it the way
+# Batocera's hotkey exit does (kill -9).
 pkill -f "$install_dir/xbased.AppImage" 2>/dev/null
-pkill -x xbased 2>/dev/null
+for exe in /proc/[0-9]*/exe; do
+    case "$(readlink "$exe" 2>/dev/null)" in
+        */usr/bin/xbased) p=${exe#/proc/}; kill -9 "${p%/exe}" 2>/dev/null ;;
+    esac
+done
 
 # xbox system: take xbased (and .chd, which only it plays) out, and remove the
 # file if this add-on created it and nothing else has been added to it
