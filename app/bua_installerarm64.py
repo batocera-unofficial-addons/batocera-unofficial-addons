@@ -30,6 +30,7 @@ if __name__ == "__main__":
 
 import threading
 import subprocess
+import signal
 import pygame
 import json
 import math
@@ -2962,7 +2963,12 @@ class Runner:
         # Execute the command and wait for completion
         # Add 'wait' to ensure all background processes finish
         # Keep the job's exit code: 'wait' on its own always returns 0
-        full_cmd = f"({cmd}); bua_rc=$?; wait; exit $bua_rc"
+        # The job runs in its own terminal (below), which is closed when the job
+        # ends. That sends SIGHUP to anything the job left running, so a service
+        # an installer starts in the background (Sunshine's supervisor, for one)
+        # stopped as soon as its install finished, until the next reboot. The
+        # job ignores SIGHUP, and so does everything it starts.
+        full_cmd = f"trap '' HUP; ({cmd}); bua_rc=$?; wait; exit $bua_rc"
 
         self.proc = subprocess.Popen(
             ["bash", "-c", full_cmd],
@@ -2971,6 +2977,8 @@ class Runner:
             stderr=subprocess.STDOUT,
             text=True,
             bufsize=1,
+            # Its own process group, so kill() can stop all of the job
+            preexec_fn=os.setpgrp,
         )
         output_lines = []
         def reader():
@@ -2998,7 +3006,18 @@ class Runner:
         threading.Thread(target=waiter, daemon=True).start()
 
     def kill(self):
+        # Stop the whole job, not just its shell: the job ignores SIGHUP (see
+        # run()), so what it started would otherwise keep running after the
+        # terminal closes, and a cancelled install would go on in the
+        # background. The job has its own process group; BUA's is never hit.
         if self.proc and self.proc.poll() is None:
+            try:
+                pgid = os.getpgid(self.proc.pid)
+                if pgid != os.getpgid(0):
+                    os.killpg(pgid, signal.SIGTERM)
+                    return
+            except Exception:
+                pass
             try:
                 self.proc.terminate()
             except Exception:
@@ -4829,6 +4848,12 @@ export -f desktop
                     # Look for URLs in the last 20 lines of output
                     url_lines = []
                     for line in self.runner.lines[-20:]:
+                        # BUA's own log lines don't count: its dialog shim
+                        # logs each dialog it shows ("[BUA] Dialog called
+                        # with: ..."), and a link in a dialog was already
+                        # shown in that dialog.
+                        if line.lstrip().startswith("[BUA]"):
+                            continue
                         # Detect http/https URLs
                         if "http://" in line or "https://" in line:
                             url_lines.append(line.strip())

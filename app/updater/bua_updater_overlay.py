@@ -1,13 +1,12 @@
-"""BUA updater package: the Updater screen and everything behind it.
+"""BUA's Updater: the Updater screen and everything behind it.
 
-Loaded by bua_installerx86.py (load_updater_package) into its own module
-namespace when the package is installed in
-/userdata/system/add-ons/bua/updater. It replaces UpdaterScreen, and
-registers the install hooks BUA_HOOKS defines. Without the package BUA
-runs exactly as before.
-
-Shipped in the bua-updater-x86_64.tar.gz release asset, which
-install_x86_new.sh downloads and checks against a pinned SHA256.
+Runs from BUA's main branch, like bua_installerx86.py itself: at start BUA
+(load_updater_package) downloads the files app/updater/files.json lists
+into a temporary folder, UPDATER_DIR, and runs this file in its own module
+namespace. It replaces UpdaterScreen and registers the install hooks
+BUA_HOOKS defines. Files it needs only sometimes (an add-on's registration
+adapter and its helpers, the Switch integration) are downloaded when used,
+with updater_fetch_file(). Nothing is kept on the box.
 """
 
 import shlex
@@ -83,8 +82,7 @@ PACKAGE_STATE_SCHEMA = 1
 
 
 BLOCKED_SOURCE_FILE = (
-    "/userdata/system/add-ons/bua/updater/catalog/global/"
-    "blocked-source-packages.json"
+    UPDATER_DIR + "/catalog/global/blocked-source-packages.json"
 )
 
 
@@ -816,146 +814,29 @@ _UPDATE_CATALOG: Dict[str, Dict] | None = None   # app -> catalog entry
 _LATEST_VERSIONS: Dict | None = None             # the latest-versions.json payload
 
 
-def _build_dev_registration_adapters() -> Dict[str, str]:
-    import json
-
-    base = Path("/userdata/system/add-ons/bua/updater")
-    converted = base / "converted"
-
-    priority = {
-        "vendor-api": 10,
-        "vendor-web": 20,
-        "sourceforge": 30,
-        "itch": 40,
-        "codeberg": 45,
-        "special-parents": 50,
-        "github-filtered": 60,
-        "trusted-github-parents": 70,
-        "github-web-parents": 80,
-        "github-release-api": 90,
-        "github-release-download": 100,
-        "flathub": 105,
-        "web-wrappers": 110,
-        "variant-packages": 115,
-        "integration-packages": 120,
-    }
-
-    def norm(value: str) -> str:
-        return re.sub(
-            r"[^a-z0-9]+",
-            "",
-            str(value).lower(),
-        )
-
-    if _UPDATE_CATALOG is None:
-        return {}
-    manifest = {"apps": list(_UPDATE_CATALOG.values())}
-
-    scripts = []
-
-    for path in converted.rglob("*.sh"):
-        try:
-            script_text = path.read_text(
-                encoding="utf-8",
-                errors="ignore",
-            )
-        except Exception:
-            continue
-
-        if "BUA_REGISTRATION_ONLY" not in script_text:
-            continue
-
-        rel = path.relative_to(converted)
-        family = rel.parts[0]
-
-        scripts.append({
-            "path": str(path),
-            "family": family,
-            "score": priority.get(family, 999),
-            "keys": {
-                norm(path.stem),
-                norm(path.parent.name),
-            },
-        })
-
-    result: Dict[str, str] = {}
-
-    for entry in manifest.get("apps", []):
-        app = str(entry.get("app") or "").strip()
-
-        if not app:
-            continue
-
-        # BUA_ADAPTER_MATCH_BY_NAME_V1: match on the app's name or its
-        # installer's file name only. The installer's folder name used to
-        # count too, which paired every docker/*.sh app with the Docker
-        # CLI adapter and RunImage Desktop (desktop/ri-desktop.sh) with
-        # the old Desktop For Batocera one.
-        keys = {norm(app)}
-
-        installer_path = str(
-            entry.get("installer_path") or ""
-        ).strip()
-
-        if installer_path:
-            keys.add(norm(Path(installer_path).stem))
-
-        hits = [
-            item
-            for item in scripts
-            if keys & item["keys"]
-        ]
-
-        if app == "Wine Dependencies x86":
-            hits = [
-                item
-                for item in hits
-                if "dependencies32" in item["path"]
-            ]
-
-        elif app == "Wine Dependencies x64":
-            hits = [
-                item
-                for item in hits
-                if "dependencies64" in item["path"]
-            ]
-
-        if not hits:
-            continue
-
-        hits.sort(
-            key=lambda item: (
-                item["score"],
-                item["path"],
-            )
-        )
-
-        result[app] = hits[0]["path"]
-
-    return result
-
-
-DEV_REGISTRATION_ADAPTERS: Dict[str, str] = (
-    _build_dev_registration_adapters()
-)
-
-
-DEV_REGISTRATION_ADAPTERS["Wine Manager"] = (
-    "/userdata/system/add-ons/bua/updater/converted/"
-    "integration-packages/wine-manager/061-Wine_Manager.sh"
-)
+# BUA_ADAPTERS_ON_DEMAND_V1: the update catalog names each add-on's
+# registration adapter (registration_adapter) and the helper files it uses
+# (adapter_files), as CI matched them. They are downloaded from main into
+# this run's folder the first time they're needed.
+_ADAPTER_PATH = re.compile(r"converted/[A-Za-z0-9_+.-]+(?:/[A-Za-z0-9_+.-]+)*\.sh")
+_ADAPTER_HELPER = re.compile(r"catalog/[A-Za-z0-9_+.-]+(?:/[A-Za-z0-9_+.-]+)*")
 
 
 def get_dev_registration_adapter(app_name: str) -> str | None:
-    path = DEV_REGISTRATION_ADAPTERS.get(app_name)
-
-    if not path:
+    """The local path of the app's registration adapter, downloaded with
+    its helpers, or None when the catalog names none or it can't be had."""
+    entry = get_global_manifest_entry(app_name) or {}
+    adapter = entry.get("registration_adapter")
+    if not isinstance(adapter, str) or not _ADAPTER_PATH.fullmatch(adapter) or ".." in adapter.split("/"):
         return None
-
-    if not os.path.isfile(path):
+    try:
+        for helper in entry.get("adapter_files") or []:
+            if isinstance(helper, str) and _ADAPTER_HELPER.fullmatch(helper) and ".." not in helper.split("/"):
+                updater_fetch_file(helper)
+        return updater_fetch_file(adapter)
+    except Exception as exc:
+        print(f"[BUA] {app_name}: registration adapter not downloaded: {exc}")
         return None
-
-    return path
 
 
 def get_global_manifest_entry(app_name: str) -> Dict | None:
@@ -1627,6 +1508,60 @@ def _bua_adapter_repo_mismatch(app_name: str, upstream: Dict) -> str | None:
     return f"adapter tracks {owner}/{repo}, installer now uses {cur_owner}/{cur_repo}"
 
 
+# BUA_ADAPTER_REPO_MOVE_V1: when the adapter's GitHub repo has moved (the
+# old address redirects to the repo the current installer uses, as GitHub
+# does for renamed and transferred repos), point the adapter at the new
+# repo instead of dropping it, so the Updater keeps following the app's
+# own releases (Sunshine: LizardByte -> SunshineStream). A move GitHub
+# doesn't confirm is not followed: the catalog's guess could be wrong.
+_ADAPTER_OWNER = re.compile(r"^(\s*local bua_owner=')([^']*)(')\s*$", re.M)
+_ADAPTER_REPO = re.compile(r"^(\s*local bua_repo=')([^']*)(')\s*$", re.M)
+_GITHUB_MOVES: Dict[tuple, bool] = {}
+
+
+def _github_repo_moved(old_owner: str, old_repo: str, new_owner: str, new_repo: str) -> bool:
+    key = (old_owner.lower(), old_repo.lower(), new_owner.lower(), new_repo.lower())
+    if key in _GITHUB_MOVES:
+        return _GITHUB_MOVES[key]
+    moved = False
+    try:
+        request = urllib.request.Request(
+            f"https://github.com/{urllib.parse.quote(old_owner)}/{urllib.parse.quote(old_repo)}",
+            headers={"User-Agent": "BUA-Updater"},
+        )
+        with urllib.request.urlopen(request, timeout=10) as response:
+            parts = [p for p in urlparse(response.geturl()).path.split("/") if p]
+        moved = len(parts) >= 2 and (parts[0].lower(), parts[1].lower()) == key[2:]
+    except Exception as exc:
+        # Remembered for this run too: an offline box shouldn't wait for
+        # GitHub again for every adapter of a moved repo. BUA's next start
+        # asks again.
+        print(f"[BUA] Could not check whether {old_owner}/{old_repo} moved: {exc}")
+        moved = False
+    _GITHUB_MOVES[key] = moved
+    return moved
+
+
+def _bua_follow_moved_repo(app_name: str, adapter_text: str) -> str:
+    owner = _ADAPTER_OWNER.search(adapter_text)
+    repo = _ADAPTER_REPO.search(adapter_text)
+    if not owner or not repo or len(_ADAPTER_OWNER.findall(adapter_text)) != 1 \
+            or len(_ADAPTER_REPO.findall(adapter_text)) != 1:
+        return adapter_text
+    old_owner, old_repo = owner.group(2), repo.group(2)
+    if not _bua_adapter_repo_mismatch(app_name, {"owner": old_owner, "repo": old_repo}):
+        return adapter_text
+    entry = get_global_manifest_entry(app_name) or {}
+    new_owner, new_repo = str(entry.get("github_owner")), str(entry.get("github_repo"))
+    if not (_GITHUB_NAME.fullmatch(old_owner) and _GITHUB_NAME.fullmatch(old_repo)):
+        return adapter_text
+    if not _github_repo_moved(old_owner, old_repo, new_owner, new_repo):
+        return adapter_text
+    print(f"[BUA] {app_name}: {old_owner}/{old_repo} moved to {new_owner}/{new_repo}; following it")
+    adapter_text = _ADAPTER_OWNER.sub(lambda m: m.group(1) + new_owner + m.group(3), adapter_text)
+    return _ADAPTER_REPO.sub(lambda m: m.group(1) + new_repo + m.group(3), adapter_text)
+
+
 def _bua_registration_fallback(app_name: str, result_data: Dict, use_cache: bool) -> Dict:
     """The catalog identity from the current installer when there is one,
     else result_data with its error."""
@@ -1692,6 +1627,10 @@ def get_catalog_registration_snapshot(
                 f"{exc}"
             )
             return result_data
+        # Adapters name their helpers by the old package path
+        installer_text = installer_text.replace(
+            "/userdata/system/add-ons/bua/updater/", UPDATER_DIR + "/")
+        installer_text = _bua_follow_moved_repo(app_name, installer_text)
 
     else:
         result_data["source"] = source_url
@@ -2165,10 +2104,7 @@ def resolve_parent_update_asset(app_name: str) -> Dict:
     # the registration adapter.
     recipe = {}
 
-    recipe_manifest = Path(
-        "/userdata/system/add-ons/bua/updater/catalog/global/"
-        "app-update-recipes.json"
-    )
+    recipe_manifest = Path(UPDATER_DIR) / "catalog" / "global" / "app-update-recipes.json"
 
     try:
         recipe_data = json.loads(
@@ -2353,6 +2289,7 @@ def resolve_parent_update_asset(app_name: str) -> Dict:
                 for asset_name in release_asset_names(owner, repo, release_tag)
             ]}
 
+            candidates = []
             for asset in release.get("assets") or []:
                 name = str(asset.get("name") or "")
                 url = str(
@@ -2375,8 +2312,16 @@ def resolve_parent_update_asset(app_name: str) -> Dict:
                 ):
                     continue
 
-                download_url = url
-                break
+                candidates.append((name, url))
+
+            picked = _pick_asset_for_machine(candidates)
+            if candidates and not picked:
+                result["error"] = (
+                    f"No release file for this machine ({_machine_arch()})"
+                )
+                return result
+            if picked:
+                download_url = picked[1]
 
         except Exception as exc:
             result["error"] = (
@@ -2402,6 +2347,49 @@ def resolve_parent_update_asset(app_name: str) -> Dict:
     return result
 
 
+_ARCH_CHECK = os.path.join(UPDATER_DIR, "tools", "check_binary_arch.py")
+
+
+# BUA_ASSET_ARCH_V1: releases often carry one file per processor
+# (Sunshine: ...-x86_64.AppImage and ...-aarch64.AppImage). A recipe's
+# asset pattern can match all of them, and taking the first match
+# installed the ARM build of Sunshine on an x86_64 box. Prefer the file
+# named for this machine; never take one named only for another.
+_ASSET_ARCHES = {
+    "x86_64": ("x86_64", "x86-64", "amd64", "x64"),
+    "aarch64": ("aarch64", "arm64"),
+    "arm": ("armhf", "armv7", "armv7l", "armel"),
+    "i386": ("i386", "i686"),
+    "riscv64": ("riscv64",),
+}
+
+
+def _machine_arch() -> str:
+    machine = os.uname().machine.lower()
+    return {"amd64": "x86_64", "arm64": "aarch64", "armv7l": "arm", "i686": "i386"}.get(machine, machine)
+
+
+def _asset_arch(name: str) -> str | None:
+    """The processor a release file is named for, if any."""
+    lowered = name.lower()
+    for arch, tokens in _ASSET_ARCHES.items():
+        for token in tokens:
+            if re.search(rf"(?<![a-z0-9]){re.escape(token)}(?![a-z0-9])", lowered):
+                return arch
+    return None
+
+
+def _pick_asset_for_machine(candidates: List[Tuple[str, str]]) -> Tuple[str, str] | None:
+    """From (name, url) pairs that match a recipe: the one named for this
+    machine, else one named for no processor, else None."""
+    me = _machine_arch()
+    named = [c for c in candidates if _asset_arch(c[0]) == me]
+    if named:
+        return named[0]
+    neutral = [c for c in candidates if _asset_arch(c[0]) is None]
+    return neutral[0] if neutral else None
+
+
 BUA_SCANNED_RELEASES={}
 
 
@@ -2414,7 +2402,7 @@ def _bua_release_fingerprint(status):
 SWITCH_APP_NAME = "Switch"
 
 
-_SWITCH_CATALOG_DIR = "/userdata/system/add-ons/bua/updater/catalog"
+_SWITCH_CATALOG_DIR = os.path.join(UPDATER_DIR, "catalog")
 
 
 _SWITCH_LATEST_CACHE = {}
@@ -2864,7 +2852,8 @@ def build_parent_update_command(
     status = selected_status or {}
     UPDATE_METHODS.pop(app_name, None)
 
-    if (status.get("installer_changed") or status.get("install_incomplete")) and APPS.get(app_name):
+    if (status.get("installer_changed") or status.get("install_incomplete")
+            or status.get("wrong_arch")) and APPS.get(app_name):
         # The installer itself changed, or the last install left nothing
         # on disk: only re-running it fixes that.
         UPDATE_METHODS[app_name] = "reinstall"
@@ -3106,6 +3095,8 @@ def _build_payload_update_command(
             f"echo '[BUA] Downloading newest {app_name} payload'; "
             f'curl -fL --retry 3 -o "$TMP" {q_url}; '
             'test -s "$TMP"; '
+            # BUA_ASSET_ARCH_V1: never swap in a program for another processor
+            f"python3 {shlex.quote(_ARCH_CHECK)} \"$TMP\"; "
             + chmod_step
             + 'mv -f "$TMP" "$TARGET"; '
             'trap - EXIT; '
@@ -3787,6 +3778,51 @@ def get_incomplete_install(app_name: str) -> Dict | None:
     return {"folders": folders}
 
 
+# BUA_WRONG_ARCH_INSTALL_V1: direct updates used to take the first file
+# matching a recipe, which put the aarch64 Sunshine AppImage on x86_64
+# boxes (it won't start). A program a direct-update recipe replaces that is
+# built for another processor is offered a reinstall: the installer picks
+# this machine's build.
+_ELF_MACHINES = {
+    b"\x3e\x00": "x86_64",
+    b"\xb7\x00": "aarch64",
+    b"\x28\x00": "arm",
+    b"\x03\x00": "i386",
+    b"\xf3\x00": "riscv64",
+}
+
+
+def _program_arch(path: str) -> str | None:
+    """The processor a Linux program (ELF) is built for, or None."""
+    try:
+        with open(path, "rb") as fh:
+            head = fh.read(20)
+    except OSError:
+        return None
+    if len(head) < 20 or head[:4] != b"\x7fELF":
+        return None
+    return _ELF_MACHINES.get(head[18:20])
+
+
+def get_wrong_arch_install(app_name: str) -> Dict | None:
+    try:
+        recipes = json.loads((Path(UPDATER_DIR) / "catalog" / "global" /
+                              "app-update-recipes.json").read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    recipe = (recipes.get("apps") or {}).get(app_name)
+    if not isinstance(recipe, dict) or recipe.get("update_type") != "replace_file" \
+            or not recipe.get("executable"):
+        return None
+    target = str(recipe.get("target") or "")
+    if not target.startswith("/userdata/") or ".." in target.split("/"):
+        return None
+    built_for = _program_arch(target)
+    if built_for and built_for != _machine_arch():
+        return {"file": target, "built_for": built_for}
+    return None
+
+
 def get_app_version_status(app_name: str) -> Dict:
     """Release check plus installer check: an app whose BUA installer
     changed since it was installed is offered a reinstall even when its
@@ -3805,6 +3841,18 @@ def get_app_version_status(app_name: str) -> Dict:
             status["needs_update"] = True
             status["latest_version"] = status.get("latest_version") or status.get("installed_version") or ""
         status["latest_update_identity"] = f"{status.get('latest_update_identity')}|incomplete"
+    try:
+        wrong_arch = get_wrong_arch_install(app_name)
+    except Exception:
+        wrong_arch = None
+    if wrong_arch and isinstance(status, dict):
+        status = dict(status)
+        status["wrong_arch"] = wrong_arch
+        if status.get("status") != "update_available" or status.get("needs_update") is not True:
+            status["status"] = "update_available"
+            status["needs_update"] = True
+            status["latest_version"] = status.get("latest_version") or status.get("installed_version") or ""
+        status["latest_update_identity"] = f"{status.get('latest_update_identity')}|wrong-arch"
     try:
         change = get_installer_change(app_name)
     except Exception:
@@ -4128,10 +4176,7 @@ def can_auto_update(app_name: str) -> bool:
     return get_update_method(app_name) == "reinstall"
 
 
-REPO_BASE_URL = (
-    "https://raw.githubusercontent.com/batocera-unofficial-addons/"
-    "batocera-unofficial-addons/main/app/"
-)
+REPO_BASE_URL = f"{BUA_BASE_URL}/app/"
 REPO_CATALOG_URL = REPO_BASE_URL + "update-catalog.json"
 LATEST_VERSIONS_URL = REPO_BASE_URL + "latest-versions.json"
 REPO_DATA_MAX_BYTES = 16 * 1024 * 1024
@@ -4162,23 +4207,19 @@ def _valid_latest_versions(payload) -> bool:
 
 
 def _fetch_repo_json(url: str, timeout: float):
-    request = urllib.request.Request(
-        url, headers={"User-Agent": "BUA-Updater", "Cache-Control": "no-cache"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        raw = response.read(REPO_DATA_MAX_BYTES + 1)
-    if len(raw) > REPO_DATA_MAX_BYTES:
-        raise ValueError(f"{url.rsplit('/', 1)[-1]} is too large")
+    # BUA's updater_read_url() tries again after a reset connection. A BUA
+    # started before it existed (open while main changed) has none: one try.
+    reader = globals().get("updater_read_url")
+    if reader:
+        raw = reader(url, REPO_DATA_MAX_BYTES, timeout)
+    else:
+        request = urllib.request.Request(
+            url, headers={"User-Agent": "BUA-Updater", "Cache-Control": "no-cache"})
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            raw = response.read(REPO_DATA_MAX_BYTES + 1)
+        if len(raw) > REPO_DATA_MAX_BYTES:
+            raise ValueError(f"{url.rsplit('/', 1)[-1]} is too large")
     return json.loads(raw.decode("utf-8"))
-
-
-def refresh_registration_adapters():
-    """Map apps to registration adapters again, for a new catalog."""
-    wine_manager = DEV_REGISTRATION_ADAPTERS.get("Wine Manager")
-    fresh = _build_dev_registration_adapters()
-    DEV_REGISTRATION_ADAPTERS.clear()
-    DEV_REGISTRATION_ADAPTERS.update(fresh)
-    if wine_manager:
-        DEV_REGISTRATION_ADAPTERS["Wine Manager"] = wine_manager
 
 
 def refresh_update_data(timeout: float = 15) -> str | None:
@@ -4202,48 +4243,45 @@ def refresh_update_data(timeout: float = 15) -> str | None:
             _UPDATE_CATALOG = None
             _LATEST_VERSIONS = None
         REGISTRATION_SNAPSHOT_CACHE.clear()
-        refresh_registration_adapters()
         return str(exc) or exc.__class__.__name__
     with _UPDATE_DATA_LOCK:
         _UPDATE_CATALOG = {entry["app"]: entry for entry in catalog["apps"]}
         _LATEST_VERSIONS = latest
     REGISTRATION_SNAPSHOT_CACHE.clear()
-    refresh_registration_adapters()
     return None
+
+
+# BUA_INTEGRATIONS_ON_DEMAND_V1: the Switch/Citron Nextendo integration is
+# downloaded from main and run only on boxes with Switch installed, in the
+# background so it never delays BUA's start.
+SWITCH_DIR = "/userdata/system/switch"
+INTEGRATION_FILES = (
+    "integrations/apply_switch_nextendo.py",
+    "integrations/nextendo-browser-select.py",
+    "integrations/switch-motion-restore.sh",
+)
+
+
+def _repair_switch_integration():
+    try:
+        for relative in INTEGRATION_FILES:
+            updater_fetch_file(relative)
+        patcher = os.path.join(UPDATER_DIR, "integrations", "apply_switch_nextendo.py")
+        result = subprocess.run([sys.executable, patcher], check=False, timeout=60,
+                                capture_output=True, text=True)
+        if result.returncode == 0:
+            print("[BUA] Integration repair OK: apply_switch_nextendo.py")
+        else:
+            print(f"[BUA] Integration repair returned {result.returncode}: apply_switch_nextendo.py")
+    except Exception as e:
+        print(f"[BUA] Optional integration repair failed for apply_switch_nextendo.py: {e}")
 
 
 def repair_optional_integrations():
     """Reapply optional BUA integration patches without blocking startup."""
-    patchers = [
-        "/userdata/system/add-ons/bua/updater/integrations/apply_switch_nextendo.py",
-    ]
-
-    for patcher in patchers:
-        if not os.path.isfile(patcher):
-            continue
-
-        try:
-            result = subprocess.run(
-                [sys.executable, patcher],
-                check=False,
-                timeout=15,
-                capture_output=True,
-                text=True,
-            )
-
-            if result.returncode == 0:
-                print(f"[BUA] Integration repair OK: {os.path.basename(patcher)}")
-            else:
-                print(
-                    f"[BUA] Integration repair returned "
-                    f"{result.returncode}: {os.path.basename(patcher)}"
-                )
-
-        except Exception as e:
-            print(
-                f"[BUA] Optional integration repair failed "
-                f"for {os.path.basename(patcher)}: {e}"
-            )
+    if not os.path.isdir(SWITCH_DIR):
+        return
+    threading.Thread(target=_repair_switch_integration, daemon=True).start()
 
 
 # The updater's scan runs on a shared object, not on the screen
@@ -4621,6 +4659,13 @@ class UpdaterScreen(BaseScreen):
                         untracked_apps.add(app)  # may have been removed on purpose: not pre-ticked
                         details.append(tr("updater_install_incomplete_detail", "No files in {folder}",
                                           folder=", ".join(incomplete["folders"])))
+                    elif update_cmd and app_status.get("wrong_arch"):
+                        wrong = app_status["wrong_arch"]
+                        status = tr("updater_wrong_arch", "Built for another processor")
+                        needs = True  # broken as installed: ticked
+                        details.append(tr("updater_wrong_arch_detail",
+                                          "{file} is for {arch}; reinstalling installs this machine's build",
+                                          file=wrong["file"], arch=wrong["built_for"]))
                     elif update_cmd and script_change:
                         status = tr("updater_script_updated", "BUA script updated")
                         needs = True
@@ -5155,7 +5200,7 @@ class UpdaterScreen(BaseScreen):
 # Package translations and hooks
 # ------------------------------
 
-_UPDATER_PACKAGE_DIR = "/userdata/system/add-ons/bua/updater"
+_UPDATER_PACKAGE_DIR = UPDATER_DIR
 _UPDATER_TRANSLATIONS = {}
 
 
@@ -5235,13 +5280,29 @@ def _hook_job_finished(job_name: str, success: bool):
             pass
     if not success or job_name not in APPS:
         return
-    if apply_install_registration(job_name, lines):
-        return
     try:
         if _UPDATE_CATALOG is None:  # the Updater hasn't scanned this session
             refresh_update_data(timeout=10)
     except Exception as exc:
         print(f"[BUA] Update catalog check failed: {exc}")
+    # BUA_EMPTY_INSTALL_WARNING_V1: an installer that exits 0 without
+    # installing anything (Sunshine's stale copy did) is reported here,
+    # not only at the next Updater scan, and gets no version recorded.
+    try:
+        incomplete = get_incomplete_install(job_name)
+    except Exception:
+        incomplete = None
+    if incomplete:
+        folders = ", ".join(incomplete["folders"])
+        print(f"[BUA] {job_name} reported success but installed nothing in {folders}")
+        push_screen(InfoDialog(job_name, [
+            tr("updater_installed_nothing", "{app} finished without errors, but nothing was installed in {folder}.",
+               app=job_name, folder=folders),
+            tr("updater_installed_nothing_hint", "Check the install log, then try installing it again."),
+        ]))
+        return
+    if apply_install_registration(job_name, lines):
+        return
     snapshot = get_catalog_registration_snapshot(job_name)
     registration = (snapshot.get("registration") or {}) if snapshot.get("supported") else {}
     registered = False

@@ -456,11 +456,11 @@
    "tag": "12.0.0"
   },
   "Pyrdacor/Ambermoon.net": {
-   "assets_updated_at": "2026-11-28T19:18:00Z",
-   "id": 461747829,
+   "assets_updated_at": "2026-12-06T14:15:11Z",
+   "id": 469332066,
    "prerelease": false,
-   "published_at": "2026-11-28T19:42:45Z",
-   "tag": "v1.16.1"
+   "published_at": "2026-12-06T14:39:16Z",
+   "tag": "v1.17.0"
   },
   "SunshineStream/Sunshine": {
    "assets_updated_at": "2026-09-15T02:06:05Z",
@@ -881,10 +881,10 @@
    "tag": "v1.40.4"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-05T08:55:06Z",
-   "id": 470167618,
+   "assets_updated_at": "2026-12-06T08:42:32Z",
+   "id": 471027354,
    "prerelease": false,
-   "published_at": "2026-12-05T08:54:26Z",
+   "published_at": "2026-12-06T08:41:52Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
@@ -1030,13 +1030,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261205210031-x86_64.AppImage": "2026-12-06T00:34:22Z",
-    "firefox-nightly-164.0.r20261205210031-x86_64.AppImage.zsync": "2026-12-06T00:34:22Z"
+    "firefox-nightly-164.0.r20261206090451-x86_64.AppImage": "2026-12-06T12:16:44Z",
+    "firefox-nightly-164.0.r20261206090451-x86_64.AppImage.zsync": "2026-12-06T12:16:45Z"
    },
-   "assets_updated_at": "2026-12-06T00:34:22Z",
-   "id": 470773381,
+   "assets_updated_at": "2026-12-06T12:16:45Z",
+   "id": 471160415,
    "prerelease": false,
-   "published_at": "2026-12-06T00:34:17Z",
+   "published_at": "2026-12-06T12:16:39Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
@@ -1047,11 +1047,11 @@
    "tag": "1.5"
   },
   "tgeorgiadis/quiver-launcher": {
-   "assets_updated_at": "2026-12-05T02:44:07Z",
-   "id": 469961938,
+   "assets_updated_at": "2026-12-06T12:19:38Z",
+   "id": 471102787,
    "prerelease": false,
-   "published_at": "2026-12-05T02:58:42Z",
-   "tag": "v4.2.0"
+   "published_at": "2026-12-06T12:27:38Z",
+   "tag": "v4.2.1"
   },
   "thenotoriousfox/riverhorse": {
    "assets_updated_at": "2026-12-04T07:10:57Z",

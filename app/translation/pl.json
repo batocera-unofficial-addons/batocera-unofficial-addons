@@ -23,6 +23,7 @@
   "custom_wine": "Niestandardowy Wine",
   "custom_wine_desc": "Pobierz wersje Wine/Proton",
   "updater": "Aktualizator",
+  "updater_cannot_check": "Nie można teraz sprawdzić aktualizacji ({error}). Sprawdź połączenie z internetem i spróbuj ponownie.",
   "updater_desc": "Aktualizuj/odinstaluj zainstalowane dodatki",
   "doctor": "BUA Doctor",
   "doctor_desc": "Znajdź i napraw problemy z zainstalowanymi dodatkami",

@@ -61,10 +61,21 @@ cat << 'EOF' > /userdata/system/services/sunshine
 # sunshine service script for Batocera
 # Functional start/stop/restart/status/uninstall
 
+# Start Sunshine the same way whoever runs this: at boot, from an install in
+# BUA, or by hand. Started from a BUA install, Sunshine inherited the job's
+# environment, tried to start its tray, found no Qt platform plugin in the
+# AppImage, aborted, and the supervisor gave up after 5 crashes. So this
+# script starts over from an empty environment and takes init's, as at boot.
+if [ -z "${SUNSHINE_SERVICE_CLEAN_ENV:-}" ]; then
+    exec env -i SUNSHINE_SERVICE_CLEAN_ENV=1 PATH=/usr/sbin:/usr/bin:/sbin:/bin "$0" "$@"
+fi
+
 # Environment setup
 export $(cat /proc/1/environ | tr '\0' '\n')
 export DISPLAY=:0.0
 export HOME=/userdata/system/add-ons/sunshine
+# Never set at boot; kept unset in case init's environment ever has it
+unset WAYLAND_DISPLAY
 
 # Directories and file paths
 app_dir="/userdata/system/add-ons/sunshine"

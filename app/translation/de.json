@@ -21,6 +21,7 @@
   "docker_menu": "Docker-Menü",
   "docker_menu_desc": "Docker-Container installieren",
   "updater": "Updater",
+  "updater_cannot_check": "Updates können gerade nicht geprüft werden ({error}). Prüfe die Internetverbindung und versuche es erneut.",
   "updater_desc": "Aktualisieren/Deinstallieren installierter Add-ons",
   "doctor": "BUA Doctor",
   "doctor_desc": "Probleme mit installierten Add-ons finden und beheben",

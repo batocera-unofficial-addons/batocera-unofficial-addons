@@ -23,6 +23,7 @@
   "custom_wine": "Wine Personalizado",
   "custom_wine_desc": "Descargar versiones de Wine/Proton",
   "updater": "Actualizador",
+  "updater_cannot_check": "Ahora mismo no se pueden buscar actualizaciones ({error}). Comprueba la conexión a internet y vuelve a intentarlo.",
   "updater_desc": "Actualizar/Desinstalar complementos",
   "doctor": "BUA Doctor",
   "doctor_desc": "Buscar y reparar problemas de los complementos instalados",
