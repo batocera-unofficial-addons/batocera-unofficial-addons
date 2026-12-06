@@ -1,6 +1,7 @@
 {
   "apps": [
     {
+      "adapter_files": [],
       "addon_dirs": [
         "7zip"
       ],
@@ -25,6 +26,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/7zip/001-7zip.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -42,6 +44,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "alpine"
       ],
@@ -67,6 +70,7 @@
       "referenced_scripts": [
         "docker/docker.sh"
       ],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -81,6 +85,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -107,6 +112,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -123,6 +129,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "google-chrome"
       ],
@@ -156,6 +163,7 @@
         "amazonluna/extra/AmazonLuna.sh",
         "chrome/chrome.sh"
       ],
+      "registration_adapter": "converted/github-release-download/amazonluna/amazonluna.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -172,6 +180,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "ambermoon"
       ],
@@ -202,6 +211,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/ambermoon/ambermoon.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -220,6 +230,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "android-bua"
       ],
@@ -251,6 +262,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/sourceforge/android/Android.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -270,6 +282,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "arcademanager"
       ],
@@ -296,6 +309,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/trusted-github-parents/arcademanager/arcademanager.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -312,6 +326,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "arch"
       ],
@@ -337,6 +352,7 @@
       "referenced_scripts": [
         "docker/docker.sh"
       ],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -351,6 +367,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "armagetron"
       ],
@@ -381,6 +398,7 @@
       "referenced_scripts": [
         "armagetron/Armagetron.sh"
       ],
+      "registration_adapter": "converted/integration-packages/armagetron/Armagetron.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -396,6 +414,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "arrinone"
       ],
@@ -421,6 +440,7 @@
       "referenced_scripts": [
         "docker/docker.sh"
       ],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -435,6 +455,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "arrinone"
       ],
@@ -456,6 +477,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -470,6 +492,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "assaultcube"
       ],
@@ -498,6 +521,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/assaultcube/assaultcube.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -516,6 +540,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "azaharplus"
       ],
@@ -543,6 +568,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/azaharplus/azaharplus.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [
@@ -564,6 +590,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "riverhorse"
       ],
@@ -591,6 +618,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -612,6 +640,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "bottles"
       ],
@@ -639,6 +668,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/flathub/bottles/086-Bottles.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -655,6 +685,9 @@
       ]
     },
     {
+      "adapter_files": [
+        "catalog/brave_asset_identity.py"
+      ],
       "addon_dirs": [
         "brave"
       ],
@@ -689,6 +722,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-filtered/brave/Brave.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -709,6 +743,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "bridge"
       ],
@@ -736,6 +771,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/bridge/bridge.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -754,6 +790,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "casaos"
       ],
@@ -779,6 +816,7 @@
       "referenced_scripts": [
         "docker/docker.sh"
       ],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -793,6 +831,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -818,6 +857,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -834,6 +874,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "celeste64"
       ],
@@ -863,6 +904,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/trusted-github-parents/celeste64/celeste64.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -882,6 +924,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "https://chdress.8101987.xyz"
@@ -911,6 +954,7 @@
       },
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -931,6 +975,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "chiaki"
       ],
@@ -962,6 +1007,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/chiaki/chiaki.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -981,6 +1027,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "google-chrome"
       ],
@@ -1010,6 +1057,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/chrome/chrome.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1029,6 +1077,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/cli.tar.xz"
@@ -1050,6 +1099,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-release-download/docker/cli.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1062,6 +1112,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "clonehero"
       ],
@@ -1091,6 +1142,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/clonehero/clonehero.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1112,6 +1164,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "conty"
       ],
@@ -1137,6 +1190,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/trusted-github-parents/conty/conty.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1151,6 +1205,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -1176,6 +1231,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1192,6 +1248,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "google-chrome"
       ],
@@ -1223,6 +1280,7 @@
         "chrome/chrome.sh",
         "netflix/extra/Netflix.sh"
       ],
+      "registration_adapter": "converted/web-wrappers/crunchyroll/074-Crunchyroll.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1238,6 +1296,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "csportable"
       ],
@@ -1265,6 +1324,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/cs-portable/014-CS_Portable.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [
@@ -1285,6 +1345,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/v40wine/v40wine.sh",
@@ -1318,6 +1379,7 @@
         "wine-custom/vanilla.sh",
         "wine-custom/wine-ge.sh"
       ],
+      "registration_adapter": "converted/special-parents/custom-wine/065-Custom_Wine.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1330,6 +1392,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "darkmode"
       ],
@@ -1354,6 +1417,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/dark-mode/096-Dark_Mode.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1369,6 +1433,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "desktop"
       ],
@@ -1404,6 +1469,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-release-download/desktop/desktop.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1423,6 +1489,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main"
@@ -1444,6 +1511,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1456,6 +1524,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "google-chrome"
       ],
@@ -1487,6 +1556,7 @@
         "chrome/chrome.sh",
         "netflix/extra/Netflix.sh"
       ],
+      "registration_adapter": "converted/web-wrappers/disney-plus/015-Disney_Plus.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1502,6 +1572,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/docker/docker",
@@ -1525,6 +1596,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-release-download/docker/cli.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1539,6 +1611,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -1565,6 +1638,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1581,6 +1655,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -1607,6 +1682,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/itch/eggnogg/EGGNOGG+.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1625,6 +1701,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "emby"
       ],
@@ -1650,6 +1727,7 @@
       "referenced_scripts": [
         "docker/docker.sh"
       ],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1664,6 +1742,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "endless-sky"
       ],
@@ -1694,6 +1773,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/endlesssky/endlesssky.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1712,6 +1792,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "https://flathub.org/repo/flathub.flatpakrepo",
@@ -1737,6 +1818,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/flathub/everest/019-Everest.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1751,6 +1833,9 @@
       ]
     },
     {
+      "adapter_files": [
+        "catalog/extras_identity.py"
+      ],
       "addon_dirs": [],
       "all_urls": [
         "https://github.com/git-developer/batocera-extra/tarball/batocera-$version",
@@ -1776,6 +1861,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/special-parents/extras/087-Extras.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1792,6 +1878,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "f1"
       ],
@@ -1820,6 +1907,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-release-download/f1/f1.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1837,6 +1925,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "fightcade"
       ],
@@ -1875,6 +1964,7 @@
         "fightcade/switchres_fightcade_wrap.template.sh",
         "fightcade/sym_wine.sh"
       ],
+      "registration_adapter": "converted/vendor-web/fightcade/Fightcade.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [
@@ -1894,6 +1984,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "filezilla"
       ],
@@ -1918,6 +2009,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/filezilla/082-FileZilla.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1934,6 +2026,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "firefox"
       ],
@@ -1963,6 +2056,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/firefox/firefox.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1982,6 +2076,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "google-chrome"
       ],
@@ -2013,6 +2108,7 @@
         "chrome/chrome.sh",
         "netflix/extra/Netflix.sh"
       ],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2028,6 +2124,9 @@
       "version_signals": []
     },
     {
+      "adapter_files": [
+        "catalog/freedroid_identity.py"
+      ],
       "addon_dirs": [
         "freedroidrpg"
       ],
@@ -2056,6 +2155,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/special-parents/freedroid-rpg/026-Free_Droid_RPG.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2071,6 +2171,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "freej2me"
       ],
@@ -2094,6 +2195,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-release-download/Freej2me/Install_j2me.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2112,6 +2214,9 @@
       "version_signals": []
     },
     {
+      "adapter_files": [
+        "catalog/github_web_release_identity.py"
+      ],
       "addon_dirs": [
         "freetube"
       ],
@@ -2143,6 +2248,7 @@
       "referenced_scripts": [
         "youtubetv/extra/YoutubeTV.sh"
       ],
+      "registration_adapter": "converted/github-web-parents/freetube/FreeTube.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2161,6 +2267,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/gamescope/extra/gamescope.tar.gz"
@@ -2182,6 +2289,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/gamescope/101-Gamescope.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2196,6 +2304,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "gparted"
       ],
@@ -2220,6 +2329,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/vendor-web/gparted/gparted.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2236,6 +2346,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "greenlight"
       ],
@@ -2267,6 +2378,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/greenlight/greenlight.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2287,6 +2399,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "google-chrome"
       ],
@@ -2318,6 +2431,7 @@
         "chrome/chrome.sh",
         "netflix/extra/Netflix.sh"
       ],
+      "registration_adapter": "converted/web-wrappers/hbo-max/072-HBO_Max.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2333,6 +2447,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "heroic"
       ],
@@ -2369,6 +2484,7 @@
         "heroic/create_game_launchers.sh",
         "heroic/monitor_heroic.sh"
       ],
+      "registration_adapter": "converted/github-web-parents/heroic/heroic.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [
@@ -2391,6 +2507,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "inputleap"
       ],
@@ -2418,6 +2535,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/flathub/input-leap/030-Input_Leap.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2434,6 +2552,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "iptvnator"
       ],
@@ -2465,6 +2584,7 @@
       "referenced_scripts": [
         "netflix/extra/Netflix.sh"
       ],
+      "registration_adapter": "converted/github-web-parents/iptvnator/iptvnator.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2483,6 +2603,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "https://codeberg.org/NeverAnswers",
@@ -2514,6 +2635,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2526,6 +2648,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "https://flathub.org/repo/flathub.flatpakrepo",
@@ -2551,6 +2674,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/flathub/itchio/031-Itch.io.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2565,6 +2689,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "itgmania"
       ],
@@ -2593,6 +2718,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/itgmania/itgmania.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2612,6 +2738,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "java"
       ],
@@ -2638,6 +2765,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/java-runtime/034-Java_Runtime.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2656,6 +2784,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "jdownloader"
       ],
@@ -2686,6 +2815,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/jdownloader/033-JDownloader.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2706,6 +2836,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "jellyfin"
       ],
@@ -2731,6 +2862,7 @@
       "referenced_scripts": [
         "docker/docker.sh"
       ],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2745,6 +2877,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "jellyfin-player"
       ],
@@ -2775,6 +2908,7 @@
       "referenced_scripts": [
         "jellyfin-client/extra/JellyfinPlayer.sh"
       ],
+      "registration_adapter": "converted/github-web-parents/jellyfin-client/jellyfin-client.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2791,6 +2925,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "kdeplasma"
       ],
@@ -2820,6 +2955,7 @@
       "referenced_scripts": [
         "native-desktop/native-desktop-legacy-cleanup.sh"
       ],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2838,6 +2974,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "kytyps5"
       ],
@@ -2865,6 +3002,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2885,6 +3023,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "luanti"
       ],
@@ -2913,6 +3052,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/trusted-github-parents/luanti/luanti.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2931,6 +3071,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "lutris"
       ],
@@ -2962,6 +3103,7 @@
       "referenced_scripts": [
         "lutris/extra/Lutris.sh"
       ],
+      "registration_adapter": "converted/github-web-parents/lutris/lutris.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2979,6 +3121,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -3004,6 +3147,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3020,6 +3164,13 @@
       ]
     },
     {
+      "adapter_files": [
+        "catalog/global/integration-configs/minecraft-eaglercraft.json",
+        "catalog/global/integration-configs/minecraft-java-controller.json",
+        "catalog/integration_artifact_identity.py",
+        "catalog/minecraft_bedrock_identity.py",
+        "catalog/minecraft_lunar_identity.py"
+      ],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -3054,6 +3205,7 @@
         "minecraft/minecraft_2.sh",
         "minecraft/minecraft_3.sh"
       ],
+      "registration_adapter": "converted/variant-packages/minecraft/Minecraft.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3069,6 +3221,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -3094,6 +3247,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3110,6 +3264,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "moonlight"
       ],
@@ -3138,6 +3293,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/moonlight/moonlight.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3156,6 +3312,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "google-chrome"
       ],
@@ -3187,6 +3344,7 @@
         "chrome/chrome.sh",
         "netflix/extra/Netflix.sh"
       ],
+      "registration_adapter": "converted/web-wrappers/mubi/075-Mubi.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3202,6 +3360,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -3233,6 +3392,7 @@
       },
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/trusted-github-parents/nzp/nzp.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3248,6 +3408,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "google-chrome"
       ],
@@ -3279,6 +3440,7 @@
         "chrome/chrome.sh",
         "netflix/extra/Netflix.sh"
       ],
+      "registration_adapter": "converted/web-wrappers/netflix/038-Netflix.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3294,6 +3456,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "netwatch"
       ],
@@ -3325,6 +3488,7 @@
       "referenced_scripts": [
         "netwatch/netwatch.sh"
       ],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3341,6 +3505,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://www.w3.org/2000/svg",
@@ -3378,6 +3543,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3394,6 +3560,9 @@
       ]
     },
     {
+      "adapter_files": [
+        "catalog/nvidia_clocker_identity.py"
+      ],
       "addon_dirs": [],
       "all_urls": [
         "https://github.com/nicolai-6/batocera-nvidia-clocker/archive/refs/heads/main.zip"
@@ -3417,6 +3586,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/special-parents/nvidia-clocker/064-NVIDIA_Clocker.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3432,6 +3602,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/nvidiapatch/patches.sh"
@@ -3455,6 +3626,7 @@
       "referenced_scripts": [
         "nvidiapatch/patches.sh"
       ],
+      "registration_adapter": "converted/integration-packages/nvidia-patcher/039-NVIDIA_Patcher.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3471,6 +3643,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "obs"
       ],
@@ -3495,6 +3668,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/obs/obs.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3511,6 +3685,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "openra"
       ],
@@ -3539,6 +3714,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/trusted-github-parents/openra/openra.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3557,6 +3733,9 @@
       ]
     },
     {
+      "adapter_files": [
+        "catalog/openrgb_release_identity.py"
+      ],
       "addon_dirs": [
         "openrgb"
       ],
@@ -3588,6 +3767,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/vendor-web/openrgb/OpenRGB.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3606,6 +3786,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "openttd"
       ],
@@ -3633,6 +3814,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/special-parents/openttd/069-OpenTTD.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3648,6 +3830,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [],
       "app": "Overlay Remove",
@@ -3667,6 +3850,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/overlay-remove/098-Overlay_Remove.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3679,6 +3863,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "parsec"
       ],
@@ -3706,6 +3891,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/flathub/parsec/071-Parsec.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3720,6 +3906,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "peazip"
       ],
@@ -3749,6 +3936,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/peazip/peazip.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3768,6 +3956,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "https://flathub.org/repo/flathub.flatpakrepo",
@@ -3796,6 +3985,7 @@
       "referenced_scripts": [
         "netflix/extra/Netflix.sh"
       ],
+      "registration_adapter": "converted/flathub/plex/068-Plex.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3810,6 +4000,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "portmaster"
       ],
@@ -3838,6 +4029,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/portmaster/portmaster.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3856,6 +4048,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "google-chrome"
       ],
@@ -3887,6 +4080,7 @@
         "chrome/chrome.sh",
         "netflix/extra/Netflix.sh"
       ],
+      "registration_adapter": "converted/web-wrappers/prime-video/073-Prime_Video.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3902,6 +4096,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "prismlauncher"
       ],
@@ -3933,6 +4128,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/prismlauncher/prismlauncher.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3953,6 +4149,9 @@
       ]
     },
     {
+      "adapter_files": [
+        "catalog/ps3i_identity.py"
+      ],
       "addon_dirs": [],
       "all_urls": [
         "http://www.freedesktop.org/standards/shared-mime-info",
@@ -3978,6 +4177,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/special-parents/ps3i/103-ps3i.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3997,6 +4197,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "qbittorrent"
       ],
@@ -4026,6 +4227,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/qbittorrent/qbittorrent.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -4045,6 +4247,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/qga/extra/qga.tar.gz"
@@ -4066,6 +4269,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/qemu-ga/092-QEMU_GA.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -4081,6 +4285,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "quiverlauncher"
       ],
@@ -4109,6 +4314,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -4129,6 +4335,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "rpi"
       ],
@@ -4156,6 +4363,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/trusted-github-parents/rpi/rpi.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -4174,6 +4382,9 @@
       ]
     },
     {
+      "adapter_files": [
+        "catalog/rgsx_identity.py"
+      ],
       "addon_dirs": [],
       "all_urls": [],
       "app": "RGSX",
@@ -4190,6 +4401,7 @@
       "installer_url": null,
       "post_install_registration": null,
       "referenced_scripts": [],
+      "registration_adapter": "converted/special-parents/rgsx/rgsx.sh",
       "registration_status": null,
       "reinstall_safety": null,
       "rolling_release_candidate": false,
@@ -4199,6 +4411,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "ri-desktop"
       ],
@@ -4230,6 +4443,7 @@
       },
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -4247,6 +4461,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "sandtrix"
       ],
@@ -4276,6 +4491,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/sandtrix/094-Sandtrix.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [
@@ -4297,6 +4513,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -4323,6 +4540,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -4339,6 +4557,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -4365,6 +4584,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -4381,6 +4601,9 @@
       ]
     },
     {
+      "adapter_files": [
+        "catalog/shadps4_filtered_identity.py"
+      ],
       "addon_dirs": [
         "shadps4"
       ],
@@ -4414,6 +4637,7 @@
         "shadps4plus/es_ps4/es_ps4_install.sh",
         "shadps4plus/monitor_shadps4.sh"
       ],
+      "registration_adapter": "converted/github-filtered/shadps4/ShadPS4.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [
@@ -4434,6 +4658,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -4460,6 +4685,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -4476,6 +4702,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "soar"
       ],
@@ -4505,6 +4732,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/soar/soar.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -4522,6 +4750,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -4548,6 +4777,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -4564,6 +4794,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -4589,6 +4820,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -4605,6 +4837,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -4631,6 +4864,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -4647,6 +4881,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -4672,6 +4907,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -4688,6 +4924,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -4714,6 +4951,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -4730,6 +4968,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -4755,6 +4994,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -4771,6 +5011,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "google-chrome"
       ],
@@ -4802,6 +5043,7 @@
         "chrome/chrome.sh",
         "spotify/extra/Spotify.sh"
       ],
+      "registration_adapter": "converted/web-wrappers/spotify/047-Spotify.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -4817,6 +5059,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "steam"
       ],
@@ -4850,6 +5093,7 @@
       "referenced_scripts": [
         "steam/extra/Steam.sh"
       ],
+      "registration_adapter": "converted/github-release-download/steam/steam2.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -4869,6 +5113,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -4895,6 +5140,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -4911,6 +5157,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "https://blog.stremio.com/wp-content/uploads/2023/08/Stremio-logo-dark-background-1024x570.png",
@@ -4939,6 +5186,7 @@
       "referenced_scripts": [
         "netflix/extra/Netflix.sh"
       ],
+      "registration_adapter": "converted/flathub/stremio/049-Stremio.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -4953,6 +5201,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "sunshine"
       ],
@@ -4986,6 +5235,7 @@
       "referenced_scripts": [
         "nvidiapatch/nvidiapatch.sh"
       ],
+      "registration_adapter": "converted/github-web-parents/sunshine/sunshine.sh",
       "registration_status": "partial_register_only",
       "reinstall_safety": {
         "paths": [],
@@ -5006,6 +5256,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -5032,6 +5283,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5048,6 +5300,9 @@
       ]
     },
     {
+      "adapter_files": [
+        "catalog/super_mario_x_identity.py"
+      ],
       "addon_dirs": [
         "mariox"
       ],
@@ -5079,6 +5334,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/special-parents/super-mario-x/078-Super_Mario_X.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5094,6 +5350,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -5120,6 +5377,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/super-smash-bros-cmc-plus/cmc+.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5136,6 +5394,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -5161,6 +5420,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/super-smash-flash-2/ssf2.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5177,6 +5437,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "supertux"
       ],
@@ -5205,6 +5466,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/trusted-github-parents/supertux/supertux.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5223,6 +5485,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "supertuxkart"
       ],
@@ -5253,6 +5516,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/supertuxkart/supertuxkart.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5271,6 +5535,9 @@
       ]
     },
     {
+      "adapter_files": [
+        "catalog/switch_identity.py"
+      ],
       "addon_dirs": [],
       "all_urls": [],
       "app": "Switch",
@@ -5290,6 +5557,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/special-parents/switch/switch.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5302,6 +5570,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "tailscale"
       ],
@@ -5329,6 +5598,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/vendor-api/tailscale/Tailscale.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5346,6 +5616,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "telegraf"
       ],
@@ -5375,6 +5646,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/trusted-github-parents/telegraf/telegraf.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5397,6 +5669,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "tidal"
       ],
@@ -5430,6 +5703,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/trusted-github-parents/tidal/tidal.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5448,6 +5722,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -5474,6 +5749,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5490,6 +5766,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "google-chrome"
       ],
@@ -5521,6 +5798,7 @@
         "chrome/chrome.sh",
         "netflix/extra/Netflix.sh"
       ],
+      "registration_adapter": "converted/web-wrappers/twitch/056-Twitch.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5536,6 +5814,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "ubuntu"
       ],
@@ -5561,6 +5840,7 @@
       "referenced_scripts": [
         "docker/docker.sh"
       ],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5575,6 +5855,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "ultrastardeluxe"
       ],
@@ -5604,6 +5885,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/trusted-github-parents/usdeluxe/usdeluxe.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5622,6 +5904,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "umbrel"
       ],
@@ -5647,6 +5930,7 @@
       "referenced_scripts": [
         "docker/docker.sh"
       ],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5661,6 +5945,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -5687,6 +5972,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5703,6 +5989,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/vclean/extra/versionclean"
@@ -5724,6 +6011,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/vclean/097-VClean.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5738,6 +6026,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "vesktop"
       ],
@@ -5772,6 +6061,7 @@
       "referenced_scripts": [
         "netflix/extra/Netflix.sh"
       ],
+      "registration_adapter": "converted/github-web-parents/vesktop/vesktop.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5791,6 +6081,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "vlc"
       ],
@@ -5819,6 +6110,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/vendor-web/vlc/vlc.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5836,6 +6128,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "warzone"
       ],
@@ -5863,6 +6156,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/warzone2100/warzone2100.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5878,6 +6172,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "winconfig"
       ],
@@ -5906,6 +6201,7 @@
       "referenced_scripts": [
         "Winconfig_Windows_Game_Fix/extra/Winconfig_gamelist_config.sh"
       ],
+      "registration_adapter": "converted/github-release-download/Winconfig_Windows_Game_Fix/Install_Winconfig.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5922,6 +6218,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "https://aka.ms/vs/15/release/vc_redist.x64.exe",
@@ -5963,6 +6260,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-release-download/winemanager/install_redist_dependencies64.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5975,6 +6273,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "https://aka.ms/vs/15/release/vc_redist.x86.exe",
@@ -6016,6 +6315,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-release-download/winemanager/install_redist_dependencies32.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -6028,6 +6328,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "https://github.com/DRLEdition19/batocera-unofficial-addons.add/raw/refs/heads/main/winemanager/extra/winemanager.zip"
@@ -6049,6 +6350,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/wine-manager/061-Wine_Manager.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -6065,6 +6367,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "x11vnc.tar.gz"
       ],
@@ -6092,6 +6395,7 @@
       "referenced_scripts": [
         "wayvnc/wayvnc.sh"
       ],
+      "registration_adapter": "converted/integration-packages/x11vnc/091-X11VNC.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -6107,6 +6411,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "wayvnc.tar.gz"
       ],
@@ -6136,6 +6441,7 @@
       "referenced_scripts": [
         "x11vnc/x11vnc.sh"
       ],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -6151,6 +6457,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "wayvnc.tar.gz"
       ],
@@ -6181,6 +6488,7 @@
       "referenced_scripts": [
         "x11vnc/x11vnc.sh"
       ],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -6196,6 +6504,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "v3-migrate"
       ],
@@ -6227,6 +6536,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "supported",
       "reinstall_safety": {
         "paths": [],
@@ -6247,6 +6557,9 @@
       ]
     },
     {
+      "adapter_files": [
+        "catalog/xonotic_identity.py"
+      ],
       "addon_dirs": [
         "xonotic"
       ],
@@ -6275,6 +6588,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/special-parents/xonotic/062-Xonotic.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -6291,6 +6605,7 @@
       "version_signals": []
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "yarg"
       ],
@@ -6321,6 +6636,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/yarg/yarg.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -6340,6 +6656,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "google-chrome"
       ],
@@ -6373,6 +6690,7 @@
         "chrome/chrome.sh",
         "youtubetv/extra/YoutubeTV.sh"
       ],
+      "registration_adapter": "converted/github-release-download/youtubetv/youtubetv.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [
@@ -6393,6 +6711,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -6418,6 +6737,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -6434,6 +6754,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -6459,6 +6780,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -6475,6 +6797,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
@@ -6501,6 +6824,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -6517,6 +6841,7 @@
       ]
     },
     {
+      "adapter_files": [],
       "addon_dirs": [
         "game-content-manager"
       ],
@@ -6548,6 +6873,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "present",
       "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "supported",
       "reinstall_safety": {
         "paths": [],

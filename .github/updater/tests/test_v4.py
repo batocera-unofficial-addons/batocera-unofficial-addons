@@ -1,32 +1,11 @@
-"""Headless checks for updater package v4 (no installer swap, adapter
-matching by name, stale-adapter guard, adapter-only copies)."""
-import json, os, subprocess, sys, tempfile
+"""Headless checks from updater v4 (no installer swap, adapter matching by
+name, stale-adapter guard, adapter-only copies), for the Updater as it runs
+from main."""
+import json, os, re, subprocess, sys, tempfile
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "stubs"))
-import pygame  # noqa: F401  (stand-in)
+from bua_test_env import g, UPDATER, APPS, check, failures, finish, load_updater
 
-g = {"__name__": "bua_test", "__file__": "bua_installerx86.py"}
-exec(compile(open(os.path.join(HERE, "bua_installerx86.py")).read(), "bua_installerx86.py", "exec"), g)
-g["run_hooks"] = lambda *a, **k: None
-assert g["load_updater_package"]("/userdata/system/add-ons/bua/updater/bua_updater_overlay.py")
-if os.environ.get("BUA_APPS_JSON"):  # the checkout's app list, not main's
-    g["APPS_JSON_URL"] = "file://" + os.path.abspath(os.environ["BUA_APPS_JSON"])
-g["load_app_tables"]()
-APPS = g["APPS"]
-# The update data the Updater downloads from BUA's main: here, local files.
-g["REPO_CATALOG_URL"] = "file://" + os.environ["BUA_TEST_CATALOG"]
-g["LATEST_VERSIONS_URL"] = "file://" + os.environ["BUA_TEST_LATEST"]
-assert g["refresh_update_data"](timeout=5) is None
-failures = []
-
-
-def check(name, cond, detail=""):
-    print(("PASS " if cond else "FAIL ") + name + (f"  [{detail}]" if detail and not cond else ""))
-    if not cond:
-        failures.append(name)
-
-
+load_updater()
 print("apps in BUA list:", len(APPS))
 
 # 1. The install hook never changes the command, for every app.
@@ -40,17 +19,19 @@ for app, cmd in APPS.items():
 check("install hook runs every app's own installer", not changed, ", ".join(changed[:5]))
 check("uninstall jobs untouched", g["_hook_wrap_install"]("Sunshine (Uninstall)", "x") == ("x", ""))
 
-# 2. Adapter matching by name only.
-adapters = g["DEV_REGISTRATION_ADAPTERS"]
+# 2. Adapter matching by name only (the catalog names each app's adapter).
+entry = lambda a: g["get_global_manifest_entry"](a) or {}
 wrong = [a for a in ("Jellyfin", "Emby", "CasaOS", "UmbrelOS", "Arr-In-One", "Arr-In-One Downloaders",
                      "Alpine XFCE (Webtop)", "Arch KDE (Webtop)", "Ubuntu MATE (Webtop)", "RunImage Desktop")
-         if a in adapters]
+         if entry(a).get("registration_adapter")]
 check("docker apps and RunImage Desktop have no adapter", not wrong, ", ".join(wrong))
-check("Sunshine still has its adapter", "sunshine/sunshine.sh" in adapters.get("Sunshine", ""))
-print("   apps with a registration adapter:", len(adapters))
+sun = g["get_dev_registration_adapter"]("Sunshine")
+check("Sunshine's adapter downloaded on demand into this run's folder",
+      bool(sun) and sun.startswith(g["UPDATER_DIR"]) and sun.endswith("sunshine/sunshine.sh"), str(sun))
+print("   apps with a registration adapter:",
+      sum(1 for a in APPS if entry(a).get("registration_adapter")))
 
 # 3. A trimmed copy refuses to act as an installer.
-sun = adapters["Sunshine"]
 p = subprocess.run(["bash", sun], capture_output=True, text=True, timeout=20)
 check("adapter run as installer exits 1 and installs nothing",
       p.returncode == 1 and "not an installer" in p.stderr, p.stderr[-200:])
@@ -83,8 +64,8 @@ fake = tempfile.NamedTemporaryFile("w", suffix=".sh", delete=False)
 fake.write('if [[ "${BUA_REGISTRATION_ONLY:-0}" == "1" ]]; then\n'
            '  bua_register v0.23 github_release LizardByte Sunshine custom "" "" "" old-id; exit $?\nfi\nexit 1\n')
 fake.close()
-real_adapter, real_generic = adapters["Sunshine"], g["get_generic_catalog_registration_snapshot"]
-adapters["Sunshine"] = fake.name
+real_adapter, real_generic = g["get_dev_registration_adapter"], g["get_generic_catalog_registration_snapshot"]
+g["get_dev_registration_adapter"] = lambda a: fake.name if a == "Sunshine" else real_adapter(a)
 g["get_generic_catalog_registration_snapshot"] = lambda a: {
     "supported": True, "app": a, "source": "catalog",
     "registration": {"app_version": "v2026.1", "update_identity": "new-id"}}
@@ -102,7 +83,7 @@ g["get_generic_catalog_registration_snapshot"] = lambda a: {
 snap = g["get_catalog_registration_snapshot"]("Sunshine", use_cache=False)
 check("failing adapter -> catalog fallback", snap.get("registration", {}).get("app_version") == "v9",
       json.dumps(snap)[:300])
-adapters["Sunshine"], g["get_generic_catalog_registration_snapshot"] = real_adapter, real_generic
+g["get_dev_registration_adapter"], g["get_generic_catalog_registration_snapshot"] = real_adapter, real_generic
 os.unlink(fake.name)
 
 # 6. Reinstall updates go through the same hook, so they run the real installer too.
@@ -112,11 +93,10 @@ check("reinstall update runs Sunshine's current installer",
 
 # 7. Translations: every tr() key in the overlay exists in every language.
 import re
-overlay = open("/userdata/system/add-ons/bua/updater/bua_updater_overlay.py").read()
+overlay = open(os.path.join(UPDATER, "bua_updater_overlay.py")).read()
 keys = set(re.findall(r'\btr\(\s*"([a-z0-9_]+)"', overlay))
-tdir = "/userdata/system/add-ons/bua/updater/translation"
+tdir = os.path.join(UPDATER, "translation")
 missing = [f"{f}:{k}" for f in os.listdir(tdir) for k in keys if k not in json.load(open(os.path.join(tdir, f)))]
 check("every tr() key exists in all languages", not missing, ", ".join(missing[:5]))
 
-print("\n%d failure(s)" % len(failures))
-sys.exit(1 if failures else 0)
+finish()

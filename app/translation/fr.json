@@ -23,6 +23,7 @@
   "custom_wine": "Wine Personnalisé",
   "custom_wine_desc": "Télécharger des versions Wine/Proton",
   "updater": "Mise à Jour",
+  "updater_cannot_check": "Impossible de vérifier les mises à jour pour le moment ({error}). Vérifiez la connexion Internet et réessayez.",
   "updater_desc": "Mettre à jour/Désinstaller les modules installés",
   "doctor": "BUA Doctor",
   "doctor_desc": "Trouver et réparer les problèmes des modules installés",

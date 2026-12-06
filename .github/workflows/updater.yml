@@ -1,0 +1,114 @@
+name: Updater
+
+# BUA's Updater (app/updater/) runs on boxes straight from main, like
+# app/bua_installerx86.py: there is no package and no release. What merges
+# here reaches every box the next time BUA starts.
+#
+# Pull requests: build the update catalog from the PR, fail if an add-on
+#   has no update tracking, and run the Updater's tests.
+# Pushes to main: rebuild app/update-catalog.json and commit it if it
+#   changed, so new add-ons and installer fixes reach the Updater.
+
+on:
+  pull_request:
+    paths:
+      - "**.sh"
+      - "app/apps_x86.json"
+      - "app/bua_installerx86.py"
+      - "app/updater/**"
+      - ".github/updater/**"
+      - ".github/workflows/updater.yml"
+  push:
+    branches: [main]
+    paths:
+      - "**.sh"
+      - "app/apps_x86.json"
+      - "app/updater/converted/**"
+      - ".github/updater/**"
+      - ".github/workflows/updater.yml"
+  workflow_dispatch: {}  # rebuild the catalog by hand
+
+concurrency:
+  group: updater-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  BUILDER: .github/updater/build_update_catalog.py
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Build the update catalog from this pull request
+        env:
+          BUA_LOCAL_REPO: ${{ github.workspace }}
+          BUA_CATALOG_OUTDIR: ${{ runner.temp }}/catalog
+          BUA_REQUIRE_OFFICIAL_JSON: "1"
+        run: python "$BUILDER"
+
+      - name: Check every add-on has update tracking
+        run: python .github/updater/check_update_catalog.py "$RUNNER_TEMP/catalog/global-update-manifest.json"
+
+      - name: Test the Updater
+        run: sudo env "PATH=$PATH" bash .github/updater/tests/run_tests.sh
+
+  catalog:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # needed so the bot can push
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.PUSH_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Build app/update-catalog.json
+        env:
+          BUA_LOCAL_REPO: ${{ github.workspace }}
+          BUA_CATALOG_OUTDIR: ${{ runner.temp }}/catalog
+          BUA_REQUIRE_OFFICIAL_JSON: "1"
+        run: |
+          python "$BUILDER"
+          cp "$RUNNER_TEMP/catalog/global-update-manifest.json" app/update-catalog.json
+
+      - name: Report add-ons without update tracking
+        # Reported, not enforced, on main: the pull request check enforces it.
+        run: python .github/updater/check_update_catalog.py app/update-catalog.json || true
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet -- app/update-catalog.json && git ls-files --error-unmatch app/update-catalog.json >/dev/null 2>&1; then
+            echo "No changes to commit"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add app/update-catalog.json
+          git commit -m "chore: update the update catalog [skip ci]"
+          # Another bot commit (script dates) may have landed meanwhile.
+          for attempt in 1 2 3; do
+            git pull --rebase --quiet origin main && git push && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1
