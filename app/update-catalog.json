@@ -642,6 +642,57 @@
     {
       "adapter_files": [],
       "addon_dirs": [
+        "xbased"
+      ],
+      "all_urls": [
+        "https://api.github.com/repos/crazyriddler/xbased/releases/latest",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/app",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/xbased"
+      ],
+      "app": "xbased",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "github_release_or_asset_id",
+      "catalog_expression": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/xbased/xbased.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://api.github.com/repos/crazyriddler/xbased/releases/latest"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "crazyriddler",
+      "github_repo": "xbased",
+      "install_root": null,
+      "installer_path": "xbased/xbased.sh",
+      "installer_url": "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/xbased/xbased.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "partial_register_only",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": true,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "recursive_copy",
+        "move_replace",
+        "service_changes"
+      ],
+      "sha256": "19cbce6620608b5dd6760cc3d7be8c8d5c2fb39af81e2c81b146557d359d4d38",
+      "source_family": "github_release_api",
+      "version_signals": [
+        "browser_download_url",
+        "version_variable",
+        "html_scrape"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
         "bottles"
       ],
       "all_urls": [
@@ -2643,7 +2694,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "a5c14df8ba41b84a0649a4c73c4c6bcad5bceea318bbe63badb4adb896a2270f",
+      "sha256": "39cb69739a08c23da28f4d1a4ace035bd913e096c870e1bdba6ad12a603aae1f",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -3551,7 +3602,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "5ae4c64b528b66e7606ea3d0a9e51901b8abbcbabbb881f02ee6e478c76d0a62",
+      "sha256": "70719fd6446c43620eded8e64eed35cf7aeed1d9f08c5bae1e6035d96aa95d99",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
@@ -6904,17 +6955,17 @@
       "already_registration_capable": 2,
       "custom_required": 6,
       "family_adapter_candidate": 64,
-      "high_confidence_auto_candidate": 24,
+      "high_confidence_auto_candidate": 25,
       "inspect_then_family_adapter": 40,
       "variant_or_child_handling": 12
     },
     "fetch_status": {
-      "ok": 147,
+      "ok": 148,
       "unresolved": 1
     },
     "registration_status": {
       "not_supported": 144,
-      "partial_register_only": 1,
+      "partial_register_only": 2,
       "supported": 2,
       "unknown": 1
     },
@@ -6924,12 +6975,12 @@
       "direct_web": 22,
       "flathub": 8,
       "github_raw": 1,
-      "github_release_api": 24,
+      "github_release_api": 25,
       "github_release_download": 58,
       "nested_bua": 12,
       "other_api": 1,
       "unknown": 6
     }
   },
-  "total_apps": 148
+  "total_apps": 149
 }
