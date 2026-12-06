@@ -9,7 +9,7 @@ from batocera_launch import Command, Emulator
 if TYPE_CHECKING:
     from batocera_launch import HotkeysContext
 
-_APPIMAGE = '/userdata/system/add-ons/xbased/xbased.AppImage'
+_LAUNCHER = '/userdata/system/add-ons/xbased/launcher'
 _IMAGES = ('.iso', '.xiso', '.chd')
 
 
@@ -36,9 +36,9 @@ def options(config) -> list[str]:
 
 
 # batocera-launch emulator for xbased (Batocera 44 and later).
-# xbased.sh registers it as the "xbased" entry point. xbased keeps its
-# settings, saves and states in XDG_DATA_HOME/xbased, so
-# /userdata/system/configs/xbased.
+# xbased.sh registers it as the "xbased" entry point. It starts xbased
+# through the add-on's launcher, which keeps xbased's settings, saves and
+# states in /userdata/system/configs/xbased.
 @cached_dataclass
 class Xbased(Emulator):
     needs_sdl_game_controller_config = True
@@ -59,6 +59,6 @@ class Xbased(Emulator):
 
     async def configure(self) -> Command:
         return Command(
-            [_APPIMAGE, str(game_path(Path(self.rom))), *options(self.config)],
-            env={'XDG_DATA_HOME': '/userdata/system/configs'},
+            [_LAUNCHER, str(game_path(Path(self.rom))), *options(self.config)],
+            env={},
         )

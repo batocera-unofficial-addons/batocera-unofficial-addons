@@ -70,6 +70,44 @@ echo "Downloading $APPNAME..."
 download "$url" "$install_dir/xbased.AppImage" || fail "Failed to download $APPNAME."
 chmod +x "$install_dir/xbased.AppImage"
 
+# Tell BUA's Updater which release was installed (only when BUA runs this
+# installer with its updater package; otherwise bua_register isn't defined).
+release_tag=$(echo "$url" | sed -n 's#.*/releases/download/\([^/]*\)/.*#\1#p')
+if [ -n "$release_tag" ] && declare -F bua_register >/dev/null 2>&1; then
+    bua_register "$release_tag" "github_release" "crazyriddler" "xbased" "custom" "" "" "" "$release_tag"
+fi
+
+# Launcher (F1 and EmulationStation): xbased's settings, saves and states in
+# /userdata/system/configs/xbased, its game library in /userdata/roms/xbox.
+# xbased can hand a running game to a new process of its own (loading a save
+# state, a game restarting itself), so it waits until none is left, or
+# EmulationStation would come back while the game still runs.
+echo "Creating launcher..."
+cat <<'LAUNCHER' > "$install_dir/launcher"
+#!/bin/bash
+export XDG_DATA_HOME=/userdata/system/configs
+data_dir="$XDG_DATA_HOME/xbased"
+mkdir -p "$data_dir"
+grep -qxF "gamedir=/userdata/roms/xbox" "$data_dir/xbased.ini" 2>/dev/null \
+    || echo "gamedir=/userdata/roms/xbox" >> "$data_dir/xbased.ini"
+cd "$data_dir" || exit 1
+
+/userdata/system/add-ons/xbased/xbased.AppImage "$@"
+rc=$?
+
+game_running() {
+    local p
+    for p in $(pgrep -x xbased 2>/dev/null); do
+        case "$(readlink "/proc/$p/exe" 2>/dev/null)" in */usr/bin/xbased) return 0 ;; esac
+    done
+    return 1
+}
+sleep 1
+while game_running; do sleep 1; done
+exit $rc
+LAUNCHER
+chmod +x "$install_dir/launcher"
+
 if [ "$launcher" = "batocera-launch" ]; then
     # A package plus the dist-info that registers it as the "xbased" emulator
     echo "Installing the batocera-launch emulator..."
@@ -151,12 +189,6 @@ PY
 echo "Adding the ES options..."
 download "$base_url/extra/es_features_xbased.cfg" "$es_features" || fail "Failed to download the ES options."
 
-# xbased's own game library looks in /userdata/roms/xbox too
-ini="$data_dir/xbased.ini"
-if ! grep -qxF "gamedir=$roms_dir" "$ini" 2>/dev/null; then
-    echo "gamedir=$roms_dir" >> "$ini"
-fi
-
 # The uninstaller, for F1 > xbased Uninstall
 download "$base_url/xbased_uninstall.sh" "$install_dir/xbased_uninstall.sh" || fail "Failed to download the uninstaller."
 chmod +x "$install_dir/xbased_uninstall.sh"
@@ -200,7 +232,7 @@ cat <<DESKTOP > "$persistent_desktop"
 Version=1.0
 Type=Application
 Name=xbased
-Exec=env XDG_DATA_HOME=/userdata/system/configs $install_dir/xbased.AppImage
+Exec=$install_dir/launcher
 Icon=$install_dir/extra/icon.png
 Terminal=false
 Categories=Game;batocera.linux;

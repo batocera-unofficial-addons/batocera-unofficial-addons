@@ -6,7 +6,7 @@ from ... import Command
 from ...controller import generate_sdl_game_controller_config
 from ..Generator import Generator
 
-_APPIMAGE = '/userdata/system/add-ons/xbased/xbased.AppImage'
+_LAUNCHER = '/userdata/system/add-ons/xbased/launcher'
 _IMAGES = ('.iso', '.xiso', '.chd')
 
 
@@ -36,15 +36,15 @@ def options(config) -> list[str]:
 # configgen generator for xbased (Batocera 43 and earlier; 44 and later use
 # the batocera-launch emulator in launch/). BUA's usercustomize.py hook adds
 # add-ons/*/generator to configgen.generators, and configgen finds this as
-# xbased.xbasedGenerator.XbasedGenerator. xbased keeps its settings, saves and
-# states in XDG_DATA_HOME/xbased, so /userdata/system/configs/xbased.
+# xbased.xbasedGenerator.XbasedGenerator. It starts xbased through the add-on's
+# launcher, which keeps xbased's settings, saves and states in
+# /userdata/system/configs/xbased.
 class XbasedGenerator(Generator):
 
     def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
         return Command.Command(
-            array=[_APPIMAGE, str(game_path(rom)), *options(system.config)],
+            array=[_LAUNCHER, str(game_path(rom)), *options(system.config)],
             env={
-                'XDG_DATA_HOME': '/userdata/system/configs',
                 'SDL_GAMECONTROLLERCONFIG': generate_sdl_game_controller_config(playersControllers),
             },
         )
