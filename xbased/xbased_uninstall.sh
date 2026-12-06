@@ -2,7 +2,6 @@
 # Uninstaller for xbased, installed by xbased.sh. Your xbased settings, saves
 # and states (/userdata/system/configs/xbased) and your games are kept.
 #   --ask    ask first, and whether to delete settings and saves too
-#            (F1 > xbased Uninstall runs it like this)
 #   --purge  also delete settings and saves
 
 install_dir="/userdata/system/add-ons/xbased"
@@ -31,7 +30,10 @@ echo "Uninstalling: xbased"
 echo "========================================="
 echo ""
 
+# The AppImage, and xbased itself (it runs from the AppImage's mount, so the
+# path above doesn't match it, and a game can run in a process of its own)
 pkill -f "$install_dir/xbased.AppImage" 2>/dev/null
+pkill -x xbased 2>/dev/null
 
 # xbox system: take xbased (and .chd, which only it plays) out, and remove the
 # file if this add-on created it and nothing else has been added to it

@@ -57,6 +57,21 @@ import sys, xml.etree.ElementTree as ET
 sys.exit(0 if any(s.findtext('name') == 'xbox' for s in ET.parse(sys.argv[1]).getroot().iter('system')) else 1)
 PY
 
+# The standalone xbased (github.com/rmach89/Xbased-bato) uses the same folder
+# but keeps its own links in place with a Batocera service at every boot, so
+# take it out first. Its uninstaller keeps settings and saves.
+if [ -f /userdata/system/services/xbased ]; then
+    echo "Removing the standalone xbased first (settings and saves are kept)..."
+    if [ -f "$install_dir/xbased_uninstall.sh" ]; then
+        XBASED_NO_ES_RESTART=1 bash "$install_dir/xbased_uninstall.sh" -y
+    fi
+    if [ -f /userdata/system/services/xbased ]; then
+        bash /userdata/system/services/xbased stop >/dev/null 2>&1
+        rm -f /userdata/system/services/xbased
+        batocera-services disable xbased >/dev/null 2>&1
+    fi
+fi
+
 echo "Installing $APPNAME..."
 mkdir -p "$install_dir/extra" "$data_dir" "$roms_dir" "$es_config_dir"
 
@@ -90,6 +105,11 @@ data_dir="$XDG_DATA_HOME/xbased"
 mkdir -p "$data_dir"
 grep -qxF "gamedir=/userdata/roms/xbox" "$data_dir/xbased.ini" 2>/dev/null \
     || echo "gamedir=/userdata/roms/xbox" >> "$data_dir/xbased.ini"
+# AppImages need FUSE; without it, run by extracting to /tmp instead
+if [ ! -e /dev/fuse ] || ! { command -v fusermount >/dev/null || command -v fusermount3 >/dev/null; }; then
+    export APPIMAGE_EXTRACT_AND_RUN=1
+fi
+export SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1
 cd "$data_dir" || exit 1
 
 /userdata/system/add-ons/xbased/xbased.AppImage "$@"
@@ -189,11 +209,7 @@ PY
 echo "Adding the ES options..."
 download "$base_url/extra/es_features_xbased.cfg" "$es_features" || fail "Failed to download the ES options."
 
-# The uninstaller, for F1 > xbased Uninstall
-download "$base_url/xbased_uninstall.sh" "$install_dir/xbased_uninstall.sh" || fail "Failed to download the uninstaller."
-chmod +x "$install_dir/xbased_uninstall.sh"
-
-# Icons: xbased's from the AppImage, and the uninstaller's with a red trashcan on it
+# Icon, from the AppImage (the repo's logo if that fails)
 echo "Extracting icon..."
 icon_tmp=$(mktemp -d)
 ( cd "$icon_tmp" && "$install_dir/xbased.AppImage" --appimage-extract usr/share/icons/hicolor/256x256/apps/xbased.png >/dev/null 2>&1 )
@@ -203,30 +219,10 @@ else
     download "$base_url/extra/xbased-logo.png" "$install_dir/extra/icon.png"
 fi
 rm -rf "$icon_tmp"
-download "$base_url/extra/trash-badge.png" "$install_dir/extra/trash-badge.png"
-python3 - "$install_dir/extra" <<'PY' 2>/dev/null || cp -f "$install_dir/extra/trash-badge.png" "$install_dir/extra/uninstall.png"
-import sys
-from PIL import Image, ImageFilter
-d = sys.argv[1]
-size = 256
-base = Image.open(f'{d}/icon.png').convert('RGBA').resize((size, size), Image.LANCZOS)
-bs = int(size * 0.58)
-badge = Image.open(f'{d}/trash-badge.png').convert('RGBA').resize((bs, bs), Image.LANCZOS)
-alpha = badge.getchannel('A').filter(ImageFilter.MaxFilter(9))
-outline = Image.new('RGBA', badge.size, (255, 255, 255, 255)); outline.putalpha(alpha)
-shadow = Image.new('RGBA', badge.size, (0, 0, 0, 255))
-shadow.putalpha(alpha.filter(ImageFilter.GaussianBlur(5)).point(lambda a: int(a * 0.6)))
-x = y = size - bs
-base.alpha_composite(shadow, (x + 3, y + 4))
-base.alpha_composite(outline, (x, y))
-base.alpha_composite(badge, (x, y))
-base.save(f'{d}/uninstall.png')
-PY
 
-# Desktop entries (F1 > Applications), kept on /userdata and put back at boot
-echo "Creating desktop entries..."
+# Desktop entry (F1 > Applications), kept on /userdata and put back at boot
+echo "Creating desktop entry..."
 persistent_desktop="$data_dir/xbased.desktop"
-persistent_uninstall="$data_dir/xbased-uninstall.desktop"
 cat <<DESKTOP > "$persistent_desktop"
 [Desktop Entry]
 Version=1.0
@@ -237,25 +233,14 @@ Icon=$install_dir/extra/icon.png
 Terminal=false
 Categories=Game;batocera.linux;
 DESKTOP
-cat <<DESKTOP > "$persistent_uninstall"
-[Desktop Entry]
-Version=1.0
-Type=Application
-Name=xbased Uninstall
-Exec=xterm -fa Monospace -fs 14 -T "Uninstall xbased" -e bash $install_dir/xbased_uninstall.sh --ask
-Icon=$install_dir/extra/uninstall.png
-Terminal=false
-Categories=Game;batocera.linux;
-DESKTOP
-chmod +x "$persistent_desktop" "$persistent_uninstall"
+chmod +x "$persistent_desktop"
 cp -f "$persistent_desktop" /usr/share/applications/xbased.desktop
-cp -f "$persistent_uninstall" /usr/share/applications/xbased-uninstall.desktop
-chmod +x /usr/share/applications/xbased.desktop /usr/share/applications/xbased-uninstall.desktop
+chmod +x /usr/share/applications/xbased.desktop
 
 restore_script="$data_dir/restore_desktop_entry.sh"
 cat <<RESTORE > "$restore_script"
 #!/bin/bash
-for name in xbased xbased-uninstall; do
+for name in xbased; do
     if [ ! -f "/usr/share/applications/\$name.desktop" ] && [ -f "$data_dir/\$name.desktop" ]; then
         cp "$data_dir/\$name.desktop" "/usr/share/applications/\$name.desktop"
         chmod +x "/usr/share/applications/\$name.desktop"
