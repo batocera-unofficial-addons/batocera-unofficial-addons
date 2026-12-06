@@ -275,4 +275,5 @@ echo "Choose it for Xbox games in EmulationStation: the system's or a game's"
 echo "Advanced Settings > Emulator > xbased. Games: $roms_dir"
 
 # EmulationStation reads es_systems/es_features only at start
-killall -9 emulationstation
+killall -9 emulationstation 2>/dev/null
+exit 0

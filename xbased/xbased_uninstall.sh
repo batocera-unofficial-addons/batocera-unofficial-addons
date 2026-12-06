@@ -118,4 +118,5 @@ echo "Uninstallation complete: xbased"
 echo "========================================="
 
 [ $ask = 1 ] && sleep 3
-killall -9 emulationstation
+killall -9 emulationstation 2>/dev/null
+exit 0
