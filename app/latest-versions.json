@@ -267,6 +267,9 @@
   "x86-64-v3 Migration": [
    "klova5/batocera-wayland-v3-migrate",
    "klova5/batocera-wayland-v3-migrate@v2.1.0"
+  ],
+  "xbased": [
+   "crazyriddler/xbased"
   ]
  },
  "repos": {
@@ -865,6 +868,13 @@
    "prerelease": false,
    "published_at": "2023-01-07T22:20:33Z",
    "tag": "v7.1"
+  },
+  "crazyriddler/xbased": {
+   "assets_updated_at": "2026-12-06T18:44:58Z",
+   "id": 471442667,
+   "prerelease": false,
+   "published_at": "2026-12-06T18:44:59Z",
+   "tag": "v1.2.34"
   },
   "endless-sky/endless-sky": {
    "assets_updated_at": "2026-10-31T18:06:45Z",
