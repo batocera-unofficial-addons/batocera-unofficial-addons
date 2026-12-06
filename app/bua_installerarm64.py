@@ -5,6 +5,7 @@ import os
 import sys
 import threading
 import subprocess
+import signal
 import pygame
 import json
 import math
@@ -2951,6 +2952,8 @@ class Runner:
             stderr=subprocess.STDOUT,
             text=True,
             bufsize=1,
+            # Its own process group, so kill() can stop all of the job
+            preexec_fn=os.setpgrp,
         )
         output_lines = []
         def reader():
@@ -2978,7 +2981,18 @@ class Runner:
         threading.Thread(target=waiter, daemon=True).start()
 
     def kill(self):
+        # Stop the whole job, not just its shell: the job ignores SIGHUP (see
+        # run()), so what it started would otherwise keep running after the
+        # terminal closes, and a cancelled install would go on in the
+        # background. The job has its own process group; BUA's is never hit.
         if self.proc and self.proc.poll() is None:
+            try:
+                pgid = os.getpgid(self.proc.pid)
+                if pgid != os.getpgid(0):
+                    os.killpg(pgid, signal.SIGTERM)
+                    return
+            except Exception:
+                pass
             try:
                 self.proc.terminate()
             except Exception:
