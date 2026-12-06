@@ -4207,12 +4207,18 @@ def _valid_latest_versions(payload) -> bool:
 
 
 def _fetch_repo_json(url: str, timeout: float):
-    request = urllib.request.Request(
-        url, headers={"User-Agent": "BUA-Updater", "Cache-Control": "no-cache"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        raw = response.read(REPO_DATA_MAX_BYTES + 1)
-    if len(raw) > REPO_DATA_MAX_BYTES:
-        raise ValueError(f"{url.rsplit('/', 1)[-1]} is too large")
+    # BUA's updater_read_url() tries again after a reset connection. A BUA
+    # started before it existed (open while main changed) has none: one try.
+    reader = globals().get("updater_read_url")
+    if reader:
+        raw = reader(url, REPO_DATA_MAX_BYTES, timeout)
+    else:
+        request = urllib.request.Request(
+            url, headers={"User-Agent": "BUA-Updater", "Cache-Control": "no-cache"})
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            raw = response.read(REPO_DATA_MAX_BYTES + 1)
+        if len(raw) > REPO_DATA_MAX_BYTES:
+            raise ValueError(f"{url.rsplit('/', 1)[-1]} is too large")
     return json.loads(raw.decode("utf-8"))
 
 
