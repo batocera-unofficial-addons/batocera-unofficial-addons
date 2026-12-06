@@ -1,7 +1,7 @@
 #!/bin/bash
-# Launch wrapper for Lunaria (Android games), called by the lunaria generator
+# Launch wrapper for Lunaria (Android and iOS games), called by the lunaria generator
 # (or batocera-launch emulator on Batocera 44+) with the game's package: .apk,
-# .xapk, .apks, .apkm or .aab. With no game, or with the "Lunaria Launcher.lunaria"
+# .xapk, .apks, .apkm, .aab or .ipa. With no game, or with the "Lunaria Launcher.lunaria"
 # entry in the Android list, it opens Lunaria's own launcher (installed apps
 # and settings), which is also what F1 > Applications does.
 
@@ -12,6 +12,16 @@ log_file="/userdata/system/logs/lunaria.log"
 
 # Auto-detect the X display (it can be :0 or :1 depending on how X started)
 [ -n "$DISPLAY" ] || export DISPLAY=:$(ls /tmp/.X11-unix | head -n1 | tr -dc 0-9).0
+
+# The last argument is the game; with no arguments ${@: -1} would be $0.
+# "Lunaria Launcher.lunaria" in the Android list opens the launcher too.
+args=()
+game=""
+[ $# -gt 0 ] && game="${@: -1}"
+# iOS games keep their data apart from Android games
+case "$game" in
+    *.ipa|*.IPA) data_dir="/userdata/saves/ios" ;;
+esac
 
 mkdir -p "$config_dir" "$data_dir"
 [ -f "$config_dir/lunaria.conf" ] || cp "$install_dir/lunaria.conf.sample" "$config_dir/lunaria.conf" 2>/dev/null
@@ -46,11 +56,6 @@ if [ -z "$LUNARIA_LOCALE" ] && ! grep -q '^[[:space:]]*LUNARIA_LOCALE=' "$config
     export LUNARIA_LOCALE
 fi
 
-# The last argument is the game; with no arguments ${@: -1} would be $0.
-# "Lunaria Launcher.lunaria" in the Android list opens the launcher too.
-args=()
-game=""
-[ $# -gt 0 ] && game="${@: -1}"
 case "$game" in
     ""|*.lunaria) ;;
     *) args+=("$game") ;;
@@ -59,7 +64,10 @@ esac
 # Android games are played with the pointer (the left stick moves it), so it
 # has to stay visible: Batocera's unclutter hides it whenever it stops, so
 # pause unclutter while Lunaria runs.
-unclutter_cmd=$(tr '\0' ' ' < /proc/$(pgrep -x unclutter | head -n1)/cmdline 2>/dev/null)
+# (Batocera 44's Wayland session has no unclutter.)
+unclutter_cmd=""
+unclutter_pid=$(pgrep -x unclutter | head -n1)
+[ -n "$unclutter_pid" ] && unclutter_cmd=$(tr '\0' ' ' < "/proc/$unclutter_pid/cmdline" 2>/dev/null)
 [ -n "$unclutter_cmd" ] && pkill -x unclutter
 
 "$install_dir/lunaria" "${args[@]}" > "$log_file" 2>&1 &

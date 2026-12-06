@@ -1,16 +1,16 @@
 #!/bin/bash
 # Uninstaller for Lunaria, installed by lunaria.sh.
 # Removes Lunaria and its generator (or batocera-launch emulator on
-# Batocera 44+), the Android system from EmulationStation, the F1 >
-# Applications entry, the controller mapping, the android settings the
-# installer added to batocera.conf, and the log.
-# Games in /userdata/roms/android and their data in /userdata/saves/android
-# are kept. The BUA Python hook is shared with other add-ons, so it stays.
+# Batocera 44+), the Android and iOS systems from EmulationStation, the F1 >
+# Applications entry, the controller mappings, the android and ios settings
+# the installer added to batocera.conf, and the log.
+# Games in /userdata/roms/android and /userdata/roms/ios, and their data in
+# /userdata/saves/android and /userdata/saves/ios, are kept. The BUA Python hook is shared with other add-ons, so it stays.
 
 APP_NAME="Lunaria"
 
 install_dir="/userdata/system/add-ons/lunaria"
-es_systems="/userdata/system/configs/emulationstation/es_systems_android.cfg"
+es_config_dir="/userdata/system/configs/emulationstation"
 batocera_conf="/userdata/system/batocera.conf"
 log_file="/userdata/system/logs/lunaria.log"
 config_dir="/userdata/system/configs/lunaria"
@@ -22,7 +22,8 @@ echo "Removing ${APP_NAME}..."
 pkill -f "${install_dir}/lunari[a]( |$)" >/dev/null 2>&1
 
 rm -rf "${install_dir:?}"
-rm -f "${es_systems}" "${log_file}" /userdata/system/configs/evmapy/android.keys
+rm -f "${es_config_dir}/es_systems_android.cfg" "${es_config_dir}/es_systems_ios.cfg" "${log_file}" \
+      /userdata/system/configs/evmapy/android.keys /userdata/system/configs/evmapy/ios.keys
 
 # F1 > Applications entry and its restore at boot
 rm -f /usr/share/applications/Lunaria.desktop
@@ -42,9 +43,9 @@ rm -rf /userdata/system/.local/lib/python3*/site-packages/batocera_launch_lunari
        /userdata/system/.local/lib/python3*/site-packages/batocera_launch_lunaria-*.dist-info
 
 if [ -f "${batocera_conf}" ]; then
-    sed -i '/^android\.emulator=lunaria$/d; /^android\.core=lunaria$/d; /^android\.bezel=none$/d' "${batocera_conf}"
+    sed -i -E '/^(android|ios)\.emulator=lunaria$/d; /^(android|ios)\.core=lunaria$/d; /^(android|ios)\.bezel=none$/d' "${batocera_conf}"
 fi
 
-echo "${APP_NAME} has been removed. Games in /userdata/roms/android and their data in /userdata/saves/android were kept."
+echo "${APP_NAME} has been removed. Games in /userdata/roms/android and /userdata/roms/ios, and their data in /userdata/saves, were kept."
 
 killall -9 emulationstation

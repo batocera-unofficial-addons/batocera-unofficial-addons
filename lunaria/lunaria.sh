@@ -1,12 +1,13 @@
 #!/bin/bash
-# Installer for Lunaria, an Android translation layer that runs Android games
-# (.apk, .xapk, .apks, .apkm, .aab) on Linux.
+# Installer for Lunaria, a translation layer that runs Android games (.apk,
+# .xapk, .apks, .apkm, .aab) and iOS games (.ipa) on Linux.
 # Installs the latest official Linux build to /userdata/system/add-ons/lunaria
-# and adds an Android system to EmulationStation (Hotkey+Start exits).
+# and adds Android and iOS systems to EmulationStation (Hotkey+Start exits).
 # Lunaria's own launcher window (installed apps, settings) opens from the
 # "Lunaria Launcher" entry in the Android list and from F1 > Applications.
-# Games go in /userdata/roms/android; their data is kept in
-# /userdata/saves/android.
+# Android games go in /userdata/roms/android and iOS games in
+# /userdata/roms/ios; their data is kept in /userdata/saves/android and
+# /userdata/saves/ios.
 # Controller: left stick moves the touch pointer, A taps (hold to drag),
 # B is Android Back, Start is Enter, R3 (click the right stick) opens
 # Lunaria's menu. Hotkey+Start quits, even if a game has hung.
@@ -26,6 +27,7 @@ es_config_dir="/userdata/system/configs/emulationstation"
 evmapy_dir="/userdata/system/configs/evmapy"
 config_dir="/userdata/system/configs/lunaria"
 rom_dir="/userdata/roms/android"
+ios_rom_dir="/userdata/roms/ios"
 batocera_conf="/userdata/system/batocera.conf"
 work_dir="/userdata/system/.lunaria-install-tmp"
 # Python's per-user site-packages, as seen by EmulationStation (HOME=/userdata/system)
@@ -173,7 +175,7 @@ chmod +x "$install_dir/lunaria-launch.sh" "$install_dir/lunaria-exit.sh"
 wget -q --show-progress -O "$install_dir/lunaria-logo.png" "$base_url/extra/lunaria-logo.png"
 
 # Settings: start from Lunaria's sample, and keep the user's on reinstall
-mkdir -p "$config_dir" /userdata/saves/android
+mkdir -p "$config_dir" /userdata/saves/android /userdata/saves/ios
 [ -f "$config_dir/lunaria.conf" ] || cp "$install_dir/lunaria.conf.sample" "$config_dir/lunaria.conf"
 
 # Controller: Lunaria only takes keyboard and mouse, so evmapy turns the pad
@@ -182,17 +184,21 @@ mkdir -p "$config_dir" /userdata/saves/android
 mkdir -p "$evmapy_dir"
 wget -q --show-progress -O "$evmapy_dir/android.keys" "$base_url/extra/android.keys" \
     || fail "Failed to download the controller mapping."
+cp -f "$evmapy_dir/android.keys" "$evmapy_dir/ios.keys"
 
-# Download and deploy ES system
+# Download and deploy the ES systems: Android and iOS
 echo "Downloading ES config..."
 mkdir -p "$es_config_dir"
-# The ROM folder may be a link to another drive, which can be unplugged
+# The ROM folders may be links to another drive, which can be unplugged
 [ -L "$rom_dir" ] || mkdir -p "$rom_dir"
-wget -q --show-progress -O "$es_config_dir/es_systems_android.cfg" "$base_url/extra/es_systems_android.cfg" \
-    || fail "Failed to download the ES system."
-if [ "$launcher" = "batocera-launch" ]; then
-    sed -i 's|<command>emulatorlauncher |<command>batocera-launch |' "$es_config_dir/es_systems_android.cfg"
-fi
+[ -L "$ios_rom_dir" ] || mkdir -p "$ios_rom_dir"
+for system in android ios; do
+    wget -q --show-progress -O "$es_config_dir/es_systems_$system.cfg" "$base_url/extra/es_systems_$system.cfg" \
+        || fail "Failed to download the $system ES system."
+    if [ "$launcher" = "batocera-launch" ]; then
+        sed -i 's|<command>emulatorlauncher |<command>batocera-launch |' "$es_config_dir/es_systems_$system.cfg"
+    fi
+done
 
 # "Lunaria Launcher" in the Android list opens Lunaria's own launcher
 # (installed apps and settings). Done before ES restarts, so ES reads the
@@ -251,13 +257,17 @@ if ! grep -q "$restore_script" /userdata/system/custom.sh; then
 fi
 chmod +x /userdata/system/custom.sh
 
-# Batocera has no emulator for android, so set it (without this: "emulator
+# Batocera has no emulator for android or ios, so set it (without this: "emulator
 # missing"). Bezels would cover the game, so turn them off.
 set_conf android.emulator lunaria
 set_conf android.core lunaria
 set_conf android.bezel none
+set_conf ios.emulator lunaria
+set_conf ios.core lunaria
+set_conf ios.bezel none
 
 # Finish
-echo "Lunaria installation complete. Put your Android games (.apk, .xapk, .apks, .apkm, .aab) in $rom_dir."
+echo "Lunaria installation complete. Put your Android games (.apk, .xapk, .apks, .apkm, .aab) in $rom_dir"
+echo "and your iOS games (.ipa) in $ios_rom_dir."
 echo "If a game exits right away, check /userdata/system/logs/lunaria.log"
 killall -9 emulationstation
