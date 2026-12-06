@@ -133,9 +133,8 @@
       "categories": [
         "Game Utilities"
       ],
-      "install": "curl -L https://github.com/rmach89/Xbased-bato/raw/main/xbased/xbased.sh | bash",
-      "uninstall": "curl -Ls https://github.com/rmach89/Xbased-bato/raw/main/xbased/xbased_uninstall.sh | bash",
-      "logo": "https://raw.githubusercontent.com/crazyriddler/xbased/main/native/app/win/icon256.png"
+      "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/xbased/xbased.sh | bash",
+      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/xbased/xbased_uninstall.sh | bash"
     },
     {
       "name": "Bottles",
