@@ -65,6 +65,12 @@ cat << 'EOF' > /userdata/system/services/sunshine
 export $(cat /proc/1/environ | tr '\0' '\n')
 export DISPLAY=:0.0
 export HOME=/userdata/system/add-ons/sunshine
+# Start Sunshine the same way whether it's started at boot or by an install.
+# At boot there is no WAYLAND_DISPLAY; an install run from BUA on a Wayland
+# image passes ES's on, and then Sunshine's tray looks for Qt's Wayland
+# plugin, aborts, and the supervisor gives up after 5 crashes. Unsetting it
+# changes nothing on X11 images, where it's never set.
+unset WAYLAND_DISPLAY
 
 # Directories and file paths
 app_dir="/userdata/system/add-ons/sunshine"
