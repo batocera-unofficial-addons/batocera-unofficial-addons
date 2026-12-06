@@ -7185,8 +7185,15 @@ def load_updater_package() -> bool:
         files = listing.get("files") if isinstance(listing, dict) else None
         if not isinstance(files, list) or "bua_updater_overlay.py" not in files:
             raise ValueError("app/updater/files.json lists no updater")
-        for relative in files:
-            _updater_write(work, str(relative), _updater_fetch(str(relative)))
+        # Downloaded side by side: one after another they took 7-10 s,
+        # and BUA's start waited for them. The Updater itself is still
+        # loaded here, before BUA starts, so its hooks are in place for
+        # every install.
+        from concurrent.futures import ThreadPoolExecutor
+        names = [str(relative) for relative in files]
+        with ThreadPoolExecutor(max_workers=min(8, len(names))) as pool:
+            for relative, data in zip(names, pool.map(_updater_fetch, names)):
+                _updater_write(work, relative, data)
         with open(os.path.join(work, "bua_updater_overlay.py"), encoding="utf-8") as fh:
             code = compile(fh.read(), f"{UPDATER_BASE_URL}/bua_updater_overlay.py", "exec")
         UPDATER_DIR = work
