@@ -30,14 +30,14 @@ echo "Uninstalling: xbased"
 echo "========================================="
 echo ""
 
-# Stop a running game. xbased runs from the AppImage's mount, as more than one
-# process (one is named "window"), and ignores SIGTERM, so find every process
+# Stop a running game. xbased runs from the AppImage's mount, its processes
+# rename themselves ("window"), and it ignores SIGTERM, so find every process
 # whose program is the AppImage's usr/bin/xbased and kill it the way
 # Batocera's hotkey exit does (kill -9).
 pkill -f "$install_dir/xbased.AppImage" 2>/dev/null
 for exe in /proc/[0-9]*/exe; do
     case "$(readlink "$exe" 2>/dev/null)" in
-        */usr/bin/xbased) p=${exe#/proc/}; kill -9 "${p%/exe}" 2>/dev/null ;;
+        */usr/bin/xbased|*"/usr/bin/xbased (deleted)") p=${exe#/proc/}; kill -9 "${p%/exe}" 2>/dev/null ;;
     esac
 done
 
@@ -60,7 +60,7 @@ try:
             stock = {e.get('name') for e in s.iter('emulator')}
 except (OSError, ET.ParseError):
     pass
-tree = ET.parse(target)
+tree = ET.parse(target, ET.XMLParser(target=ET.TreeBuilder(insert_comments=True)))
 root = tree.getroot()
 for system in root.iter('system'):
     if system.findtext('name') != 'xbox':
@@ -97,9 +97,13 @@ rm -f "$es_config_dir/es_features_xbased.cfg"
 rm -rf /userdata/system/.local/lib/python3*/site-packages/batocera_launch_xbased \
        /userdata/system/.local/lib/python3*/site-packages/batocera_launch_xbased-*.dist-info
 
-# Games set to xbased go back to Batocera's default emulator
-[ -f /userdata/system/batocera.conf ] && \
+# Games set to xbased go back to Batocera's default emulator. xbased's own
+# options (xbox.xbased_*, per system or game) are settings, kept like saves
+# unless --purge.
+if [ -f /userdata/system/batocera.conf ]; then
     sed -i -E '/^xbox(\["[^"]*"\])?\.(emulator|core)=xbased$/d' /userdata/system/batocera.conf
+    [ $purge = 1 ] && sed -i -E '/^xbox(\["[^"]*"\])?\.xbased_[a-z]+=/d' /userdata/system/batocera.conf
+fi
 
 # Desktop entries and their boot-time restore
 rm -f /usr/share/applications/xbased.desktop /usr/share/applications/xbased-uninstall.desktop \
