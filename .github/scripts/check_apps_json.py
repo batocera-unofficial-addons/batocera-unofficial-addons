@@ -34,19 +34,7 @@ NO_CATEGORY = {"Custom Wine"}
 # this list: write the uninstaller (or fix the "uninstall" entry). Once an app
 # here has a working one, or leaves the app list, its entry is ignored, so
 # stale entries never fail the check; tidy them up whenever convenient.
-KNOWN_MISSING_UNINSTALL = {
-    "app/apps_x86.json": {
-        # Only an uninstaller for an older installer exists
-        "Minecraft",
-        "Steam",
-    },
-    "app/apps_arm64.json": {
-        # Points at an -arm64 name; the add-on's uninstaller has another name
-        "Amazon Luna",
-        "Greenlight",
-        "Sunshine",
-    },
-}
+KNOWN_MISSING_UNINSTALL: dict[str, set[str]] = {}
 
 # A script in this repo, in any of the URL forms the app lists use
 REPO_SCRIPT = re.compile(
