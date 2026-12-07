@@ -19,11 +19,20 @@ Also adds "EmulationStation" (Return to EmulationStation) to the app menu
 and, once, to the start of the taskbar: it ends the Plasma session straight
 away, like logging out without the confirmation.
 
-Root terminals (xterm, and entries that open one) are left out: anything
-running in Plasma could ask for one, or type into it, and so get root on
-Batocera. To have them anyway, create the file
-/userdata/system/configs/kdeplasma/allow-root-terminal (Plasma itself cannot:
-/userdata/system is read-only inside it).
+Terminals: Plasma's Konsole is a shell in the container (Arch Linux, as the
+plasma user), where Batocera's commands do not exist. So, as on the other
+desktops, Batocera's own root terminal is there too:
+  - "Batocera Terminal" (F1's xterm) in the Batocera menu and, once, pinned
+    next to the EmulationStation button.
+  - Konsole's "Batocera (root)" profile: a root shell on Batocera over SSH
+    (asks for Batocera's root password).
+  - Konsole's own shell says what it is, and points there when a Batocera
+    command is typed in it.
+A root terminal lets anything running in Plasma ask for one and so get root
+on Batocera, as F1's file manager allows. To leave Batocera Terminal (and the
+F1 apps that open a terminal) out, create the file
+/userdata/system/configs/kdeplasma/no-root-terminal (from Batocera's side:
+/userdata/system is read-only inside Plasma).
 
 Runs with Batocera's python, from kdeplasma-launch.sh.
 """
@@ -52,9 +61,22 @@ ES_LOGOS = ["/usr/share/emulationstation/resources/services/logo-tri.png"]
 ES_ICON = ".local/share/icons/batocera-emulationstation.png"
 ES_PINNED = ".config/kdeplasma-es-button-pinned"
 ES_AUTOSTART = ".config/autostart/kdeplasma-pin-es-button.desktop"
+# "Batocera Terminal": F1's xterm, its own entry (not in the Batocera folder)
+# so it can be pinned next to the EmulationStation button, once
+TERM_APP = "xterm.desktop"
+TERM_DESKTOP = "batocera-terminal.desktop"
+TERM_PINNED = ".config/kdeplasma-terminal-button-pinned"
+# Konsole: the "Batocera (root)" profile and its command (in the container),
+# and the note in Konsole's own shell
+ROOT_SHELL = "/usr/local/bin/batocera-shell"
+KONSOLE_PROFILE = ".local/share/konsole/Batocera.profile"
+KONSOLE_DESKTOP = "batocera-konsole.desktop"
+BASHRC = ".bashrc"
+BASHRC_START = "# BUA kdeplasma: start"
+BASHRC_END = "# BUA kdeplasma: end"
 # Batocera side: tool wrappers for the apps started here
 HOST_BIN = "/run/kdeplasma-hostbin"
-ALLOW_ROOT_TERMINAL = "/userdata/system/configs/kdeplasma/allow-root-terminal"
+NO_ROOT_TERMINAL = "/userdata/system/configs/kdeplasma/no-root-terminal"
 TERMINALS = {"xterm", "uxterm", "urxvt", "rxvt", "lxterminal", "xfce4-terminal",
              "konsole", "gnome-terminal", "alacritty", "kitty", "foot", "st"}
 
@@ -87,9 +109,13 @@ def read_entry(path):
         return None
     if entry.get("Type", "Application") != "Application" or not entry.get("Exec"):
         return None
-    if opens_root_terminal(os.path.basename(path), entry) and not os.path.exists(ALLOW_ROOT_TERMINAL):
+    if opens_root_terminal(os.path.basename(path), entry) and not root_terminal_allowed():
         return None
     return entry
+
+
+def root_terminal_allowed():
+    return not os.path.exists(NO_ROOT_TERMINAL)
 
 
 def f1_apps():
@@ -124,12 +150,15 @@ def find_icon(icon):
     return None
 
 
-def make_menu(home):
+def make_menu(home, has_konsole):
     apps_dir = os.path.join(home, ".local/share/applications/batocera")
     icons_dir = os.path.join(home, ".local/share/icons/batocera-apps")
     for d in (apps_dir, icons_dir):
         shutil.rmtree(d, ignore_errors=True)
         os.makedirs(d)
+    terminal = os.path.join(home, ".local/share/applications", TERM_DESKTOP)
+    if os.path.exists(terminal):
+        os.unlink(terminal)  # rebuilt below if xterm is still allowed
     for desktop, entry in f1_apps().items():
         app_id = desktop[:-len(".desktop")]
         icon = entry.get("Icon", "application-x-executable")
@@ -138,12 +167,29 @@ def make_menu(home):
             ext = os.path.splitext(icon_file)[1]
             shutil.copyfile(icon_file, os.path.join(icons_dir, app_id + ext))
             icon = f"/home/plasma/.local/share/icons/batocera-apps/{app_id}{ext}"
+        if desktop == TERM_APP:
+            # Batocera Terminal: on its own, so it can be pinned to the taskbar
+            with open(terminal, "w") as f:
+                f.write("[Desktop Entry]\nType=Application\nName=Batocera Terminal\n"
+                        "GenericName=Root terminal on Batocera\n"
+                        "Comment=Batocera's own shell, as root (F1's xterm)\n"
+                        f"Icon={icon}\nExec={CLIENT} {desktop}\n"
+                        "Terminal=false\nCategories=X-Batocera;System;\n"
+                        "Keywords=xterm;terminal;shell;root;console;\n")
+            continue
         with open(os.path.join(apps_dir, desktop), "w") as f:
             f.write("[Desktop Entry]\nType=Application\n"
                     f"Name={nice_name(entry.get('Name', app_id))}\n"
                     f"Comment=Batocera (F1 > Applications)\n"
                     f"Icon={icon}\n"
                     f"Exec={CLIENT} {desktop}\n"
+                    "Terminal=false\nCategories=X-Batocera;\n")
+    if has_konsole:
+        # Konsole with its "Batocera (root)" profile, for those who prefer it
+        with open(os.path.join(apps_dir, KONSOLE_DESKTOP), "w") as f:
+            f.write("[Desktop Entry]\nType=Application\nName=Batocera Shell (Konsole)\n"
+                    "Comment=A root shell on Batocera in Konsole, over SSH (asks for Batocera's root password)\n"
+                    "Icon=utilities-terminal\nExec=konsole --profile Batocera\n"
                     "Terminal=false\nCategories=X-Batocera;\n")
 
     # A "Batocera" folder in Plasma's app menu for them
@@ -185,8 +231,12 @@ def make_es_button(home):
                 "Comment=Return to EmulationStation\n"
                 f"Icon={icon}\nExec={ES_EXIT}\nTerminal=false\n"
                 "Categories=X-Batocera;Game;\n")
+    # Pinned once each: EmulationStation, then Batocera Terminal (added
+    # later, so installs that already pinned EmulationStation get it too)
     autostart = os.path.join(home, ES_AUTOSTART)
-    if os.path.exists(os.path.join(home, ES_PINNED)):
+    terminal = os.path.join(home, ".local/share/applications", TERM_DESKTOP)
+    if os.path.exists(os.path.join(home, ES_PINNED)) and \
+            (os.path.exists(os.path.join(home, TERM_PINNED)) or not os.path.exists(terminal)):
         if os.path.exists(autostart):
             os.unlink(autostart)
         return
@@ -196,22 +246,31 @@ def make_es_button(home):
                 f"Exec={ES_PIN}\nNoDisplay=true\nX-KDE-autostart-phase=2\n")
 
 
-# Plasma script: EmulationStation first in every task manager on the
-# panels. Prints how many it changed.
-PIN_SCRIPT = """var E = "applications:%s", n = 0;
+# Plasma script: pins the launchers in PIN (a list, filled in by the pin
+# command) in every task manager on the panels, keeping ORDER: EmulationStation
+# first, Batocera Terminal right after it. Prints how many it changed.
+PIN_SCRIPT = """var ORDER = ["applications:%s", "applications:%s"], PIN = @PIN@, n = 0;
 panels().forEach(function (panel) {
     panel.widgets().forEach(function (w) {
         if (w.type != "org.kde.plasma.icontasks" && w.type != "org.kde.plasma.taskmanager") return;
         w.currentConfigGroup = ["General"];
         var l = w.readConfig("launchers", []);
         if (typeof l == "string") l = l ? l.split(",") : [];
-        l = l.filter(function (x) { return x != E; });
-        l.unshift(E);
+        l = l.filter(function (x) { return PIN.indexOf(x) < 0; });
+        ORDER.forEach(function (id, i) {
+            if (PIN.indexOf(id) < 0) return;
+            var pos = 0;
+            for (var j = i - 1; j >= 0; j--) {
+                var k = l.indexOf(ORDER[j]);
+                if (k >= 0) { pos = k + 1; break; }
+            }
+            l.splice(pos, 0, id);
+        });
         w.writeConfig("launchers", l);
         n++;
     });
 });
-print(n);""" % ES_DESKTOP
+print(n);""" % (ES_DESKTOP, TERM_DESKTOP)
 
 
 def make_es_commands(root):
@@ -226,19 +285,94 @@ def make_es_commands(root):
     os.chmod(root + ES_EXIT, 0o755)
     with open(root + ES_PIN, "w") as f:
         f.write("#!/bin/sh\n"
-                "# Pins \"EmulationStation\" at the start of Plasma's taskbar, once: run at\n"
-                "# login (autostart) until it has worked. Unpinned later, it stays unpinned.\n"
-                f'marker="$HOME/{ES_PINNED}"\n'
-                '[ -e "$marker" ] && exit 0\n'
-                f"script='{PIN_SCRIPT}'\n"
+                "# Pins \"EmulationStation\" at the start of Plasma's taskbar and \"Batocera\n"
+                "# Terminal\" after it, each once: run at login (autostart) until it has\n"
+                "# worked. Unpinned later, they stay unpinned.\n"
+                'pin=""; markers=""\n'
+                f'if [ ! -e "$HOME/{ES_PINNED}" ]; then\n'
+                f'    pin="\\"applications:{ES_DESKTOP}\\""; markers="$HOME/{ES_PINNED}"\n'
+                "fi\n"
+                f'if [ ! -e "$HOME/{TERM_PINNED}" ] && [ -e "$HOME/.local/share/applications/{TERM_DESKTOP}" ]; then\n'
+                f'    pin="${{pin:+$pin, }}\\"applications:{TERM_DESKTOP}\\""; markers="$markers $HOME/{TERM_PINNED}"\n'
+                "fi\n"
+                f'[ -z "$pin" ] && {{ rm -f "$HOME/{ES_AUTOSTART}"; exit 0; }}\n'
+                f"script=$(cat <<'EOF'\n{PIN_SCRIPT}\nEOF\n)\n"
+                'script=$(printf "%s" "$script" | sed "s|@PIN@|[$pin]|")\n'
                 "for _ in $(seq 1 30); do\n"
                 '    n=$(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$script" 2>/dev/null)\n'
                 '    if [ "${n:-0}" -gt 0 ] 2>/dev/null; then\n'
-                f'        touch "$marker"; rm -f "$HOME/{ES_AUTOSTART}"; exit 0\n'
+                f'        touch $markers; rm -f "$HOME/{ES_AUTOSTART}"; exit 0\n'
                 "    fi\n"
                 "    sleep 2\n"
                 "done\n")
     os.chmod(root + ES_PIN, 0o755)
+    with open(root + ROOT_SHELL, "w") as f:
+        f.write(ROOT_SHELL_SCRIPT)
+    os.chmod(root + ROOT_SHELL, 0o755)
+
+
+# Konsole's "Batocera (root)" profile runs this inside the container: Batocera's
+# own shell, as root, through Batocera's SSH server (same network as Plasma).
+ROOT_SHELL_SCRIPT = """#!/bin/bash
+# A root shell on Batocera itself (not Plasma's Arch Linux), over SSH.
+# Konsole's "Batocera (root)" profile and "Batocera Shell (Konsole)" run it.
+pause() { echo; read -rp "Press Enter to close." _; exit 1; }
+if ! command -v ssh >/dev/null; then
+    echo "SSH is not installed in Plasma yet: reinstall KDE Plasma Desktop from BUA."
+    echo "Batocera Terminal (in the taskbar, or Batocera in the app menu) works meanwhile."
+    pause
+fi
+mkdir -p "$HOME/.ssh"
+echo "Batocera root shell. Password: Batocera's root password (\\"linux\\" unless you changed it)."
+ssh -t -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$HOME/.ssh/known_hosts_batocera" \\
+    -o LogLevel=ERROR root@127.0.0.1
+if [ $? -eq 255 ]; then
+    echo
+    echo "Could not log in to Batocera over SSH. SSH has to be on (it is unless"
+    echo "system.ssh.enabled=0 is in batocera.conf), with the right root password."
+    echo "Batocera Terminal (in the taskbar, or Batocera in the app menu) needs neither."
+    pause
+fi
+"""
+
+# Konsole's own shell (Arch Linux, as plasma): says so when it opens, and
+# points the way when a Batocera command is typed in it
+BASHRC_BLOCK = """%s
+# Added by KDE Plasma Desktop (BUA); rewritten at every Plasma start.
+if [[ $- == *i* ]] && [ -z "$BUA_SHELL_NOTE" ]; then
+    export BUA_SHELL_NOTE=1
+    printf '\\e[2mThis is Plasma'"'"'s own Linux (Arch), as user plasma: Batocera'"'"'s commands are not here.\\n'
+    printf 'For a root shell on Batocera: Batocera Terminal in the taskbar, or Konsole > File > New Tab > Batocera (root).\\e[0m\\n'
+fi
+command_not_found_handle() {
+    case "$1" in
+        batocera-*|emulationstation|es-*|evmapy|retroarch|curl-bua|bua|shutdown|reboot|poweroff|mount|umount|fdisk|lsblk)
+            echo "$1 is not in Plasma's Linux. Run it in Batocera Terminal (taskbar) or Konsole's Batocera (root) profile." >&2 ;;
+        *)
+            echo "bash: $1: command not found" >&2 ;;
+    esac
+    return 127
+}
+%s
+""" % (BASHRC_START, BASHRC_END)
+
+
+def make_konsole(home):
+    """Konsole's "Batocera (root)" profile, and the note in its own shell.
+    Leaves the default profile as it is."""
+    profile = os.path.join(home, KONSOLE_PROFILE)
+    os.makedirs(os.path.dirname(profile), exist_ok=True)
+    with open(profile, "w") as f:
+        f.write("[General]\nName=Batocera (root)\n"
+                f"Command={ROOT_SHELL}\nIcon=utilities-terminal\n"
+                "Parent=FALLBACK/\nLocalTabTitleFormat=Batocera (root)\n"
+                "RemoteTabTitleFormat=Batocera (root)\n")
+    bashrc = os.path.join(home, BASHRC)
+    text = open(bashrc).read() if os.path.exists(bashrc) else ""
+    text = re.sub(r"\n?%s\n.*?%s\n" % (re.escape(BASHRC_START), re.escape(BASHRC_END)), "\n",
+                  text, flags=re.S).rstrip("\n")
+    with open(bashrc, "w") as f:
+        f.write((text + "\n\n" if text else "") + BASHRC_BLOCK)
 
 
 def make_client(root):
@@ -263,6 +397,10 @@ def start_app(desktop, root, log):
         return
     # Field codes (%f, %U...) are for files; F1 starts the apps without any
     args = [a for a in shlex.split(entry["Exec"]) if not re.fullmatch(r"%[a-zA-Z%]", a)]
+    if entry.get("Terminal", "").lower() == "true":
+        # A console program: in Batocera's xterm, as F1 runs it
+        args = ["xterm", "-fs", "14", "-fg", "white", "-bg", "black", "-fa", "Monospace",
+                "-en", "UTF-8", "-sb", "-rightbar", "-e"] + args
     env = dict(os.environ)
     # Show the window inside Plasma: KWin's Wayland socket and its Xwayland
     runtime = os.path.join(root, "run/user/1000")
@@ -322,6 +460,7 @@ if __name__ == "__main__":
         root = os.path.dirname(os.path.dirname(home.rstrip("/")))
         make_client(root)
         make_es_commands(root)
+        has_konsole = os.path.exists(root + "/usr/bin/konsole")
         # The menu goes in plasma's home: write it as plasma, never as root,
         # so a link a program in Plasma put there cannot redirect the writes.
         # Relative paths: plasma cannot reach its home through the add-on's
@@ -331,7 +470,8 @@ if __name__ == "__main__":
             os.setgroups([])
             os.setgid(1000)
             os.setuid(1000)
-        make_menu(".")
+        make_menu(".", has_konsole)
         make_es_button(".")
+        make_konsole(".")
     elif sys.argv[1] == "serve":
         serve(sys.argv[2], sys.argv[3])
