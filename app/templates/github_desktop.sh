@@ -107,13 +107,12 @@ fi
 EOF
 chmod +x "${APP_CONFIG_DIR}/restore_desktop_entry.sh"
 
-# Add to startup
+# Add to startup. Add the line, never overwrite custom.sh: it holds every
+# add-on's boot lines (on Batocera 43+ it links to services/custom_service).
 echo "Adding desktop entry restore script to startup..."
-cat <<EOF > "$CUSTOM_SCRIPT"
-#!/bin/bash
-# Restore $APP_NAME desktop entry at startup
-bash "${APP_CONFIG_DIR}/restore_desktop_entry.sh" &
-EOF
+RESTORE_LINE="bash \"${APP_CONFIG_DIR}/restore_desktop_entry.sh\" &"
+[ -f "$CUSTOM_SCRIPT" ] || echo "#!/bin/bash" > "$CUSTOM_SCRIPT"
+grep -qxF "$RESTORE_LINE" "$CUSTOM_SCRIPT" || echo "$RESTORE_LINE" >> "$CUSTOM_SCRIPT"
 chmod +x "$CUSTOM_SCRIPT"
 
 echo "$APP_NAME desktop entry creation complete."

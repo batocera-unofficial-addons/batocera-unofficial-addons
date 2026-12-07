@@ -103,28 +103,19 @@ fi
 EOF
 chmod +x "${APP_CONFIG_DIR}/restore_desktop_entry.sh"
 
-# Add to startup (Option C: create or append safely)
+# Add to startup: create custom.sh only when missing, then add the restore
+# call if it isn't there (custom.sh holds every add-on's boot lines)
 echo "Adding desktop entry restore script to startup..."
 
-if [ -f "$CUSTOM_SCRIPT" ]; then
-    echo "Existing custom.sh found, appending restore call if not already present..."
-    # Only append if our restore call isn't already there
-    if ! grep -q "${APP_CONFIG_DIR}/restore_desktop_entry.sh" "$CUSTOM_SCRIPT"; then
-        cat <<EOF >> "$CUSTOM_SCRIPT"
+[ -f "$CUSTOM_SCRIPT" ] || echo "#!/bin/bash" > "$CUSTOM_SCRIPT"
+if ! grep -q "${APP_CONFIG_DIR}/restore_desktop_entry.sh" "$CUSTOM_SCRIPT"; then
+    cat <<EOF >> "$CUSTOM_SCRIPT"
 
 # Restore $APP_NAME desktop entry at startup
 bash "${APP_CONFIG_DIR}/restore_desktop_entry.sh" &
 EOF
-    else
-        echo "Restore call already present in custom.sh, skipping append."
-    fi
 else
-    echo "No existing custom.sh, creating new one..."
-    cat <<EOF > "$CUSTOM_SCRIPT"
-#!/bin/bash
-# Restore $APP_NAME desktop entry at startup
-bash "${APP_CONFIG_DIR}/restore_desktop_entry.sh" &
-EOF
+    echo "Restore call already present in custom.sh, skipping append."
 fi
 
 chmod +x "$CUSTOM_SCRIPT"
