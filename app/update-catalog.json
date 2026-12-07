@@ -2694,7 +2694,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "1df474d6365b3a704b5c7454cdd5e8286b4239ee58f1db775c3a5f6966adbd18",
+      "sha256": "97e784f37537aebf0090198f01e0934111fedd30bf6362b52e124234e61de356",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -3602,7 +3602,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "f4cbd2f131e412666d5064db4f1e5476ac6f41b6379c397e55b6fa7abfaf0c07",
+      "sha256": "a441f9bdc0f3ee370b96961fe575eef7ce86b8132219ebc5d8fa9f08c820da93",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
@@ -4341,9 +4341,9 @@
         "quiverlauncher"
       ],
       "all_urls": [
-        "https://api.github.com/repos/$REPO/releases/latest",
+        "https://api.github.com/repos/$REPO/releases?per_page=30",
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/quiverlauncher/extra",
-        "https://raw.githubusercontent.com/tgeorgiadis/quiver-launcher/93b2dcbdd0a5cc8a8fb30171b4484a7f733e635c/apps/launcher/src-tauri/icons/icon.png"
+        "https://raw.githubusercontent.com/QuiverLauncher/quiver-launcher/93b2dcbdd0a5cc8a8fb30171b4484a7f733e635c/apps/launcher/src-tauri/icons/icon.png"
       ],
       "app": "Quiver Launcher",
       "candidate_app_version_strategy": "existing_version_variable",
@@ -4352,8 +4352,8 @@
       "conversion_status": "family_adapter_candidate",
       "declared_payload_sha256": {},
       "external_urls": [
-        "https://api.github.com/repos/$REPO/releases/latest",
-        "https://raw.githubusercontent.com/tgeorgiadis/quiver-launcher/93b2dcbdd0a5cc8a8fb30171b4484a7f733e635c/apps/launcher/src-tauri/icons/icon.png"
+        "https://api.github.com/repos/$REPO/releases?per_page=30",
+        "https://raw.githubusercontent.com/QuiverLauncher/quiver-launcher/93b2dcbdd0a5cc8a8fb30171b4484a7f733e635c/apps/launcher/src-tauri/icons/icon.png"
       ],
       "fetch_error": null,
       "fetch_status": "ok",
@@ -4366,7 +4366,7 @@
       "post_install_registration": "not_present",
       "referenced_scripts": [],
       "registration_adapter": null,
-      "registration_status": "not_supported",
+      "registration_status": "partial_register_only",
       "reinstall_safety": {
         "paths": [],
         "verdict": "keeps_settings"
@@ -4377,12 +4377,13 @@
         "recursive_copy",
         "move_replace"
       ],
-      "sha256": "d3ab0266bba1ef1909a3ff44458a69fa77c0ed57fb934de6e8bd48bd5697e292",
+      "sha256": "2b323c2ece9038416482da56905e4422f0e603a0d8556a7719c799d97e932822",
       "source_family": "github_release_download",
       "version_signals": [
         "browser_download_url",
         "version_variable",
-        "json_parser"
+        "json_parser",
+        "html_scrape"
       ]
     },
     {
@@ -6964,8 +6965,8 @@
       "unresolved": 1
     },
     "registration_status": {
-      "not_supported": 144,
-      "partial_register_only": 2,
+      "not_supported": 143,
+      "partial_register_only": 3,
       "supported": 2,
       "unknown": 1
     },
