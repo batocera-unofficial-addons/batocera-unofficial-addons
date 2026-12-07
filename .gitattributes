@@ -1,1 +1,2 @@
 *.sh text eol=lf
+quiverlauncher/extra/* text eol=lf

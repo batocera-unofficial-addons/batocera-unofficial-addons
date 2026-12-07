@@ -1,6 +1,6 @@
 #!/bin/bash
 # Starts Quiver Launcher and keeps the ES launchers in /userdata/roms/quiver
-# in sync with the apps installed through it.
+# in sync with the apps installed through it. Arguments go to Quiver.
 
 export $(cat /proc/1/environ | tr '\0' '\n')
 export DISPLAY=:0.0
@@ -9,6 +9,13 @@ app_dir="/userdata/system/add-ons/quiverlauncher"
 app_image="${app_dir}/quiverlauncher.AppImage"
 generator="${app_dir}/create-quiver-launchers.sh"
 log_file="/userdata/system/logs/quiverlauncher.log"
+
+# Quiver 4 keeps its library in data/ here (run-app.sh sets the same). Quiver 3
+# ignores it and keeps its library beside the AppImage, where Quiver 4 finds
+# it and offers to bring its apps over.
+export QUIVER_DATA="${app_dir}/data"
+# Quiver 4 runs Windows apps with `wine`; bin/wine finds Batocera's
+export PATH="${app_dir}/bin:${PATH}"
 
 mkdir -p "$(dirname "$log_file")"
 exec &> >(tee -a "$log_file")

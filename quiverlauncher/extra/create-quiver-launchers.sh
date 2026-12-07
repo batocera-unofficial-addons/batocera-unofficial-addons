@@ -2,6 +2,11 @@
 # Creates an EmulationStation launcher in /userdata/roms/quiver for every app
 # installed through Quiver Launcher, and removes launchers for apps that are gone.
 #
+# Quiver Launcher 4 (x86_64): reads its library in data/ (QUIVER_DATA) and
+# starts each app with run-app.sh, which asks Quiver to start it.
+# Quiver Launcher 3 (arm64 has no 4.x yet): reads apps.json beside the AppImage
+# and starts each app's program directly.
+#
 # Usage:
 #   create-quiver-launchers.sh          scan every LOOP_DELAY seconds (while Quiver runs)
 #   create-quiver-launchers.sh --once   scan once and exit
@@ -22,15 +27,16 @@ mkdir -p "$ROMS/images"
 
 scan() {
     python3 - "$QUIVER_DIR" "$ROMS" <<'PYEOF'
-import json, os, re, shutil, sys, urllib.request
+import glob, json, os, re, shutil, sys, urllib.request
 import xml.etree.ElementTree as ET
 
 quiver_dir, roms = sys.argv[1], sys.argv[2]
+data_dir = os.environ.get("QUIVER_DATA") or os.path.join(quiver_dir, "data")
 images = os.path.join(roms, "images")
 gamelist_path = os.path.join(roms, "gamelist.xml")
 MARKER = "# quiver-app: "
-# Windows apps run through Batocera's Wine, which only x86_64 Batocera has
-HAS_WINE = shutil.which("batocera-wine") is not None
+RUN_APP = os.path.join(quiver_dir, "run-app.sh")
+STOP_APP = os.path.join(quiver_dir, "stop-app.sh")
 
 def load_json(path):
     try:
@@ -39,14 +45,78 @@ def load_json(path):
     except (OSError, ValueError):
         return None
 
-settings = load_json(os.path.join(quiver_dir, "settings.json")) or {}
-library = load_json(os.path.join(quiver_dir, "apps.json"))
-if library is None:
-    print("No Quiver library yet (apps.json missing)")
-    sys.exit(0)
-apps_path = settings.get("AppsPath") or os.path.join(quiver_dir, "Apps")
+def sh_quote(s):
+    return "'" + s.replace("'", "'\\''") + "'"
 
-# Candidate rules follow Quiver's own (GameInstallationService.FindExecutableCandidates on Linux)
+def keys_json(target):
+    return json.dumps({"actions_player1": [{
+        "trigger": ["hotkey", "start"], "type": "exec",
+        "target": target, "description": "Close app"}]}, indent=4) + "\n"
+
+# ---------------------------------------------------------------------------
+# Quiver Launcher 4
+# ---------------------------------------------------------------------------
+
+def wine_available():
+    """What bin/wine (and Quiver) can run Windows apps with."""
+    found = [os.environ.get("QUIVER_WINE", ""), "/usr/bin/wine"]
+    found += glob.glob("/usr/wine/*/bin/wine") + glob.glob("/userdata/system/wine/custom/*/bin/wine")
+    return any(w and os.access(w, os.X_OK) for w in found)
+
+def apps_v4():
+    installs = load_json(os.path.join(data_dir, "installs.json"))
+    if not isinstance(installs, dict):
+        return None
+    library = load_json(os.path.join(data_dir, "library.json")) or []
+    catalog = load_json(os.path.join(data_dir, "catalog.json")) or {}
+    saved = load_json(os.path.join(data_dir, "apps-folder.json")) or {}
+    apps_folder = saved.get("path") if os.path.isabs(str(saved.get("path", ""))) else os.path.join(data_dir, "apps")
+    items = {i.get("id"): i for i in library if isinstance(i, dict) and i.get("id")}
+    if isinstance(catalog, list):
+        catalog = {c.get("id"): c for c in catalog if isinstance(c, dict)}
+    has_wine = wine_available()
+
+    apps = []
+    for app_id, install in installs.items():
+        if not isinstance(install, dict):
+            continue
+        item = items.get(app_id, {})
+        if item.get("removed"):
+            continue
+        entry = catalog.get(app_id) or {}
+        overrides = item.get("overrides") or {}
+        name = (overrides.get("name") or (item.get("custom") or {}).get("name")
+                or (item.get("local") or {}).get("name") or entry.get("name") or app_id)
+
+        # Installed: a program it names (a Windows installer's, or one the
+        # player picked) is there, or its folder is
+        program = install.get("program")
+        folder = install.get("dir") or (os.path.join(apps_folder, install["folder"]) if install.get("folder") else None)
+        if not ((program and os.path.exists(program)) or (folder and os.path.isdir(folder))):
+            continue
+        if install.get("wine") and not has_wine:
+            print(f"Skipping {name}: Windows app, and this Batocera has no Wine (x86_64 only)")
+            continue
+
+        art = entry.get("libraryArt") or {}
+        icons = [overrides.get("cover"), entry.get("artwork"), art.get("logo"), art.get("capsule")]
+        apps.append({
+            "key": app_id,
+            "name": name,
+            "launcher": f"exec {sh_quote(RUN_APP)} {sh_quote(app_id)}",
+            "keys": keys_json(STOP_APP),
+            "icon": next((u for u in icons if isinstance(u, str) and u.startswith(("http://", "https://"))), None),
+        })
+    return apps
+
+# ---------------------------------------------------------------------------
+# Quiver Launcher 3
+# ---------------------------------------------------------------------------
+
+# Windows apps run through Batocera's Wine, which only x86_64 Batocera has
+HAS_BATOCERA_WINE = shutil.which("batocera-wine") is not None
+
+# Candidate rules follow Quiver 3's own (GameInstallationService.FindExecutableCandidates on Linux)
 NATIVE_EXT = (".appimage", ".x86_64", ".arm64", ".aarch64")
 NOT_NATIVE = NATIVE_EXT + (".txt", ".dll", ".so", ".json", ".sh", ".exe")
 METADATA = {"version.txt", "installed-build.txt", "lastplayed.txt", "selected_executable.txt",
@@ -100,6 +170,49 @@ def find_executable(game_path):
             return None, f"{len(found)} executables found; choose one in Quiver"
     return None, "no executable found"
 
+def folder_pattern(folder):
+    """pkill -f pattern for any process started from the folder. An AppImage
+    runs its program as a separate process, so killing the AppImage alone
+    leaves the app open. The [/] keeps the pattern from matching the shell
+    that runs pkill."""
+    escaped = re.sub(r"([.^$*+?()\[\]{}|\\])", r"\\\1", folder.rstrip("/") + "/")
+    return "[/]" + escaped[1:] if escaped.startswith("/") else escaped
+
+def apps_v3():
+    library = load_json(os.path.join(quiver_dir, "apps.json"))
+    if library is None:
+        return None
+    settings = load_json(os.path.join(quiver_dir, "settings.json")) or {}
+    apps_path = settings.get("AppsPath") or os.path.join(quiver_dir, "Apps")
+
+    apps = []
+    for app in library.get("apps", []):
+        name, folder = app.get("name"), app.get("folderName")
+        if not name or not folder:
+            continue
+        game_path = app.get("installPath") or os.path.join(apps_path, folder)
+        if not os.path.isdir(game_path):
+            continue  # not installed
+        exe, why = find_executable(game_path)
+        if exe and exe.lower().endswith(".exe") and not HAS_BATOCERA_WINE:
+            exe, why = None, "Windows app, and this Batocera has no Wine (x86_64 only)"
+        if not exe:
+            print(f"Skipping {name}: {why}")
+            continue
+        q = sh_quote(exe)
+        if exe.lower().endswith(".exe"):
+            run, stop = f"batocera-wine windows play {q}", "batocera-wine windows stop"
+        else:
+            run = f"cd {sh_quote(os.path.dirname(exe))} && exec {q}"
+            stop = "pkill -f " + sh_quote(folder_pattern(game_path))
+        apps.append({"key": folder, "name": name, "launcher": run,
+                     "keys": keys_json(stop), "icon": app.get("appIconUrl")})
+    return apps
+
+# ---------------------------------------------------------------------------
+# Launchers, images and gamelist
+# ---------------------------------------------------------------------------
+
 def to_png(data):
     """PNG bytes for a PNG, or the largest PNG frame of an ICO; None otherwise."""
     if data[:8] == b"\x89PNG\r\n\x1a\n":
@@ -123,38 +236,6 @@ def slug(name):
     s = re.sub(r"[^A-Za-z0-9._ -]+", "", name).strip().replace(" ", "_")
     return s or "app"
 
-def sh_quote(s):
-    return "'" + s.replace("'", "'\\''") + "'"
-
-def launcher_text(folder, exe):
-    q = sh_quote(exe)
-    if exe.lower().endswith(".exe"):
-        run = f"batocera-wine windows play {q}"
-    else:
-        run = f"cd {sh_quote(os.path.dirname(exe))} && exec {q}"
-    return f"""#!/bin/bash
-{MARKER}{folder}
-export DISPLAY=:0.0
-{run}
-"""
-
-def folder_pattern(folder):
-    """pkill -f pattern for any process started from the folder. An AppImage
-    runs its program as a separate process, so killing the AppImage alone
-    leaves the app open. The [/] keeps the pattern from matching the shell
-    that runs pkill."""
-    escaped = re.sub(r"([.^$*+?()\[\]{}|\\])", r"\\\1", folder.rstrip("/") + "/")
-    return "[/]" + escaped[1:] if escaped.startswith("/") else escaped
-
-def keys_text(exe, game_path):
-    if exe.lower().endswith(".exe"):
-        target = "batocera-wine windows stop"
-    else:
-        target = "pkill -f " + sh_quote(folder_pattern(game_path))
-    return json.dumps({"actions_player1": [{
-        "trigger": ["hotkey", "start"], "type": "exec",
-        "target": target, "description": "Close app"}]}, indent=4) + "\n"
-
 def write_if_changed(path, text, mode=None):
     try:
         with open(path) as f:
@@ -168,6 +249,34 @@ def write_if_changed(path, text, mode=None):
         os.chmod(path, mode)
     return True
 
+def fetch_image(url, base, name):
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "BUA"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            data = r.read()
+        if data[:3] == b"\xff\xd8\xff":
+            ext = ".jpg"
+        else:
+            ext, data = ".png", to_png(data)
+        if not data:
+            print(f"No image for {name}: icon is not PNG/JPEG")
+            return None
+        with open(os.path.join(images, base + ext), "wb") as f:
+            f.write(data)
+        return base + ext
+    except Exception as e:
+        print(f"No image for {name}: {e}")
+        return None
+
+# Quiver 4's library once it has apps. Until then a Quiver 3 library beside it
+# (not imported into 4 yet) keeps its launchers.
+apps = apps_v4()
+if not apps:
+    apps = apps_v3() or apps
+if apps is None:
+    print("No Quiver library yet")
+    sys.exit(0)
+
 # Load or create the gamelist
 try:
     tree = ET.parse(gamelist_path)
@@ -178,52 +287,28 @@ except (OSError, ET.ParseError):
 entries = {g.findtext("path"): g for g in gamelist.findall("game")}
 changed = False
 
-wanted = {}  # launcher file name -> folder
-for app in library.get("apps", []):
-    name, folder = app.get("name"), app.get("folderName")
-    if not name or not folder:
-        continue
-    game_path = app.get("installPath") or os.path.join(apps_path, folder)
-    if not os.path.isdir(game_path):
-        continue  # not installed
-    exe, why = find_executable(game_path)
-    if exe and exe.lower().endswith(".exe") and not HAS_WINE:
-        exe, why = None, "Windows app, and this Batocera has no Wine (x86_64 only)"
-    if not exe:
-        print(f"Skipping {name}: {why}")
-        continue
-
+wanted = {}  # launcher file name -> app key
+for app in sorted(apps, key=lambda a: a["name"].lower()):
+    name = app["name"]
     base = slug(name)
+    # Two apps with the same name get their own launchers
+    n = 2
+    while base + ".sh" in wanted:
+        base = f"{slug(name)}_{n}"
+        n += 1
     sh_name = base + ".sh"
-    wanted[sh_name] = folder
+    wanted[sh_name] = app["key"]
     sh_path = os.path.join(roms, sh_name)
-    if write_if_changed(sh_path, launcher_text(folder, exe), 0o755):
-        print(f"Launcher for {name}: {exe}")
-    write_if_changed(sh_path + ".keys", keys_text(exe, game_path))
+    text = f"#!/bin/bash\n{MARKER}{app['key']}\nexport DISPLAY=:0.0\n{app['launcher']}\n"
+    if write_if_changed(sh_path, text, 0o755):
+        print(f"Launcher for {name}")
+    write_if_changed(sh_path + ".keys", app["keys"])
 
-    # Image from the app's icon URL, downloaded once
-    image = None
-    for ext in (".png", ".jpg"):
-        if os.path.isfile(os.path.join(images, base + ext)):
-            image = base + ext
-    url = app.get("appIconUrl")
-    if not image and url:
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "BUA"})
-            with urllib.request.urlopen(req, timeout=15) as r:
-                data = r.read()
-            if data[:3] == b"\xff\xd8\xff":
-                ext = ".jpg"
-            else:
-                ext, data = ".png", to_png(data)
-            if data:
-                with open(os.path.join(images, base + ext), "wb") as f:
-                    f.write(data)
-                image = base + ext
-            else:
-                print(f"No image for {name}: icon is not PNG/JPEG")
-        except Exception as e:
-            print(f"No image for {name}: {e}")
+    # Image from the app's icon, downloaded once
+    image = next((base + ext for ext in (".png", ".jpg")
+                  if os.path.isfile(os.path.join(images, base + ext))), None)
+    if not image and app.get("icon"):
+        image = fetch_image(app["icon"], base, name)
 
     # Gamelist entry
     path = "./" + sh_name
