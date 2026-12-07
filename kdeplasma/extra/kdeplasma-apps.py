@@ -31,8 +31,7 @@ desktops, Batocera's own root terminal is there too:
 A root terminal lets anything running in Plasma ask for one and so get root
 on Batocera, as F1's file manager allows. To leave Batocera Terminal (and the
 F1 apps that open a terminal) out, create the file
-/userdata/system/configs/kdeplasma/no-root-terminal (from Batocera's side:
-/userdata/system is read-only inside Plasma).
+/userdata/system/configs/kdeplasma/no-root-terminal.
 
 Runs with Batocera's python, from kdeplasma-launch.sh.
 """
