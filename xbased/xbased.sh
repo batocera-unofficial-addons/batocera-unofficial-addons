@@ -110,15 +110,21 @@ if [ ! -e /dev/fuse ] || ! { command -v fusermount >/dev/null || command -v fuse
     export APPIMAGE_EXTRACT_AND_RUN=1
 fi
 export SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1
+# Controllers as EmulationStation and Batocera's other SDL emulators see them:
+# with SDL's own Xbox/PlayStation drivers, a Bluetooth Xbox controller could
+# be taken by SDL's Xbox driver and then be missing in xbased.
+export SDL_JOYSTICK_HIDAPI=0
 cd "$data_dir" || exit 1
 
 /userdata/system/add-ons/xbased/xbased.AppImage "$@"
 rc=$?
 
+# By its program, not its name: xbased's processes rename themselves
+# ("window" on Batocera 44), and the AppImage's mount may be gone already.
 game_running() {
-    local p
-    for p in $(pgrep -x xbased 2>/dev/null); do
-        case "$(readlink "/proc/$p/exe" 2>/dev/null)" in */usr/bin/xbased) return 0 ;; esac
+    local exe
+    for exe in /proc/[0-9]*/exe; do
+        case "$(readlink "$exe" 2>/dev/null)" in */usr/bin/xbased|*"/usr/bin/xbased (deleted)") return 0 ;; esac
     done
     return 1
 }
@@ -157,52 +163,93 @@ fi
 
 # xbox system: Batocera's emulators plus xbased, and .xiso/.chd added to the
 # extensions (.chd for xbased only). If another add-on (or the user) already
-# has an es_systems_xbox.cfg, xbased is added to that one.
+# has an es_systems_xbox.cfg, xbased is added to that one, keeping its comments.
+# The same script runs at every boot ("sync") to add extensions that
+# Batocera's own xbox system has gained since (after a Batocera update), as
+# the extension list here replaces Batocera's.
 echo "Adding $APPNAME to the Xbox emulators..."
-python3 - "$system_es_systems" "$es_systems" "$es_state" <<'PY' || fail "Failed to add $APPNAME to $es_systems."
+cat <<'PY' > "$install_dir/es_xbox.py"
 import json, os, sys, xml.etree.ElementTree as ET
-stock_file, target, state_file = sys.argv[1:4]
-stock = next(s for s in ET.parse(stock_file).getroot().iter('system') if s.findtext('name') == 'xbox')
-state = {}
-if os.path.exists(target):
-    tree = ET.parse(target)
-else:
-    tree = ET.ElementTree(ET.Element('systemList'))
-    state['created'] = True
-root = tree.getroot()
-system = next((s for s in root.iter('system') if s.findtext('name') == 'xbox'), None)
-if system is None:
-    system = ET.SubElement(root, 'system')
-    ET.SubElement(system, 'name').text = 'xbox'
-emulators = system.find('emulators')
-if emulators is None:
-    emulators = ET.SubElement(system, 'emulators')
-    for emu in stock.find('emulators'):
-        emulators.append(emu)
-for emu in list(emulators.findall('emulator')):
-    if emu.get('name') == 'xbased':
-        emulators.remove(emu)
-        continue
-    for core in emu.iter('core'):
-        bad = (core.get('incompatible_extensions') or '').split()
-        if '.chd' not in bad:
-            core.set('incompatible_extensions', ' '.join(bad + ['.chd']))
-xb = ET.SubElement(emulators, 'emulator', name='xbased')
-ET.SubElement(ET.SubElement(xb, 'cores'), 'core', default='false').text = 'xbased'
-ext = system.find('extension')
-if ext is None:
-    ext = ET.Element('extension')
-    ext.text = stock.findtext('extension') or '.iso .squashfs'
-    system.insert(1, ext)
-    state['extension'] = True
-exts = (ext.text or '').split()
-ext.text = ' '.join(exts + [e for e in ('.xiso', '.chd') if e not in exts])
-ET.indent(tree, space='  ')
-tree.write(target, encoding='UTF-8', xml_declaration=True)
-if not os.path.exists(state_file):     # a reinstall keeps what the first install found
-    with open(state_file, 'w') as f:
-        json.dump(state, f)
+STOCK = '/usr/share/emulationstation/es_systems.cfg'
+ADDED = ['.xiso', '.chd']
+
+def parse(path):
+    return ET.parse(path, ET.XMLParser(target=ET.TreeBuilder(insert_comments=True)))
+
+def xbox(root):
+    return next((s for s in root.iter('system') if s.findtext('name') == 'xbox'), None)
+
+def merged(current, stock):
+    exts = current.split()
+    return ' '.join(exts + [e for e in stock.split() + ADDED if e not in exts])
+
+def install(target, state_file):
+    stock = xbox(ET.parse(STOCK).getroot())
+    state = {}
+    if os.path.exists(target):
+        tree = parse(target)
+    else:
+        tree = ET.ElementTree(ET.Element('systemList'))
+        state['created'] = True
+    root = tree.getroot()
+    system = xbox(root)
+    if system is None:
+        system = ET.SubElement(root, 'system')
+        ET.SubElement(system, 'name').text = 'xbox'
+    emulators = system.find('emulators')
+    if emulators is None:
+        emulators = ET.SubElement(system, 'emulators')
+        for emu in stock.find('emulators'):
+            emulators.append(emu)
+    for emu in list(emulators.findall('emulator')):
+        if emu.get('name') == 'xbased':
+            emulators.remove(emu)
+            continue
+        for core in emu.iter('core'):
+            bad = (core.get('incompatible_extensions') or '').split()
+            if '.chd' not in bad:
+                core.set('incompatible_extensions', ' '.join(bad + ['.chd']))
+    xb = ET.SubElement(emulators, 'emulator', name='xbased')
+    ET.SubElement(ET.SubElement(xb, 'cores'), 'core', default='false').text = 'xbased'
+    ext = system.find('extension')
+    if ext is None:
+        ext = ET.Element('extension')
+        ext.text = ''
+        system.insert(1, ext)
+        state['extension'] = True
+    ext.text = merged(ext.text or '', stock.findtext('extension') or '.iso .squashfs')
+    ET.indent(tree, space='  ')
+    tree.write(target, encoding='UTF-8', xml_declaration=True)
+    if not os.path.exists(state_file):     # a reinstall keeps what the first install found
+        with open(state_file, 'w') as f:
+            json.dump(state, f)
+
+def sync(target):
+    """Exit 2 when the file changed (EmulationStation must restart to see it)."""
+    try:
+        tree = parse(target)
+        stock = xbox(ET.parse(STOCK).getroot())
+    except (OSError, ET.ParseError):
+        return 0
+    system = xbox(tree.getroot())
+    ext = system.find('extension') if system is not None else None
+    if ext is None or stock is None:
+        return 0
+    new = merged(ext.text or '', stock.findtext('extension') or '')
+    if new == (ext.text or '').strip():
+        return 0
+    ext.text = new
+    tree.write(target, encoding='UTF-8', xml_declaration=True)
+    return 2
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'install':
+        install(sys.argv[2], sys.argv[3])
+    elif sys.argv[1] == 'sync':
+        sys.exit(sync(sys.argv[2]))
 PY
+python3 "$install_dir/es_xbox.py" install "$es_systems" "$es_state" \
+    || fail "Failed to add $APPNAME to $es_systems."
 
 # ES options for xbased (resolution, aspect ratio, upscaling...), saved in
 # batocera.conf as xbox.xbased_<option> and passed to xbased as <option>=<value>
@@ -237,6 +284,10 @@ chmod +x "$persistent_desktop"
 cp -f "$persistent_desktop" /usr/share/applications/xbased.desktop
 chmod +x /usr/share/applications/xbased.desktop
 
+# At boot (custom.sh, which runs after EmulationStation has started): the F1
+# entry, and the xbox extensions synced with Batocera's (see es_xbox.py).
+# ES only reads es_systems at start, so it restarts if they changed, which
+# happens once after a Batocera update, and never while a game runs.
 restore_script="$data_dir/restore_desktop_entry.sh"
 cat <<RESTORE > "$restore_script"
 #!/bin/bash
@@ -246,6 +297,12 @@ for name in xbased; do
         chmod +x "/usr/share/applications/\$name.desktop"
     fi
 done
+if [ -f "$install_dir/es_xbox.py" ]; then
+    python3 "$install_dir/es_xbox.py" sync "$es_systems" >/dev/null 2>&1
+    if [ \$? -eq 2 ] && ! pgrep -f "emulatorlauncher|batocera-launch" >/dev/null; then
+        killall -9 emulationstation 2>/dev/null
+    fi
+fi
 RESTORE
 chmod +x "$restore_script"
 touch /userdata/system/custom.sh
