@@ -156,7 +156,7 @@
    "PrismLauncher/PrismLauncher"
   ],
   "Quiver Launcher": [
-   "tgeorgiadis/quiver-launcher"
+   "QuiverLauncher/quiver-launcher"
   ],
   "Raspberry Pi Imager": [
    "raspberrypi/rpi-imager"
@@ -464,6 +464,13 @@
    "prerelease": false,
    "published_at": "2026-12-06T14:39:16Z",
    "tag": "v1.17.0"
+  },
+  "QuiverLauncher/quiver-launcher": {
+   "assets_updated_at": "2026-12-06T12:19:38Z",
+   "id": 471102787,
+   "prerelease": false,
+   "published_at": "2026-12-06T12:27:38Z",
+   "tag": "v4.2.1"
   },
   "SunshineStream/Sunshine": {
    "assets_updated_at": "2026-09-15T02:06:05Z",
@@ -1055,13 +1062,6 @@
    "prerelease": false,
    "published_at": "2025-10-20T16:48:01Z",
    "tag": "1.5"
-  },
-  "tgeorgiadis/quiver-launcher": {
-   "assets_updated_at": "2026-12-06T12:19:38Z",
-   "id": 471102787,
-   "prerelease": false,
-   "published_at": "2026-12-06T12:27:38Z",
-   "tag": "v4.2.1"
   },
   "thenotoriousfox/riverhorse": {
    "assets_updated_at": "2026-12-04T07:10:57Z",
