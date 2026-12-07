@@ -4061,6 +4061,10 @@ class WineSelectionScreen(BaseScreen):
             filter_clause = f'| select(.name | contains("{filter_str}"))'
         else:
             filter_clause = ''
+        # GE-Proton 11+ ships an x86_64 and an aarch64 tarball (older releases
+        # one, without an architecture in its name): never the ARM one here.
+        # contains, not test: Batocera's jq has no regex support.
+        filter_clause += ' | select((.name | contains("aarch64") or contains("arm64")) | not)'
 
         # Create inline installation script
         # Build the jq filter with proper escaping
