@@ -10,7 +10,8 @@ create the file only when it is missing:
     grep -qxF "$LINE" "$CUSTOM_SH" || echo "$LINE" >> "$CUSTOM_SH"
 
 Writing back a filtered copy (grep -v ... > file.tmp; cat file.tmp > file),
-as uninstallers remove their own line, is allowed.
+as uninstallers remove their own line, is allowed. sed -i is not: it renames
+a new file over custom.sh, which replaces the link with a copy.
 """
 import re
 import subprocess
@@ -36,10 +37,19 @@ def problems(path: str, text: str) -> list[str]:
     ]
     guard = re.compile(r"\[\[?\s+-[ef]\s+" + target + r"\s+\]\]?\s*\|\|")
     rewrite = re.compile(r"\bcat\s+[\"']?[^\s\"']*tmp", re.IGNORECASE)
+    # sed -i / perl -i write a new file and rename it over custom.sh, which
+    # turns the link into a separate copy (the handler only repairs that at
+    # the next boot)
+    in_place = re.compile(r"\b(?:sed|perl)\s+(?:-\S+\s+)*-[a-zA-Z]*i\S*\s.*\s" + target)
     found = []
     for no, line in enumerate(lines, 1):
         code = line.strip()
         if not code or code.startswith("#"):
+            continue
+        if in_place.search(code):
+            found.append(f"{path}:{no}: edits custom.sh with sed -i, which replaces the link to "
+                         f"custom_service with a copy; write the result back in place instead "
+                         f"(sed ... file > file.tmp && cat file.tmp > file): {code}")
             continue
         if not any(w.search(code) for w in writes):
             continue

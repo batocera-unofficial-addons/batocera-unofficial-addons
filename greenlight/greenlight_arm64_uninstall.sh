@@ -25,7 +25,8 @@ main() {
     rm -rf "${APP_DIR:?}"
     rm -f /usr/share/applications/greenlight.desktop
     if [ -f /userdata/system/custom.sh ]; then
-        sed -i "\|^${STARTUP}\$|d" /userdata/system/custom.sh
+        # Written back in place, not with sed -i: custom.sh may be a link to custom_service
+        sed "\|^${STARTUP}\$|d" /userdata/system/custom.sh > /userdata/system/custom.sh.tmp && cat /userdata/system/custom.sh.tmp > /userdata/system/custom.sh; rm -f /userdata/system/custom.sh.tmp
     fi
 
     rm -f "${PORT_SCRIPT}" "${PORT_SCRIPT}.keys" "${PORTS_DIR}/images/greenlight.png"

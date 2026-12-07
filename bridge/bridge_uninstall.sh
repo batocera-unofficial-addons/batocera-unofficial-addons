@@ -20,7 +20,8 @@ main() {
     echo "Removing ${APPNAME}..."
 
     if [ -f "${CUSTOM_SCRIPT}" ]; then
-        sed -i "\|${RESTORE_SCRIPT}|d" "${CUSTOM_SCRIPT}"
+        # Written back in place, not with sed -i: custom.sh may be a link to custom_service
+        sed "\|${RESTORE_SCRIPT}|d" "${CUSTOM_SCRIPT}" > "${CUSTOM_SCRIPT}.tmp" && cat "${CUSTOM_SCRIPT}.tmp" > "${CUSTOM_SCRIPT}"; rm -f "${CUSTOM_SCRIPT}.tmp"
     fi
 
     rm -f "${DESKTOP_FILE}"

@@ -25,7 +25,8 @@ main() {
     local conf_dir="/userdata/system/configs/${APP_NAME,,}"
     rm -f /usr/share/applications/QuiverLauncher.desktop "${conf_dir}/QuiverLauncher.desktop"
     if [ -f "${conf_dir}/restore_desktop_entry.sh" ]; then
-        [ -f /userdata/system/custom.sh ] && sed -i "\|${conf_dir}/restore_desktop_entry.sh|d" /userdata/system/custom.sh
+        # Written back in place, not with sed -i: custom.sh may be a link to custom_service
+        [ -f /userdata/system/custom.sh ] && { sed "\|${conf_dir}/restore_desktop_entry.sh|d" /userdata/system/custom.sh > /userdata/system/custom.sh.tmp && cat /userdata/system/custom.sh.tmp > /userdata/system/custom.sh; rm -f /userdata/system/custom.sh.tmp; }
         rm -f "${conf_dir}/restore_desktop_entry.sh"
     fi
     rmdir "${conf_dir}" 2>/dev/null

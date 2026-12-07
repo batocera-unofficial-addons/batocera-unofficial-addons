@@ -31,7 +31,8 @@ rm -rf /userdata/system/.local/lib/python3*/site-packages/batocera_launch_riverh
 rm -f /usr/share/applications/Riverhorse.desktop /userdata/system/configs/riverhorse/Riverhorse.desktop
 restore_script="/userdata/system/configs/riverhorse/restore_desktop_entry.sh"
 if [ -f "$restore_script" ]; then
-    [ -f /userdata/system/custom.sh ] && sed -i "\|$restore_script|d" /userdata/system/custom.sh
+    # Written back in place, not with sed -i: custom.sh may be a link to custom_service
+    [ -f /userdata/system/custom.sh ] && { sed "\|$restore_script|d" /userdata/system/custom.sh > /userdata/system/custom.sh.tmp && cat /userdata/system/custom.sh.tmp > /userdata/system/custom.sh; rm -f /userdata/system/custom.sh.tmp; }
     rm -f "$restore_script"
 fi
 

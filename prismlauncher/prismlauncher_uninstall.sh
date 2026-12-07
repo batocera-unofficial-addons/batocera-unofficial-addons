@@ -35,7 +35,8 @@ main() {
     rm -f "${CONFIG_DIR}/prismlauncher.desktop" "${RESTORE_SCRIPT}"
     rmdir "${CONFIG_DIR}" 2>/dev/null
     if [ -f /userdata/system/custom.sh ]; then
-        sed -i "\|${RESTORE_SCRIPT}|d" /userdata/system/custom.sh
+        # Written back in place, not with sed -i: custom.sh may be a link to custom_service
+        sed "\|${RESTORE_SCRIPT}|d" /userdata/system/custom.sh > /userdata/system/custom.sh.tmp && cat /userdata/system/custom.sh.tmp > /userdata/system/custom.sh; rm -f /userdata/system/custom.sh.tmp
     fi
 
     rm -f "${PORT_SCRIPT}" "${PORT_SCRIPT}.keys" "${PORTS_DIR}/images/PrismLauncher-logo.png"

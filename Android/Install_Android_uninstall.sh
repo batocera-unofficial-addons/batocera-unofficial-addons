@@ -147,7 +147,8 @@ main() {
     rm -f "${BACKUP_PATH}"
 
     if [ -f "${CUSTOM_SH}" ]; then
-        sed -i "\|^${RESTORE_LINE}\$|d" "${CUSTOM_SH}"
+        # Written back in place, not with sed -i: custom.sh may be a link to custom_service
+        sed "\|^${RESTORE_LINE}\$|d" "${CUSTOM_SH}" > "${CUSTOM_SH}.tmp" && cat "${CUSTOM_SH}.tmp" > "${CUSTOM_SH}"; rm -f "${CUSTOM_SH}.tmp"
     fi
     local entry
     for entry in ${DESKTOP_ENTRIES}; do
