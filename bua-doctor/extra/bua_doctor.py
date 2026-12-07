@@ -474,7 +474,7 @@ def check_service_names() -> list[Finding]:
 @check
 def check_enabled_missing() -> list[Finding]:
     # custom_service: Batocera makes it from custom.sh, and BUA's
-    # custom_service_handler moves it back at every boot (see check_custom_sh_runs)
+    # custom_service_handler links custom.sh to it (see check_custom_sh_runs)
     gone = [s for s in enabled_services() if not service_file(s) and s != "custom_service"]
     if not gone:
         return []
@@ -1007,12 +1007,21 @@ def check_old_python() -> list[Finding]:
 
 @check
 def check_custom_sh_runs() -> list[Finding]:
-    """Batocera 43+ no longer runs custom.sh (it moves it to a service once).
-    BUA's custom_service_handler runs it; the BUA menu installs the handler
-    when it is missing, but does not switch it back on once it is off."""
+    """Batocera 43+ no longer runs custom.sh: it moves it to the
+    custom_service service once and runs that. BUA's custom_service_handler
+    links custom.sh to custom_service, so both names are one file that
+    Batocera runs. The BUA menu installs the handler when it is missing or
+    old, but does not switch it back on once it is off."""
     major = batocera_major()
     lines = [l for l in read(CUSTOM_SH).splitlines() if l.strip() and not l.strip().startswith("#")]
     if major < 43 or not lines:
+        return []
+    service = f"{SERVICES}/custom_service"
+    try:
+        linked = os.readlink(P(CUSTOM_SH)) in (service, P(service))
+    except OSError:
+        linked = False
+    if linked and "custom_service" in enabled_services():
         return []
     handler = f"{SERVICES}/custom_service_handler"
     present = exists(handler)

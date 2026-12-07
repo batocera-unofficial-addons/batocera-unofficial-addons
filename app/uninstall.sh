@@ -115,14 +115,19 @@ main() {
         echo "Removing BUA anyway."
     fi
 
-    # On Batocera 43 and later, custom.sh runs at boot through BUA's
-    # custom_service_handler. Ask before removing it while custom.sh has
-    # lines that aren't BUA's.
+    # On Batocera 43 and later, Batocera runs services/custom_service at boot
+    # and BUA's custom_service_handler links custom.sh to it. Link it now, so
+    # custom.sh's lines keep running without the handler. Ask before removing
+    # an older handler that can't, while custom.sh has lines that aren't BUA's.
     local remove_handler=true
     local version others
     version="$(batocera-version 2>/dev/null | grep -oP '^\d+')"
+    if [ -f "${CUSTOM_SERVICE_HANDLER}" ] && [ "${version:-0}" -ge 43 ]; then
+        bash "${CUSTOM_SERVICE_HANDLER}" migrate >/dev/null 2>&1
+    fi
     others="$(other_custom_lines)"
-    if [ -f "${CUSTOM_SERVICE_HANDLER}" ] && [ -n "${others}" ] && [ "${version:-0}" -ge 43 ]; then
+    if [ -f "${CUSTOM_SERVICE_HANDLER}" ] && [ -n "${others}" ] && [ "${version:-0}" -ge 43 ] \
+        && [ ! -L "${CUSTOM_STARTUP}" ]; then
         local text="custom.sh runs at boot through BUA's custom_service_handler. It still has these lines:\n\n${others//$'\n'/\\n}\n\nWithout the handler they no longer run at boot. Remove the handler?"
         echo -e "${text}"
         if ask "custom_service_handler" "${text}"; then

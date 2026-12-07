@@ -1,77 +1,178 @@
 #!/bin/bash
-# Custom Service Handler
-# Service that migrates custom_service to custom.sh and runs it on every boot
-# Only runs on Batocera v43 or higher
+# BUA custom_service_handler v2
+#
+# Batocera 43 and later no longer run custom.sh. At boot and at shutdown,
+# Batocera's user services script moves custom.sh to services/custom_service
+# when custom_service doesn't exist yet, switches that service on and runs it
+# with "start" at boot and "stop" at shutdown, as it ran custom.sh before.
+#
+# BUA's add-ons add their boot lines to custom.sh, and other installers write
+# custom_service directly. This handler keeps one file for both:
+# custom_service is the real file and custom.sh a link to it, so a line
+# written to either name lands in the same file, Batocera runs it once, and
+# Batocera never moves custom.sh again.
+#
+# At each start it puts that back if something changed it:
+#   - custom.sh is a file and custom_service doesn't exist: custom.sh becomes
+#     custom_service
+#   - both are files: the lines of custom.sh that custom_service doesn't have
+#     are added to it (custom.sh is kept as custom.sh.backup.<date>); at boot
+#     those lines are run once, since Batocera only ran custom_service. When
+#     custom.sh is the newer file and has custom_service's lines, it is an
+#     edited copy of the link (sed -i, or an editor that saves a new file):
+#     it replaces custom_service, so lines removed from it stay removed
+#     (custom_service is kept as custom_service.backup.<date>)
+#   - custom_service is switched off: it is switched on (and run, at boot)
+#
+# "migrate" does the same without running anything: the BUA app and BUA's
+# uninstaller use it while Batocera is running, when the lines already ran.
 
 CUSTOM_SERVICE="/userdata/system/services/custom_service"
 CUSTOM_SH="/userdata/system/custom.sh"
+# Not in services/: Batocera would list a backup there as a service
+SERVICE_BACKUP="/userdata/system/custom_service.backup"
+
+batocera_major() {
+    batocera-version 2>/dev/null | grep -oP '^\d+'
+}
+
+# custom.sh is already the link to custom_service
+is_linked() {
+    [ -L "${CUSTOM_SH}" ] && [ "$(readlink -f "${CUSTOM_SH}")" = "$(readlink -f "${CUSTOM_SERVICE}")" ]
+}
+
+# custom.sh has a line of custom_service (besides #! and blank lines)
+shares_lines() {
+    grep -vxE '#!.*|[[:space:]]*' "${CUSTOM_SH}" \
+        | grep -qxFf <(grep -vxE '#!.*|[[:space:]]*' "${CUSTOM_SERVICE}")
+}
+
+is_enabled() {
+    batocera-settings-get system.services 2>/dev/null | tr ' ' '\n' | grep -qx custom_service
+}
+
+# Prints the parts of file $1 that file $2 doesn't have yet, so both files'
+# lines are kept and none is added twice. A part is a block between
+# "# >>> name >>>" and "# <<< name <<<" markers (skipped when $2 has its
+# start marker), or a paragraph (lines between blank lines). Lines of a plain
+# paragraph are added one by one; a paragraph with shell blocks in it (if,
+# for, case, functions, here-documents, continued lines) is added whole
+# unless $2 has every line of it, so it is never cut in half.
+missing_parts() {
+    awk '
+        FNR == NR { have[$0] = 1; next }
+        FNR == 1 && /^#!/ { next }
+        function flush(   i, all, out) {
+            if (n == 0) return
+            all = 1
+            for (i = 1; i <= n; i++) if (!(para[i] in have)) all = 0
+            if (!all) {
+                for (i = 1; i <= n; i++) {
+                    if (complex || !(para[i] in have)) { print para[i]; out = 1 }
+                    have[para[i]] = 1
+                }
+                if (out) print ""
+            }
+            n = 0; complex = 0
+        }
+        inblock {
+            if (!skipblock) print
+            if ($0 == endmark) { inblock = 0; if (!skipblock) print "" }
+            next
+        }
+        /^# >>> .* >>>$/ {
+            flush()
+            endmark = $0; sub(/^# >>> /, "# <<< ", endmark); sub(/ >>>$/, " <<<", endmark)
+            inblock = 1; skipblock = ($0 in have)
+            if (!skipblock) print
+            next
+        }
+        /^[[:space:]]*$/ { flush(); next }
+        {
+            para[++n] = $0
+            if ($0 ~ /^[[:space:]]*(if|then|else|elif|fi|for|while|until|do|done|case|esac|select|function)([[:space:];]|$)/ ||
+                $0 ~ /[{}][[:space:]]*$/ || $0 ~ /^[[:space:]]*[{}]/ || $0 ~ /\\$/ || $0 ~ /<</ || $0 ~ /;;/)
+                complex = 1
+        }
+        END { flush() }
+    ' "$2" "$1"
+}
+
+# Puts the files back to one custom_service with custom.sh linked to it.
+# $1 is "run" to run, once, lines that Batocera didn't run at this boot.
+repair() {
+    local run="$1" added=""
+
+    mkdir -p "$(dirname "${CUSTOM_SERVICE}")"
+
+    if [ -e "${CUSTOM_SH}" ] && ! is_linked; then
+        if [ -f "${CUSTOM_SERVICE}" ]; then
+            added="$(missing_parts "${CUSTOM_SH}" "${CUSTOM_SERVICE}")"
+            if [ "${CUSTOM_SH}" -nt "${CUSTOM_SERVICE}" ] && shares_lines; then
+                # An edited copy: "sed -i custom.sh" (as many uninstallers
+                # remove their line) and editors that save to a new file turn
+                # the link into a copy. Keep its removals too.
+                echo "[+] custom.sh was edited as a copy of custom_service; using it..."
+                cp "${CUSTOM_SERVICE}" "${SERVICE_BACKUP}.$(date +%Y%m%d_%H%M%S)" || return 1
+                cat "${CUSTOM_SH}" > "${CUSTOM_SERVICE}" || return 1
+            else
+                cp -L "${CUSTOM_SH}" "${CUSTOM_SH}.backup.$(date +%Y%m%d_%H%M%S)" || return 1
+                if [ -n "${added}" ]; then
+                    echo "[+] Adding the custom.sh lines that custom_service doesn't have..."
+                    printf '\n%s\n' "${added}" >> "${CUSTOM_SERVICE}" || return 1
+                fi
+            fi
+        else
+            echo "[+] Moving custom.sh to custom_service..."
+            cat "${CUSTOM_SH}" > "${CUSTOM_SERVICE}" || return 1
+        fi
+        rm -f "${CUSTOM_SH}"
+    fi
+
+    [ -f "${CUSTOM_SERVICE}" ] || return 0
+    chmod +x "${CUSTOM_SERVICE}"
+    if [ ! -e "${CUSTOM_SH}" ] && [ ! -L "${CUSTOM_SH}" ]; then
+        ln -s "${CUSTOM_SERVICE}" "${CUSTOM_SH}"
+        echo "[+] custom.sh now links to custom_service."
+    fi
+
+    if ! is_enabled; then
+        echo "[+] Switching on custom_service..."
+        batocera-services enable custom_service >/dev/null 2>&1
+        # Batocera read the services list before this, so it skipped it
+        if [ "${run}" = "run" ]; then "${CUSTOM_SERVICE}" start & fi
+    elif [ "${run}" = "run" ] && [ -n "${added}" ]; then
+        echo "[+] Running the added lines once..."
+        bash -c "${added}" bash start &
+    fi
+    return 0
+}
 
 case "$1" in
-    start)
-        # Check Batocera version
-        BATOCERA_VERSION=$(batocera-version | grep -oP '^\d+')
-
-        if [ -z "$BATOCERA_VERSION" ] || [ "$BATOCERA_VERSION" -lt 43 ]; then
-            echo "[*] Batocera version is less than 43, skipping custom.sh execution."
+    start|migrate)
+        major="$(batocera_major)"
+        if [ -z "${major}" ] || [ "${major}" -lt 43 ]; then
+            echo "[*] Batocera is older than 43 and runs custom.sh itself; nothing to do."
             exit 0
         fi
-
-        # Check if custom_service exists
-        if [ -f "$CUSTOM_SERVICE" ]; then
-            echo "[+] Custom service detected, migrating to custom.sh..."
-
-            # Backup existing custom.sh if it exists
-            if [ -f "$CUSTOM_SH" ]; then
-                echo "[*] Backing up existing custom.sh..."
-                cp "$CUSTOM_SH" "${CUSTOM_SH}.backup.$(date +%Y%m%d_%H%M%S)"
-            fi
-
-            # Move custom_service to custom.sh
-            echo "[+] Moving custom_service to custom.sh..."
-            mv "$CUSTOM_SERVICE" "$CUSTOM_SH"
-
-            # Make it executable
-            chmod +x "$CUSTOM_SH"
-
-            echo "[✓] Custom service migration complete!"
-        fi
-
-        # Run custom.sh if it exists (whether migrated or already present)
-        if [ -f "$CUSTOM_SH" ]; then
-            echo "[+] Running custom.sh..."
-            if [ -x "$CUSTOM_SH" ]; then
-                "$CUSTOM_SH" &
-            else
-                # Run with bash if not executable
-                bash "$CUSTOM_SH" &
-            fi
-            echo "[✓] Custom.sh started!"
-        else
-            echo "[*] No custom.sh found, nothing to run."
-        fi
+        if [ "$1" = "start" ]; then repair run; else repair; fi
         ;;
     stop)
-        # Nothing to stop - custom.sh scripts run in background
-        echo "[*] Custom service handler has no stop action."
         ;;
     restart)
-        $0 stop
-        $0 start
+        "$0" start
         ;;
     status)
-        if [ -f "$CUSTOM_SH" ]; then
-            echo "[*] Custom.sh exists and will run on boot."
-            exit 0
-        elif [ -f "$CUSTOM_SERVICE" ]; then
-            echo "[*] Custom service detected, will be migrated on next start."
-            exit 0
+        if is_linked && is_enabled; then
+            echo "[*] custom.sh links to custom_service, which Batocera runs at boot."
+        elif [ -e "${CUSTOM_SH}" ] || [ -e "${CUSTOM_SERVICE}" ]; then
+            echo "[*] custom.sh and custom_service are put back together at the next start."
         else
-            echo "[*] No custom service or custom.sh found."
-            exit 0
+            echo "[*] No custom.sh or custom_service."
         fi
         ;;
     *)
-        echo "Usage: $0 {start|stop|restart|status}"
+        echo "Usage: $0 {start|stop|restart|status|migrate}"
         exit 1
         ;;
 esac
