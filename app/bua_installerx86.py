@@ -6856,15 +6856,22 @@ def setup_window_rules():
     threading.Thread(target=worker, daemon=True).start()
 
 def setup_custom_service_handler():
-    """Check if custom_service_handler exists, download if missing, and enable it."""
+    """Download custom_service_handler when it is missing or older than v2,
+    switch it on and let it link custom.sh to custom_service (see the
+    handler's own comments)."""
     SERVICE_FILE = "/userdata/system/services/custom_service_handler"
     SERVICE_URL = "https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/main/app/custom_service_handler"
+    VERSION_TAG = "# BUA custom_service_handler v2"
 
     try:
-        # Check if service file already exists
+        # Already the current handler
         if os.path.exists(SERVICE_FILE):
-            print("[BUA] custom_service_handler already exists")
-            return
+            try:
+                with open(SERVICE_FILE, "r", encoding="utf-8", errors="replace") as f:
+                    if VERSION_TAG in f.read():
+                        return
+            except OSError:
+                pass
 
         print("[BUA] Downloading custom_service_handler...")
 
@@ -6885,13 +6892,14 @@ def setup_custom_service_handler():
 
         print("[BUA] custom_service_handler downloaded successfully")
 
-        # Enable and start the service
+        # Enable it, then link custom.sh to custom_service now. "migrate"
+        # runs no boot lines: they already ran at this boot.
         subprocess.run(["batocera-services", "enable", "custom_service_handler"],
                       check=False, timeout=10, capture_output=True)
-        subprocess.run(["batocera-services", "start", "custom_service_handler"],
-                      check=False, timeout=10, capture_output=True)
+        subprocess.run(["bash", SERVICE_FILE, "migrate"],
+                      check=False, timeout=30, capture_output=True)
 
-        print("[BUA] custom_service_handler enabled and started")
+        print("[BUA] custom_service_handler enabled; custom.sh linked to custom_service")
 
     except Exception as e:
         print(f"[BUA] Could not setup custom_service_handler: {e}")

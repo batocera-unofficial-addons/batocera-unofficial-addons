@@ -10,8 +10,15 @@ echo ""
 rm -f "/userdata/system/configs/lutris/Lutris.desktop"
 rm -f "/usr/share/applications/Lutris.desktop"
 
-# Clean up custom.sh entries
-sed -i '/restore_desktop_entry\.sh/d' /userdata/system/custom.sh 2>/dev/null || true
+# Remove Lutris's boot line from custom.sh (only its own: other add-ons have
+# restore_desktop_entry.sh lines too). Written back in place, not with
+# sed -i, so a custom.sh that links to custom_service stays a link.
+CUSTOM_SH="/userdata/system/custom.sh"
+if [ -f "${CUSTOM_SH}" ]; then
+    grep -vF "/userdata/system/configs/lutris/restore_desktop_entry.sh" "${CUSTOM_SH}" > "${CUSTOM_SH}.tmp"
+    cat "${CUSTOM_SH}.tmp" > "${CUSTOM_SH}"
+    rm -f "${CUSTOM_SH}.tmp"
+fi
 
 # Remove batocera.conf emulator entries
 sed -i '/^lutris\.emulator=/d; /^lutris\.core=/d' /userdata/system/batocera.conf 2>/dev/null || true
