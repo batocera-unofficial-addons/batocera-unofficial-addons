@@ -79,6 +79,14 @@ bua_remove_game() {
         [ -n "${image}" ] && rm -f "${dir}/images/${image}"
     done
 
+    # On Batocera 43 removegames removes nothing (ES answers 204 "No game
+    # removed"; fixed after 43.1), so ES still lists the game. A reload
+    # without the launcher makes ES write out what it holds and drop the
+    # game; wait for that before deleting the entry, so nothing writes it back.
+    if bua_es_lists "${system}" "${launcher}"; then
+        bua_reload_games_and_wait "${system}" "${launcher}"
+    fi
+
     # Entries name the launcher relative to the system (./Foo.sh) or, from a
     # few installers, by its full path
     if [ -f "${gamelist}" ] && grep -qF -e "./${file}<" -e ">${launcher}<" "${gamelist}"; then
@@ -176,6 +184,31 @@ bua_remove_empty_dirs() {
 
 bua_reload_games() {
     curl -s "${BUA_ES_API}/reloadgames" >/dev/null 2>&1
+    return 0
+}
+
+# bua_es_lists <system> <launcher>
+# True if EmulationStation is running and lists <launcher> (a full path) in
+# <system>.
+bua_es_lists() {
+    curl -s --max-time 5 "${BUA_ES_API}/systems/$1/games" 2>/dev/null | grep -qF "\"$2\""
+}
+
+# bua_reload_games_and_wait <system> <launcher>
+# Reloads the game lists and waits until the reload is done and ES no longer
+# lists <launcher>. While ES reloads, /systems answers an empty list. A
+# reload can take minutes when the ROMs are on a network share, so this gives
+# up after 5 minutes.
+bua_reload_games_and_wait() {
+    local waited=0
+    echo "Waiting for EmulationStation to reload its game lists..."
+    curl -s "${BUA_ES_API}/reloadgames" >/dev/null 2>&1
+    while [ "${waited}" -lt 300 ]; do
+        sleep 5
+        waited=$((waited + 5))
+        curl -s --max-time 5 "${BUA_ES_API}/systems" 2>/dev/null | grep -q '"name"' || continue
+        bua_es_lists "$1" "$2" || return 0
+    done
     return 0
 }
 
