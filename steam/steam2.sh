@@ -174,11 +174,22 @@ echo "Downloading Steam logo..."
 curl -L -o /userdata/roms/steam/images/steamlogo.jpg https://www.pcworld.com/wp-content/uploads/2025/09/Steam-logo-over-a-blurred-background-of-Steam-game-library-1.jpg
 
 echo "Adding logo to Steam entry in gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
-  -s "/gameList/game[last()]" -t elem -n "path" -v "./Steam_Big_Picture.sh" \
-  -s "/gameList/game[last()]" -t elem -n "name" -v "Steam Big Picture" \
-  -s "/gameList/game[last()]" -t elem -n "image" -v "./images/steamlogo.jpg" \
-  /userdata/roms/ports/gamelist.xml > /userdata/roms/steam/gamelist.xml.tmp && mv /userdata/roms/steam/gamelist.xml.tmp /userdata/roms/steam/gamelist.xml
+# Add the entry to the steam system's own gamelist, keeping what is already
+# in it; skip it on a reinstall, so Big Picture isn't listed twice
+steam_gamelist="/userdata/roms/steam/gamelist.xml"
+if [ ! -s "${steam_gamelist}" ]; then
+  printf '<?xml version="1.0"?>\n<gameList />\n' > "${steam_gamelist}"
+fi
+if xmlstarlet sel -t -v "//game[path='./Steam_Big_Picture.sh']" "${steam_gamelist}" 2>/dev/null | grep -q .; then
+  echo "Steam Big Picture is already in the Steam menu."
+else
+  xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+    -s "/gameList/game[last()]" -t elem -n "path" -v "./Steam_Big_Picture.sh" \
+    -s "/gameList/game[last()]" -t elem -n "name" -v "Steam Big Picture" \
+    -s "/gameList/game[last()]" -t elem -n "image" -v "./images/steamlogo.jpg" \
+    "${steam_gamelist}" > "${steam_gamelist}.tmp" && mv "${steam_gamelist}.tmp" "${steam_gamelist}"
+fi
+rm -f "${steam_gamelist}.tmp"
 
 curl http://127.0.0.1:1234/reloadgames
 

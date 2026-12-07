@@ -31,8 +31,14 @@ echo "Running the PortMaster installer..."
 unset DISPLAY
 export TERM=linux
 echo "A" | /userdata/system/add-ons/portmaster/Install.Full.PortMaster.sh
+install_rc=$?
 
-if [ $? -ne 0 ]; then
+# The installer (about 650 MB) is only needed once; a reinstall downloads it
+# again
+rm -f /userdata/system/add-ons/portmaster/Install.Full.PortMaster.sh
+rmdir /userdata/system/add-ons/portmaster 2>/dev/null
+
+if [ "${install_rc}" -ne 0 ]; then
     dialog --title "PortMaster" --msgbox "PortMaster installation failed." 8 60
     exit 1
 fi
@@ -45,11 +51,16 @@ echo "Downloading Port Master logo..."
 curl -L -o /userdata/roms/ports/images/portmasterlogo.png https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/portmaster/extra/portmasterlogo.png
 
 echo "Adding logo to Port Master entry in gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
-  -s "/gameList/game[last()]" -t elem -n "path" -v "./PortMaster.sh" \
-  -s "/gameList/game[last()]" -t elem -n "name" -v "Port Master" \
-  -s "/gameList/game[last()]" -t elem -n "image" -v "./images/portmasterlogo.png" \
-  /userdata/roms/ports/gamelist.xml > /userdata/roms/ports/gamelist.xml.tmp && mv /userdata/roms/ports/gamelist.xml.tmp /userdata/roms/ports/gamelist.xml
+# Skip the entry on a reinstall, so PortMaster isn't listed twice
+if xmlstarlet sel -t -v "//game[path='./PortMaster.sh']" /userdata/roms/ports/gamelist.xml 2>/dev/null | grep -q .; then
+  echo "PortMaster is already in the Ports menu."
+else
+  xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+    -s "/gameList/game[last()]" -t elem -n "path" -v "./PortMaster.sh" \
+    -s "/gameList/game[last()]" -t elem -n "name" -v "Port Master" \
+    -s "/gameList/game[last()]" -t elem -n "image" -v "./images/portmasterlogo.png" \
+    /userdata/roms/ports/gamelist.xml > /userdata/roms/ports/gamelist.xml.tmp && mv /userdata/roms/ports/gamelist.xml.tmp /userdata/roms/ports/gamelist.xml
+fi
 
 
 curl http://127.0.0.1:1234/reloadgames
