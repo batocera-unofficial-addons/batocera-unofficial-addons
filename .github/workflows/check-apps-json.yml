@@ -5,14 +5,18 @@ on:
     paths:
       - "app/apps_x86.json"
       - "app/apps_arm64.json"
+      - "**.sh"
       - ".github/scripts/check_apps_json.py"
+      - ".github/scripts/check_uninstallers.py"
       - ".github/workflows/check-apps-json.yml"
   push:
     branches: [main]
     paths:
       - "app/apps_x86.json"
       - "app/apps_arm64.json"
+      - "**.sh"
       - ".github/scripts/check_apps_json.py"
+      - ".github/scripts/check_uninstallers.py"
       - ".github/workflows/check-apps-json.yml"
   workflow_dispatch: {}  # allow manual runs too
 
@@ -34,3 +38,7 @@ jobs:
 
       - name: Check apps_x86.json and apps_arm64.json
         run: python .github/scripts/check_apps_json.py
+
+      - name: Check the uninstallers
+        if: ${{ !cancelled() }}
+        run: python .github/scripts/check_uninstallers.py
