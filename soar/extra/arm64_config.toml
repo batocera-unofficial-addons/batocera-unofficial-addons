@@ -33,4 +33,4 @@ signature_verification = false
 sync_interval = "3h"
 
 [profile.default]
-root_path = "/userdata/system/add-ons/soar"`
+root_path = "/userdata/system/add-ons/soar"
