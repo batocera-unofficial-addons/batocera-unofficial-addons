@@ -3,7 +3,7 @@
         {
             "trigger": ["hotkey", "start"],
             "type": "exec",
-            "target": "pkill -x QuiverLauncher",
+            "target": "pkill -f '[q]uiverlauncher[.]AppImage|/tmp/[.]mount_quiver|^QuiverLauncher'",
             "description": "Close Quiver Launcher"
         }
     ]

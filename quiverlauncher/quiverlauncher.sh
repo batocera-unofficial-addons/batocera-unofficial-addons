@@ -3,12 +3,16 @@
 # Variables to update for different apps
 APP_NAME="QuiverLauncher"
 DISPLAY_NAME="Quiver Launcher"
-REPO="tgeorgiadis/quiver-launcher"
-AMD_SUFFIX="linux-x64.AppImage"
-ARM_SUFFIX="linux-arm64.AppImage"
+REPO="QuiverLauncher/quiver-launcher"
+# Asset name endings, space-separated (Batocera's jq has no regex support).
+# Quiver 3.x named its AppImages QuiverLauncher-linux-x64.AppImage /
+# -linux-arm64.AppImage; 4.x names them QuiverLauncher_<version>_amd64.AppImage
+# and has no arm64 AppImage (yet).
+AMD_PATTERN='linux-x64.AppImage _amd64.AppImage _x86_64.AppImage'
+ARM_PATTERN='linux-arm64.AppImage _arm64.AppImage _aarch64.AppImage'
 # Quiver's official icon, linked from its repo at a fixed commit (its trademark
 # terms don't allow copying it into this repo; the file moved once already)
-LOGO_URL="https://raw.githubusercontent.com/tgeorgiadis/quiver-launcher/93b2dcbdd0a5cc8a8fb30171b4484a7f733e635c/apps/launcher/src-tauri/icons/icon.png"
+LOGO_URL="https://raw.githubusercontent.com/QuiverLauncher/quiver-launcher/93b2dcbdd0a5cc8a8fb30171b4484a7f733e635c/apps/launcher/src-tauri/icons/icon.png"
 SCRIPTS_BASE_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/quiverlauncher/extra"
 
 # -----------------------------------------------------------------------------------------------------------------
@@ -27,17 +31,22 @@ BATOCERA_CONF="/userdata/system/batocera.conf"
 echo "Detecting system architecture..."
 arch=$(uname -m)
 
+# The newest stable release that has an AppImage for this architecture (not
+# just /releases/latest: a release can drop an architecture, as 4.x did arm64)
+find_appimage() {
+    curl -sL "https://api.github.com/repos/$REPO/releases?per_page=30" | jq -r --arg ends "$1" '
+        ($ends | split(" ")) as $e
+        | first(.[] | select((.draft or .prerelease) | not)
+              | .assets[] | select(.name as $n | any($e[]; . as $x | $n | endswith($x)))
+              | .browser_download_url) // empty' 2>/dev/null
+}
+
 if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
-    appimage_url=$(curl -s https://api.github.com/repos/$REPO/releases/latest | jq -r ".assets[] | select(.name | endswith(\"$AMD_SUFFIX\")) | .browser_download_url")
+    appimage_url=$(find_appimage "$AMD_PATTERN")
 elif [ "$arch" == "aarch64" ]; then
     echo "Architecture: arm64 detected."
-    if [ -n "$ARM_SUFFIX" ]; then
-        appimage_url=$(curl -s https://api.github.com/repos/$REPO/releases/latest | jq -r ".assets[] | select(.name | endswith(\"$ARM_SUFFIX\")) | .browser_download_url")
-    else
-        dialog --title "$DISPLAY_NAME" --msgbox "No ARM64 AppImage suffix provided. Skipping download. Exiting." 8 60
-        exit 1
-    fi
+    appimage_url=$(find_appimage "$ARM_PATTERN")
 else
     dialog --title "$DISPLAY_NAME" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
     exit 1
@@ -69,8 +78,8 @@ fi
 echo "Launcher: $launcher"
 
 # Step 2: Download the AppImage
-# Quiver keeps its library (apps.json, settings.json, Apps/, Cache/) beside the
-# AppImage, so reinstalling only replaces the AppImage and keeps the library.
+# Quiver keeps its library in $APP_DIR (4.x in data/, 3.x beside the AppImage),
+# so reinstalling only replaces the AppImage and keeps the library.
 echo "Downloading $DISPLAY_NAME AppImage from $appimage_url..."
 mkdir -p "$APP_DIR"
 wget -q --show-progress -O "$APP_DIR/${APP_NAME,,}.AppImage.tmp" "$appimage_url"
@@ -85,11 +94,43 @@ mv -f "$APP_DIR/${APP_NAME,,}.AppImage.tmp" "$APP_DIR/${APP_NAME,,}.AppImage"
 chmod a+x "$APP_DIR/${APP_NAME,,}.AppImage"
 echo "$DISPLAY_NAME AppImage downloaded and marked as executable."
 
+# Which Quiver this is: 4.x keeps its library in $APP_DIR/data (QUIVER_DATA,
+# set by Launcher and run-app.sh), 3.x beside the AppImage
+release_tag=$(echo "$appimage_url" | sed -n 's#.*/releases/download/\([^/]*\)/.*#\1#p')
+quiver_major=$(echo "$release_tag" | sed -n 's/^v\{0,1\}\([0-9]*\).*/\1/p')
+echo "Quiver Launcher release: ${release_tag:-unknown}"
+
+# Tell BUA's Updater which release was installed (only when BUA runs this
+# installer with its updater package; otherwise bua_register isn't defined).
+# x86_64 only: arm64 stays on the last release with an arm64 AppImage (3.x),
+# so the Updater would keep offering the newer release it can't install.
+if [ "$arch" == "x86_64" ] && [ -n "$release_tag" ] && declare -F bua_register >/dev/null 2>&1; then
+    bua_register "$release_tag" "github_release" "${REPO%%/*}" "${REPO#*/}" "custom" "" "" "" "$release_tag"
+fi
+
 # Step 3: Default settings
 # - Start fullscreen (ES apps run without a window manager)
-# - x86_64: run Windows apps through Batocera's own Wine, like the windows system
+# - x86_64: run Windows apps through Batocera's Wine
 # Only settings that are still unset are written; Quiver fills in the rest.
 echo "Configuring $DISPLAY_NAME settings..."
+if [ "${quiver_major:-0}" -ge 4 ]; then
+python3 - "$APP_DIR/data/settings.json" "$arch" <<'PYEOF'
+import json, os, sys
+path, arch = sys.argv[1], sys.argv[2]
+os.makedirs(os.path.dirname(path), exist_ok=True)
+try:
+    with open(path, encoding="utf-8-sig") as f:
+        settings = json.load(f)
+except (OSError, ValueError):
+    # First start: fullscreen, in TV mode (made for a controller)
+    settings = {"fullscreen": True, "tvMode": "on"}
+    if arch == "x86_64":
+        # Wine (bin/wine finds Batocera's), not a Proton from a Steam install
+        settings["windowsRunner"] = {"kind": "wine"}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(settings, f, indent=2)
+PYEOF
+else
 python3 - "$APP_DIR/settings.json" "$arch" <<'PYEOF'
 import json, sys
 path, arch = sys.argv[1], sys.argv[2]
@@ -106,13 +147,21 @@ if arch == "x86_64" and not settings.get("LinuxWindowsLaunchCommand"):
 with open(path, "w", encoding="utf-8") as f:
     json.dump(settings, f, indent=2)
 PYEOF
+fi
 
 # Step 4: Download helper scripts
+# Launcher starts Quiver; run-app.sh / stop-app.sh start and close a Quiver 4
+# app from ES; bin/wine lets Quiver 4 find Batocera's Wine
 echo "Downloading $DISPLAY_NAME helper scripts..."
-mkdir -p "$LOGS_DIR"
-wget -q --show-progress -O "$APP_DIR/Launcher" "${SCRIPTS_BASE_URL}/Launcher"
-wget -q --show-progress -O "$APP_DIR/create-quiver-launchers.sh" "${SCRIPTS_BASE_URL}/create-quiver-launchers.sh"
-chmod +x "$APP_DIR/Launcher" "$APP_DIR/create-quiver-launchers.sh"
+mkdir -p "$LOGS_DIR" "$APP_DIR/bin"
+for script in Launcher create-quiver-launchers.sh run-app.sh stop-app.sh; do
+    wget -q --show-progress -O "$APP_DIR/$script" "${SCRIPTS_BASE_URL}/$script"
+    chmod +x "$APP_DIR/$script"
+done
+if [ "$arch" == "x86_64" ]; then
+    wget -q --show-progress -O "$APP_DIR/bin/wine" "${SCRIPTS_BASE_URL}/wine"
+    chmod +x "$APP_DIR/bin/wine"
+fi
 
 # Step 5: EmulationStation system
 echo "Downloading EmulationStation config..."

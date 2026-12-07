@@ -1,0 +1,34 @@
+#!/bin/bash
+# Quiver Launcher 4 runs Windows apps with `wine` from PATH. Batocera keeps its
+# Wine builds outside PATH, so Launcher and run-app.sh put this folder first
+# on PATH and this hands over to one of them.
+#
+# Set QUIVER_WINE to the full path of a wine binary to choose one yourself.
+
+self="$(readlink -f "${BASH_SOURCE[0]}")"
+
+pick() {
+    local w
+    for w in "$@"; do
+        if [ -x "$w" ] && [ "$(readlink -f "$w")" != "$self" ]; then
+            echo "$w"
+            return 0
+        fi
+    done
+    return 1
+}
+
+shopt -s nullglob
+wine=$(pick \
+    "$QUIVER_WINE" \
+    /usr/wine/wine-tkg/bin/wine \
+    /usr/wine/ge-custom/bin/wine \
+    /usr/wine/*/bin/wine \
+    /userdata/system/wine/custom/*/bin/wine \
+    /usr/bin/wine)
+
+if [ -z "$wine" ]; then
+    echo "Quiver: no Wine found in /usr/wine or /userdata/system/wine/custom." >&2
+    exit 127
+fi
+exec "$wine" "$@"
