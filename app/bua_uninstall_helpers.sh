@@ -16,7 +16,8 @@
 #   rm ...                  remove the program files (the add-on's own job:
 #                           only it knows which files are program and which
 #                           are your data)
-#   bua_remove_desktop_entry, bua_remove_boot_line, bua_remove_service
+#   bua_remove_desktop_entry, bua_remove_boot_line, bua_remove_service,
+#   bua_remove_container
 #   bua_reload_games
 #   bua_kept / bua_ask      say what was kept, or ask before deleting it
 #
@@ -134,6 +135,33 @@ bua_remove_service() {
         batocera-services disable "${name}" >/dev/null 2>&1
         rm -f "/userdata/system/services/${name}"
     fi
+    return 0
+}
+
+# bua_remove_container <container> [image]...
+# Stops and removes a Docker container, then the given images (Docker keeps
+# an image another container still uses). Leaves Docker itself and the
+# folders the container used. Returns 1 if Docker isn't running, so the
+# container couldn't be checked.
+bua_remove_container() {
+    local name="$1" image
+    shift
+    [ -n "${name}" ] || return 0
+    command -v docker >/dev/null 2>&1 || return 0
+    if ! docker info >/dev/null 2>&1; then
+        echo "Docker isn't running, so the ${name} container and its image were left."
+        echo "Start Docker and uninstall again to remove them."
+        return 1
+    fi
+    if docker ps -a --format '{{.Names}}' | grep -qxF -- "${name}"; then
+        echo "Removing the ${name} container..."
+        docker rm -f "${name}" >/dev/null 2>&1
+    fi
+    for image in "$@"; do
+        [ -n "${image}" ] || continue
+        docker image inspect "${image}" >/dev/null 2>&1 || continue
+        docker rmi "${image}" >/dev/null 2>&1 && echo "Removed the ${image} image."
+    done
     return 0
 }
 
