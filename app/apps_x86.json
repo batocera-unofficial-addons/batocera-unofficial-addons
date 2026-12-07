@@ -700,7 +700,7 @@
         "Developer Tools"
       ],
       "install": "curl -Ls https://raw.githubusercontent.com/nicolai-6/batocera-nvidia-clocker/refs/heads/main/install.sh | bash",
-      "uninstall": "curl -Ls https://raw.githubusercontent.com/nicolai-6/batocera-nvidia-clocker/refs/heads/main/install_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/nvidiaclocker/nvidiaclocker_uninstall.sh | bash"
     },
     {
       "name": "NVIDIA Patcher",

@@ -441,7 +441,7 @@
         "Game Utilities"
       ],
       "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/sunshine/sunshine-arm64.sh | bash",
-      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/sunshine/sunshine-arm64_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/sunshine/sunshine_uninstall.sh | bash"
     },
     {
       "name": "Super Mario X",
