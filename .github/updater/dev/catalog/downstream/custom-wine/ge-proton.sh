@@ -88,7 +88,9 @@ done
 
 # Process the selected version
 version="$choice"
-url=$(echo "$release_data" | jq -r ".[] | select(.tag_name == \"$version\") | .assets[] | select(.name | endswith(\".tar.gz\")).browser_download_url" | head -n1)
+# GE-Proton 11+ ships an x86_64 and an aarch64 tarball (older releases one,
+# without an architecture in its name): never the ARM one on x86_64
+url=$(echo "$release_data" | jq -r ".[] | select(.tag_name == \"$version\") | .assets[] | select(.name | endswith(\".tar.gz\")) | select((.name | contains(\"aarch64\") or contains(\"arm64\")) | not).browser_download_url" | head -n1)
 
 if [[ -z "$url" ]]; then
     echo "No compatible download found for Proton ${version}."
