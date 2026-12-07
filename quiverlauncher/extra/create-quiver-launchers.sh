@@ -85,8 +85,13 @@ def apps_v4():
             continue
         entry = catalog.get(app_id) or {}
         overrides = item.get("overrides") or {}
+        # The name Quiver's library shows: its games' titles, else the
+        # project's name (library-tile.tsx, namesOf)
+        games = ", ".join(g["title"] for g in entry.get("games") or []
+                          if isinstance(g, dict) and isinstance(g.get("title"), str))
         name = (overrides.get("name") or (item.get("custom") or {}).get("name")
-                or (item.get("local") or {}).get("name") or entry.get("name") or app_id)
+                or (item.get("local") or {}).get("name") or games
+                or entry.get("projectName") or entry.get("name") or app_id)
 
         # Installed: a program it names (a Windows installer's, or one the
         # player picked) is there, or its folder is

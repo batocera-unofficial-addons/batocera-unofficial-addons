@@ -4,6 +4,9 @@
 
 export $(cat /proc/1/environ | tr '\0' '\n')
 export DISPLAY=:0.0
+# init's HOME is /, on Batocera's small RAM overlay (lost at reboot): Quiver's
+# browser cache and the Wine prefix belong in /userdata, like ES's own HOME
+export HOME=/userdata/system
 
 app_dir="/userdata/system/add-ons/quiverlauncher"
 app_image="${app_dir}/quiverlauncher.AppImage"
