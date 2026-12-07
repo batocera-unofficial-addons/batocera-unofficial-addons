@@ -100,6 +100,14 @@ release_tag=$(echo "$appimage_url" | sed -n 's#.*/releases/download/\([^/]*\)/.*
 quiver_major=$(echo "$release_tag" | sed -n 's/^v\{0,1\}\([0-9]*\).*/\1/p')
 echo "Quiver Launcher release: ${release_tag:-unknown}"
 
+# Tell BUA's Updater which release was installed (only when BUA runs this
+# installer with its updater package; otherwise bua_register isn't defined).
+# x86_64 only: arm64 stays on the last release with an arm64 AppImage (3.x),
+# so the Updater would keep offering the newer release it can't install.
+if [ "$arch" == "x86_64" ] && [ -n "$release_tag" ] && declare -F bua_register >/dev/null 2>&1; then
+    bua_register "$release_tag" "github_release" "${REPO%%/*}" "${REPO#*/}" "custom" "" "" "" "$release_tag"
+fi
+
 # Step 3: Default settings
 # - Start fullscreen (ES apps run without a window manager)
 # - x86_64: run Windows apps through Batocera's Wine
