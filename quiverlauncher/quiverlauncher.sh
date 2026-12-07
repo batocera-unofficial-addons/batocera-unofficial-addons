@@ -3,15 +3,16 @@
 # Variables to update for different apps
 APP_NAME="QuiverLauncher"
 DISPLAY_NAME="Quiver Launcher"
-REPO="tgeorgiadis/quiver-launcher"
-# Asset names, as regexes: Quiver 3.x named its AppImages
-# QuiverLauncher-linux-x64.AppImage / -linux-arm64.AppImage; 4.x names them
-# QuiverLauncher_<version>_amd64.AppImage and has no arm64 AppImage (yet).
-AMD_PATTERN='(linux-x64|_amd64|_x86_64)\.AppImage$'
-ARM_PATTERN='(linux-arm64|_arm64|_aarch64)\.AppImage$'
+REPO="QuiverLauncher/quiver-launcher"
+# Asset name endings, space-separated (Batocera's jq has no regex support).
+# Quiver 3.x named its AppImages QuiverLauncher-linux-x64.AppImage /
+# -linux-arm64.AppImage; 4.x names them QuiverLauncher_<version>_amd64.AppImage
+# and has no arm64 AppImage (yet).
+AMD_PATTERN='linux-x64.AppImage _amd64.AppImage _x86_64.AppImage'
+ARM_PATTERN='linux-arm64.AppImage _arm64.AppImage _aarch64.AppImage'
 # Quiver's official icon, linked from its repo at a fixed commit (its trademark
 # terms don't allow copying it into this repo; the file moved once already)
-LOGO_URL="https://raw.githubusercontent.com/tgeorgiadis/quiver-launcher/93b2dcbdd0a5cc8a8fb30171b4484a7f733e635c/apps/launcher/src-tauri/icons/icon.png"
+LOGO_URL="https://raw.githubusercontent.com/QuiverLauncher/quiver-launcher/93b2dcbdd0a5cc8a8fb30171b4484a7f733e635c/apps/launcher/src-tauri/icons/icon.png"
 SCRIPTS_BASE_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/quiverlauncher/extra"
 
 # -----------------------------------------------------------------------------------------------------------------
@@ -33,9 +34,11 @@ arch=$(uname -m)
 # The newest stable release that has an AppImage for this architecture (not
 # just /releases/latest: a release can drop an architecture, as 4.x did arm64)
 find_appimage() {
-    curl -s "https://api.github.com/repos/$REPO/releases?per_page=30" | jq -r --arg re "$1" '
-        first(.[] | select((.draft or .prerelease) | not)
-              | .assets[] | select(.name | test($re; "i")) | .browser_download_url) // empty' 2>/dev/null
+    curl -sL "https://api.github.com/repos/$REPO/releases?per_page=30" | jq -r --arg ends "$1" '
+        ($ends | split(" ")) as $e
+        | first(.[] | select((.draft or .prerelease) | not)
+              | .assets[] | select(.name as $n | any($e[]; . as $x | $n | endswith($x)))
+              | .browser_download_url) // empty' 2>/dev/null
 }
 
 if [ "$arch" == "x86_64" ]; then
