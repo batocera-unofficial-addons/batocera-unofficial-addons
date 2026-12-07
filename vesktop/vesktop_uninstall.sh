@@ -23,7 +23,8 @@ main() {
         -d "<gameList><game><path>${PORT_SCRIPT}</path></game></gameList>" >/dev/null 2>&1
 
     if [ -f "${custom_startup}" ]; then
-        sed -i "\|/userdata/system/configs/vesktop/restore_desktop_entry.sh|d" "${custom_startup}"
+        # Written back in place, not with sed -i: custom.sh may be a link to custom_service
+        sed "\|/userdata/system/configs/vesktop/restore_desktop_entry.sh|d" "${custom_startup}" > "${custom_startup}.tmp" && cat "${custom_startup}.tmp" > "${custom_startup}"; rm -f "${custom_startup}.tmp"
     fi
 
     rm -f "${DESKTOP_FILE}"

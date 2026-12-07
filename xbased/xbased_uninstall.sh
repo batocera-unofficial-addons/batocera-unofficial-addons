@@ -110,7 +110,8 @@ rm -f /usr/share/applications/xbased.desktop /usr/share/applications/xbased-unin
       "$data_dir/xbased.desktop" "$data_dir/xbased-uninstall.desktop"
 restore_script="$data_dir/restore_desktop_entry.sh"
 if [ -f "$restore_script" ]; then
-    [ -f /userdata/system/custom.sh ] && sed -i "\|$restore_script|d" /userdata/system/custom.sh
+    # Written back in place, not with sed -i: custom.sh may be a link to custom_service
+    [ -f /userdata/system/custom.sh ] && { sed "\|$restore_script|d" /userdata/system/custom.sh > /userdata/system/custom.sh.tmp && cat /userdata/system/custom.sh.tmp > /userdata/system/custom.sh; rm -f /userdata/system/custom.sh.tmp; }
     rm -f "$restore_script"
 fi
 

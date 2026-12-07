@@ -43,7 +43,8 @@ done
 
 if [ -f "$CUSTOM_SCRIPT" ] && grep -qF "$RESTORE_SCRIPT" "$CUSTOM_SCRIPT"; then
     echo "Removing boot restore line from custom.sh"
-    sed -i "\|${RESTORE_SCRIPT}|d" "$CUSTOM_SCRIPT"
+    # Written back in place, not with sed -i: custom.sh may be a link to custom_service
+    sed "\|${RESTORE_SCRIPT}|d" "$CUSTOM_SCRIPT" > "$CUSTOM_SCRIPT.tmp" && cat "$CUSTOM_SCRIPT.tmp" > "$CUSTOM_SCRIPT"; rm -f "$CUSTOM_SCRIPT.tmp"
 fi
 if [ -f "$RESTORE_SCRIPT" ]; then
     echo "Removing: $RESTORE_SCRIPT"

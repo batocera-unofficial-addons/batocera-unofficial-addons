@@ -24,7 +24,8 @@ main() {
     # Remove the startup line before the script it points at
     if [ -f "${CUSTOM_STARTUP}" ]; then
         echo "Removing ${APPNAME} entry from custom.sh"
-        sed -i "\|${RESTORE_SCRIPT}|d" "${CUSTOM_STARTUP}"
+        # Written back in place, not with sed -i: custom.sh may be a link to custom_service
+        sed "\|${RESTORE_SCRIPT}|d" "${CUSTOM_STARTUP}" > "${CUSTOM_STARTUP}.tmp" && cat "${CUSTOM_STARTUP}.tmp" > "${CUSTOM_STARTUP}"; rm -f "${CUSTOM_STARTUP}.tmp"
     fi
 
     echo "Removing desktop entry"

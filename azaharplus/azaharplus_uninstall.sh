@@ -47,7 +47,8 @@ fi
 # Remove restore script and custom.sh entry
 restore_script="/userdata/system/configs/azaharplus/restore_desktop_entry.sh"
 if [ -f "$restore_script" ]; then
-    sed -i "\|$restore_script|d" /userdata/system/custom.sh
+    # Written back in place, not with sed -i: custom.sh may be a link to custom_service
+    sed "\|$restore_script|d" /userdata/system/custom.sh > /userdata/system/custom.sh.tmp && cat /userdata/system/custom.sh.tmp > /userdata/system/custom.sh; rm -f /userdata/system/custom.sh.tmp
     rm -f "$restore_script"
 fi
 

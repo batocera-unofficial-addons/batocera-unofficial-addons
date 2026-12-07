@@ -127,7 +127,8 @@ main() {
     rm -f "${DESKTOP_FILE}" "${SYSTEMS_CFG}"
     rm -rf "${PERSISTENT_DESKTOP%/*}"
     if [ -f "${custom_startup}" ]; then
-        sed -i "\|${RESTORE_SCRIPT}|d" "${custom_startup}"
+        # Written back in place, not with sed -i: custom.sh may be a link to custom_service
+        sed "\|${RESTORE_SCRIPT}|d" "${custom_startup}" > "${custom_startup}.tmp" && cat "${custom_startup}.tmp" > "${custom_startup}"; rm -f "${custom_startup}.tmp"
     fi
     # The game launchers (.txt files holding a Heroic game ID), their images
     # and the gamelist. They only start games through Heroic, and Heroic

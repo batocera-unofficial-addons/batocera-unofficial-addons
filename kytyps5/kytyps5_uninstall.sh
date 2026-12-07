@@ -26,7 +26,8 @@ rm -f "${es_systems}" "${log_file}" /userdata/system/logs/kyty-launcher.log
 # F1 > Applications entry and its restore at boot
 rm -f /usr/share/applications/KytyPS5.desktop
 if [ -f /userdata/system/custom.sh ]; then
-    sed -i "\|${restore_script}|d" /userdata/system/custom.sh
+    # Written back in place, not with sed -i: custom.sh may be a link to custom_service
+    sed "\|${restore_script}|d" /userdata/system/custom.sh > /userdata/system/custom.sh.tmp && cat /userdata/system/custom.sh.tmp > /userdata/system/custom.sh; rm -f /userdata/system/custom.sh.tmp
 fi
 rm -rf /userdata/system/configs/kytyps5
 
