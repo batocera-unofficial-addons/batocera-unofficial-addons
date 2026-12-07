@@ -118,15 +118,56 @@ chmod 0755 "$root/run/user"
 [ -f "$root/etc/pam.d/kde" ] || printf '#%%PAM-1.0\nauth     include system-login\naccount  include system-login\npassword include system-login\nsession  include system-login\n' > "$root/etc/pam.d/kde"
 inroot passwd -d plasma >/dev/null
 
-# Discover installs apps from Flathub, per user (no root service needed).
-# Run through kdeplasma-enter.py rather than chroot: Flatpak's sandbox needs
-# user namespaces, which the kernel refuses inside a chroot.
+# Discover installs apps from Flathub into Batocera's own Flatpak store
+# (/userdata/saves/flatpak, where Batocera installs Steam and the rest), as
+# the plasma user (no root service needed); kdeplasma-enter.py mounts it as
+# Plasma's Flatpak folder. The folders that takes (as in kdeplasma-launch.sh;
+# those in plasma's home made as plasma):
 trap - EXIT
 cleanup
+home="$root/home/plasma"
+as_plasma() {
+    python3 -c 'import os, sys; os.chdir(sys.argv[1]); os.setgroups([]); os.setgid(1000); os.setuid(1000); os.execvp(sys.argv[2], sys.argv[2:])' "$home" "$@"
+}
+mkdir -p /userdata/saves/flatpak/binaries/overrides /userdata/saves/flatpak/data/.var/app \
+    /userdata/saves/flatpak/data/.cache/.flatpak-helper/monitor
+as_plasma mkdir -p .local/share/flatpak .local/share/flatpak-plasma-overrides .var/app
+
+# Older versions installed Discover's apps in Plasma's own Flatpak folder:
+# set it aside (reinstalled from Flathub into Batocera's store below), and
+# move the apps' data to where Batocera keeps it, unless Batocera already
+# has data for that app. Stored as root, as Batocera's own; plasma sees it as
+# its own through the ID-mapped /userdata.
+if [ -n "$(ls -A "$home/.local/share/flatpak" 2>/dev/null)" ]; then
+    as_plasma sh -c 'rm -rf .local/share/flatpak-plasma-old && mv .local/share/flatpak .local/share/flatpak-plasma-old && mkdir .local/share/flatpak'
+fi
+for app in "$home/.var/app/"*; do
+    [ -d "$app" ] && [ ! -L "$app" ] || continue
+    target="/userdata/saves/flatpak/data/.var/app/$(basename "$app")"
+    if [ ! -e "$target" ]; then
+        mv "$app" "$target" && chown -R 0:0 "$target"
+    fi
+done
+
+# Run through kdeplasma-enter.py rather than chroot: Flatpak's sandbox needs
+# user namespaces, which the kernel refuses inside a chroot.
 python3 "$install_dir/kdeplasma-enter.py" "$root" /run/kdeplasma-build.mntns \
-    /usr/bin/runuser -u plasma -- /usr/bin/env -i HOME=/home/plasma PATH=/usr/bin \
-    flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo \
+    /usr/bin/runuser -u plasma -- /usr/bin/env -i HOME=/home/plasma PATH=/usr/bin /bin/bash -c '
+flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo \
     || echo "Could not add Flathub now; Discover can add it later."
+old=/home/plasma/.local/share/flatpak-plasma-old
+[ -d "$old" ] || exit 0
+echo "Moving the apps installed in Plasma to Batocera'"'"'s Flatpak apps..."
+ok=1
+for app in $(FLATPAK_USER_DIR="$old" flatpak --user list --app --columns=application); do
+    echo "  $app"
+    flatpak --user install -y --noninteractive flathub "$app" || ok=0
+done
+if [ "$ok" = 1 ]; then rm -rf "$old"
+else echo "Some apps could not be moved; they stay in $old until the next reinstall."; fi
+' || echo "Could not set up Flatpak apps now; reinstall KDE Plasma Desktop to try again."
 rm -f /run/kdeplasma-build.mntns
+# ...and EmulationStation lists them (its Flatpak system)
+command -v batocera-flatpak-update >/dev/null && batocera-flatpak-update >/dev/null 2>&1 || true
 
 echo "KDE Plasma is ready."

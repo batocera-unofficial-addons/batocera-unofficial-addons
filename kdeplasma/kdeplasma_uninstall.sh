@@ -3,7 +3,8 @@
 # Gives F1 back to the file manager, removes the Ports entry and deletes the
 # Plasma system (/userdata/system/add-ons/kdeplasma). Your own files are
 # never touched: Plasma's view of /userdata is unmounted first, and nothing
-# is deleted while any of its mounts remain.
+# is deleted while any of its mounts remain. Flatpak apps installed from
+# Plasma's Discover stay: they are Batocera's (/userdata/saves/flatpak).
 
 APP_NAME="KDE Plasma Desktop"
 install_dir="/userdata/system/add-ons/kdeplasma"

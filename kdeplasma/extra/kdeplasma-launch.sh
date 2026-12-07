@@ -41,7 +41,7 @@ install_dir=/userdata/system/add-ons/kdeplasma
 nsfile=/run/kdeplasma.mntns
 # Runs a command inside the container: its own mounts (a few devices,
 # read-only /sys, Plasma's sockets from Batocera's /run as /host-run,
-# /userdata ID-mapped with /userdata/system read-only) and pivot_root, see
+# /userdata ID-mapped, Batocera's Flatpak apps) and pivot_root, see
 # kdeplasma-enter.py. Never chroot into the container directly: without its
 # /dev mounted, writes to /dev/null would create a plain file there.
 enter() { python3 "$install_dir/kdeplasma-enter.py" "$root" "$nsfile" "$@"; }
@@ -131,9 +131,17 @@ if [ -f "$root/usr/share/applications/org.kde.discover.desktop" ]; then
         "$root/usr/share/applications/org.kde.discover.desktop" \
         | as_plasma sh -c 'mkdir -p .local/share/applications && cat > .local/share/applications/org.kde.discover.desktop'
 fi
+# Flatpak apps are Batocera's (Steam and the rest, in
+# /userdata/saves/flatpak): Plasma uses Batocera's Flatpak store and app
+# data (see kdeplasma-enter.py), so Discover installs where Batocera does
+# and EmulationStation lists those apps. The folders it needs:
+mkdir -p /userdata/saves/flatpak/binaries/overrides /userdata/saves/flatpak/data/.var/app \
+    /userdata/saves/flatpak/data/.cache/.flatpak-helper/monitor
+as_plasma mkdir -p .local/share/flatpak .local/share/flatpak-plasma-overrides .var
 # Firefox-based Flatpaks (Firefox, Zen, LibreWolf...) draw only black on
 # Wayland inside this nested KWin; through X11 (KWin's Xwayland) they work.
-# MOZ_ENABLE_WAYLAND only affects Mozilla apps; the rest keep Wayland.
+# MOZ_ENABLE_WAYLAND only affects Mozilla apps; the rest keep Wayland. Saved
+# in Plasma's own overrides, so the apps run from EmulationStation as before.
 [ -x "$root/usr/bin/flatpak" ] && enter /usr/bin/runuser -u plasma -- /usr/bin/env -i HOME=/home/plasma PATH=/usr/bin \
     flatpak --user override --socket=x11 --env=MOZ_ENABLE_WAYLAND=0 2>/dev/null
 
@@ -186,3 +194,25 @@ if [ -n "$ns" ]; then
 fi
 rm -f "$nsfile"
 echo "== $(date) cleaned up"
+
+# Flatpak apps installed or removed in Plasma's Discover: EmulationStation's
+# Flatpak list follows (Batocera's own update adds new apps; entries of apps
+# no longer installed are removed here)
+if [ -d /userdata/roms/flatpak ] && command -v batocera-flatpak-update >/dev/null; then
+    removed=0
+    for entry in /userdata/roms/flatpak/*.flatpak; do
+        [ -f "$entry" ] || continue
+        app=$(head -n1 "$entry")
+        case "$app" in *.*.*) ;; *) continue ;; esac  # only app ids, as Batocera writes them
+        if ! flatpak info --system "$app" >/dev/null 2>&1; then
+            echo "Flatpak $app is no longer installed: removing it from EmulationStation"
+            name=$(basename "$entry" .flatpak)
+            rm -f "$entry" "/userdata/roms/flatpak/images/$name.png"
+            xmlstarlet ed -L -d "/gameList/game[path='./$name.flatpak']" /userdata/roms/flatpak/gamelist.xml 2>/dev/null
+            removed=1
+        fi
+    done
+    batocera-flatpak-update
+    [ "$removed" = 1 ] && curl -s http://127.0.0.1:1234/reloadgames >/dev/null
+    echo "== $(date) EmulationStation's Flatpak list updated"
+fi
