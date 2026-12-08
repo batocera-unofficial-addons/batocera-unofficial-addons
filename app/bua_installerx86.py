@@ -2512,6 +2512,13 @@ def _round_line(surf, color, a, b, width: float):
         pygame.draw.circle(surf, color, p, width / 2)
 
 
+def _poly_line(surf, color, pts, width: float, closed: bool = False):
+    """Thick connected lines with rounded joins and ends."""
+    seq = list(pts) + [pts[0]] if closed else list(pts)
+    for a, b in zip(seq, seq[1:]):
+        _round_line(surf, color, a, b, width)
+
+
 def _draw_icon_shape(surf, kind: str, center, size: int, color):
     cx, cy = center
     half = size / 2
@@ -2611,10 +2618,22 @@ def _draw_icon_shape(surf, kind: str, center, size: int, color):
         pygame.draw.circle(surf, color, (cx, cy), int(radius), w)
         pygame.draw.circle(surf, color, (cx, cy), max(2, int(radius * 0.4)), w)
     elif kind == "doctor":
-        # medical cross
-        a, b = 0.24, 0.8
-        pts = [(-a, -b), (a, -b), (a, -a), (b, -a), (b, a), (a, a), (a, b), (-a, b), (-a, a), (-b, a), (-b, -a), (-a, -a)]
-        pygame.draw.polygon(surf, color, [P(x, y) for x, y in pts], w)
+        # A heart with a pulse line through it
+        lw = size * 0.085
+        sc = size * 0.028
+        heart = []
+        for k in range(90):
+            t = 2 * math.pi * k / 90
+            x = 16 * math.sin(t) ** 3
+            y = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
+            heart.append((cx + x * sc, cy - y * sc - size * 0.04))
+        _poly_line(surf, color, heart, lw, closed=True)
+        pulse = [(-0.5, 0), (-0.2, 0), (-0.09, -0.22), (0.05, 0.2), (0.15, -0.06), (0.2, 0), (0.5, 0)]
+        pulse = [(cx + x * size, cy + size * 0.02 + y * size) for x, y in pulse]
+        # Clear a gap around the pulse line where it crosses the heart
+        # (this draws on draw_icon's own transparent canvas)
+        _poly_line(surf, (0, 0, 0, 0), pulse, lw * 2.6)
+        _poly_line(surf, color, pulse, lw)
     elif kind == "power":
         # The power symbol: a ring open at the top, and a stem through the gap
         lw = size * 0.1
