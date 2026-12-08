@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from ... import Command
@@ -9,19 +10,17 @@ from ..Generator import Generator
 _LAUNCHER = '/userdata/system/add-ons/xbased/launcher'
 _IMAGES = ('.iso', '.xiso', '.chd')
 
-# Started by EmulationStation:
-# - frame=0: the game in its own window (as xemu's is), which gets the focus,
-#   so the keyboard hotkeys reach it; inside xbased's frame window it didn't
+# Started by EmulationStation on Wayland (Batocera's x86-64-v3 image), where
+# xbased's X11 frame window runs through XWayland and its game window didn't
+# get the focus, so xbased muted the game as one in the background (only its
+# menu sound was heard):
+# - frame=0: the game in its own window, as xemu's is
 # - mutebg=0: the game's sound on even when its window isn't in front
-#   (xbased mutes a game in the background, and only its menu sound was heard)
-# Hotkey + Start: SIGTERM, which xbased takes as a quit, and a kill if it's
-# still running after 5 seconds. Alt+F4 only reached xbased with the focus.
-_ES_OPTIONS = ['fullscreen=1', 'frame=0', 'mutebg=0']
-# xbased names its process "window" while a game runs, so it's found by the
-# program's path inside the AppImage, which stays the same.
-_GAME = "'/usr/bin/xbased( |$)'"
-_EXIT = (f'pkill -TERM -f {_GAME}; for i in 1 2 3 4 5; do pgrep -f {_GAME} >/dev/null || exit 0; sleep 1; done; '
-         f'pkill -KILL -f {_GAME}')
+# The Xorg images weren't affected, so there nothing changes.
+def es_options() -> list[str]:
+    if 'WAYLAND_DISPLAY' in os.environ:
+        return ['fullscreen=1', 'frame=0', 'mutebg=0']
+    return ['fullscreen=1']
 
 
 def game_path(rom) -> Path:
@@ -36,9 +35,9 @@ def game_path(rom) -> Path:
 
 
 def options(config) -> list[str]:
-    """_ES_OPTIONS, then each batocera.conf key xbased_<option> (the ES options
+    """es_options(), then each batocera.conf key xbased_<option> (the ES options
     in es_features_xbased.cfg, or set by hand) as xbased's <option>=<value>."""
-    opts = list(_ES_OPTIONS)
+    opts = es_options()
     for key in sorted(config):
         if isinstance(key, str) and key.startswith('xbased_') and len(key) > 7:
             value = str(config.get(key, '') or '').strip()
@@ -80,7 +79,7 @@ class XbasedGenerator(Generator):
         return {
             'name': 'xbased',
             'keys': {
-                'exit': _EXIT,
+                'exit': ['KEY_LEFTALT', 'KEY_F4'],
                 'menu': 'KEY_F1',
                 'pause': 'KEY_F2',
                 'save_state': 'KEY_F5',
