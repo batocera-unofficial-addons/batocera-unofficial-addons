@@ -108,7 +108,13 @@ if ! bash "$installer" $replace; then
 fi
 
 # Start GCM at every boot (it replaces the standard frontend after startup; switch back any time).
-batocera-services enable GCMV36
+# GCM 4.3 and later name the service GCM (Batocera's Services menu shows it); earlier releases GCMV36.
+if [ -f /userdata/system/services/GCM ]; then
+    batocera-services disable GCMV36
+    batocera-services enable GCM
+else
+    batocera-services enable GCMV36
+fi
 
 # Record the installed release for BUA's updater (shown as the app version).
 python3 -c 'import json, sys; json.dump({"version": sys.argv[1], "update_identity": sys.argv[2]}, open(sys.argv[3], "w"), indent=1)' \
