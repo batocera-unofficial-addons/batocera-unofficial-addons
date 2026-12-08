@@ -2591,11 +2591,52 @@ def _draw_icon_shape(surf, kind: str, center, size: int, color):
             r.center = (int(cx + ix * (q + gap)), cy - (q + gap) // 2)
             pygame.draw.rect(surf, color, r, width=bw, border_radius=max(1, q // 6))
     elif kind == "wine":
-        bowl = [P(-0.36, -0.5), P(0.36, -0.5), P(0.28, -0.02), P(0, 0.12), P(-0.28, -0.02)]
-        pygame.draw.polygon(surf, color, bowl, w)
-        pygame.draw.line(surf, color, P(-0.3, -0.24), P(0.3, -0.24), w)
-        pygame.draw.line(surf, color, P(0, 0.12), P(0, 0.46), w)
-        pygame.draw.line(surf, color, P(-0.26, 0.48), P(0.26, 0.48), w)
+        # A labelled bottle tipped up at the top left, pouring a stream
+        # straight down into a wine glass at the bottom right
+        lw = size * 0.075
+        u = size * 0.7                      # the bottle's length
+        tilt = math.radians(115)            # neck pointing down-right
+        bx, by = cx - size * 0.1, cy - size * 0.21  # the bottle's centre
+
+        def bottle(inset):
+            """The bottle's outline, upright and centred on 0, shrunk by inset."""
+            nw, bw = 0.095 * u - inset, 0.26 * u - inset
+            top, neck_end, body_top = -0.47 * u + inset, -0.2 * u, 0.0
+            bottom, rad = 0.47 * u - inset, 0.07 * u
+            right = [(nw, top), (nw, neck_end)]
+            for i in range(1, 13):          # shoulder: a smooth S from neck to body
+                t = i / 12
+                right.append((nw + (bw - nw) * t * t * (3 - 2 * t), neck_end + (body_top - neck_end) * t))
+            right.append((bw, bottom - rad))
+            for i in range(1, 7):           # rounded bottom corner
+                a = math.radians(15 * i)
+                right.append((bw - rad + rad * math.cos(a), bottom - rad + rad * math.sin(a)))
+            return right + [(-x, y) for x, y in reversed(right)]
+
+        def placed(pts):
+            c, s = math.cos(tilt), math.sin(tilt)
+            return [(bx + x * c - y * s, by + x * s + y * c) for x, y in pts]
+
+        # Filled, then the inset shape cut out: a clean outline with smooth corners
+        pygame.draw.polygon(surf, color, placed(bottle(0)))
+        pygame.draw.polygon(surf, (0, 0, 0, 0), placed(bottle(lw)))
+        label = [(-0.17 * u, 0.1 * u), (0.17 * u, 0.1 * u), (0.17 * u, 0.3 * u), (-0.17 * u, 0.3 * u)]
+        pygame.draw.polygon(surf, color, placed(label))
+        mouth = placed([(0, -0.47 * u)])[0]
+        # The glass: a bowl with wine in its lower half, a stem and a foot
+        gx, gy, r = cx + size * 0.25, cy + size * 0.14, size * 0.13
+        rim = gy - size * 0.1
+        _arc_band(surf, color, (gx, gy), r, 180, 360, lw)
+        _round_line(surf, color, (gx - r, gy), (gx - r - size * 0.01, rim), lw)
+        _round_line(surf, color, (gx + r, gy), (gx + r + size * 0.01, rim), lw)
+        pygame.draw.polygon(surf, color, [
+            (gx + (r - lw / 2) * math.cos(math.radians(a)), gy + size * 0.01 - (r - lw / 2) * math.sin(math.radians(a)))
+            for a in range(180, 361, 6)])
+        _round_line(surf, color, (gx, gy + r), (gx, cy + size * 0.42), lw)
+        _round_line(surf, color, (gx - size * 0.11, cy + size * 0.44), (gx + size * 0.11, cy + size * 0.44), lw)
+        # The pour
+        x = mouth[0] + size * 0.015
+        _round_line(surf, color, (x, mouth[1] + size * 0.08), (x, gy - size * 0.03), lw * 0.7)
     elif kind == "update":
         # A circular arrow: an open ring with its head pointing into the gap
         rad = size * 0.34
@@ -2613,14 +2654,16 @@ def _draw_icon_shape(surf, kind: str, center, size: int, color):
             (px - tx * hl * 0.45 - nx * hw, py - ty * hl * 0.45 - ny * hw),
         ])
     elif kind == "gear":
-        radius = size * 0.28
-        for k in range(8):
-            ang = math.radians(k * 45)
-            p1 = (cx + radius * 0.9 * math.cos(ang), cy + radius * 0.9 * math.sin(ang))
-            p2 = (cx + radius * 1.5 * math.cos(ang), cy + radius * 1.5 * math.sin(ang))
-            pygame.draw.line(surf, color, p1, p2, w * 2)
-        pygame.draw.circle(surf, color, (cx, cy), int(radius), w)
-        pygame.draw.circle(surf, color, (cx, cy), max(2, int(radius * 0.4)), w)
+        # Settings as three sliders, each knob at a different place
+        lw = size * 0.09
+        r = size * 0.095
+        x0, x1 = cx - size * 0.38, cx + size * 0.38
+        for dy, knob in ((-0.3, 0.18), (0.0, -0.2), (0.3, 0.06)):
+            y = cy + dy * size
+            kx = cx + knob * size
+            _round_line(surf, color, (x0, y), (kx - r - lw * 0.6, y), lw)
+            _round_line(surf, color, (kx + r + lw * 0.6, y), (x1, y), lw)
+            _arc_band(surf, color, (kx, y), r, 0, 360, lw, round_caps=False)
     elif kind == "doctor":
         # A heart with a pulse line through it
         lw = size * 0.085
