@@ -30,7 +30,7 @@ if [ -z "$uninstaller" ] || ! bash "$uninstaller"; then
     dialog --title "GCM" --msgbox "GCM uninstall did not complete." 8 60
     exit 1
 fi
-batocera-services disable GCMV36 >/dev/null 2>&1
+for service in GCM GCMV36; do batocera-services disable "$service" >/dev/null 2>&1; done
 rm -rf "$work_dir"
 rm -f /userdata/system/add-ons/game-content-manager/bua-version.json
 echo "Game Content Manager removed. The standard frontend is in use."
