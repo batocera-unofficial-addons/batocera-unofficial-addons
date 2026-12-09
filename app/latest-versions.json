@@ -585,11 +585,11 @@
    "tag": "AppImages"
   },
   "brave/brave-browser": {
-   "assets_updated_at": "2026-12-02T21:09:41Z",
-   "id": 466187954,
+   "assets_updated_at": "2026-12-09T17:46:46Z",
+   "id": 473253654,
    "prerelease": false,
-   "published_at": "2026-12-02T11:12:42Z",
-   "tag": "v1.100.62"
+   "published_at": "2026-12-08T04:54:54Z",
+   "tag": "v1.101.63"
   },
   "brave/brave-browser@v1.100.59": {
    "assets": {
@@ -877,11 +877,11 @@
    "tag": "v7.1"
   },
   "crazyriddler/xbased": {
-   "assets_updated_at": "2026-12-08T22:28:08Z",
-   "id": 474416459,
+   "assets_updated_at": "2026-12-09T13:56:29Z",
+   "id": 475271619,
    "prerelease": false,
-   "published_at": "2026-12-08T22:28:09Z",
-   "tag": "v1.3.1"
+   "published_at": "2026-12-09T13:56:30Z",
+   "tag": "v1.3.2"
   },
   "endless-sky/endless-sky": {
    "assets_updated_at": "2026-10-31T18:06:45Z",
@@ -898,10 +898,10 @@
    "tag": "v1.40.4"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-08T11:46:59Z",
-   "id": 473653449,
+   "assets_updated_at": "2026-12-09T12:31:25Z",
+   "id": 475155685,
    "prerelease": false,
-   "published_at": "2026-12-08T11:46:16Z",
+   "published_at": "2026-12-09T12:30:35Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
@@ -1047,13 +1047,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261208215351-x86_64.AppImage": "2026-12-09T00:32:00Z",
-    "firefox-nightly-164.0.r20261208215351-x86_64.AppImage.zsync": "2026-12-09T00:32:01Z"
+    "firefox-nightly-164.0.r20261209085151-x86_64.AppImage": "2026-12-09T12:21:44Z",
+    "firefox-nightly-164.0.r20261209085151-x86_64.AppImage.zsync": "2026-12-09T12:21:45Z"
    },
-   "assets_updated_at": "2026-12-09T00:32:01Z",
-   "id": 474515135,
+   "assets_updated_at": "2026-12-09T12:21:45Z",
+   "id": 475144537,
    "prerelease": false,
-   "published_at": "2026-12-09T00:31:56Z",
+   "published_at": "2026-12-09T12:21:37Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
