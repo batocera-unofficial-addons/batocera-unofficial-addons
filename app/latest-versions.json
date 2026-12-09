@@ -877,11 +877,11 @@
    "tag": "v7.1"
   },
   "crazyriddler/xbased": {
-   "assets_updated_at": "2026-12-08T17:03:58Z",
-   "id": 474058861,
+   "assets_updated_at": "2026-12-08T22:28:08Z",
+   "id": 474416459,
    "prerelease": false,
-   "published_at": "2026-12-08T17:03:59Z",
-   "tag": "v1.3.0"
+   "published_at": "2026-12-08T22:28:09Z",
+   "tag": "v1.3.1"
   },
   "endless-sky/endless-sky": {
    "assets_updated_at": "2026-10-31T18:06:45Z",
@@ -1047,13 +1047,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261208084846-x86_64.AppImage": "2026-12-08T12:17:47Z",
-    "firefox-nightly-164.0.r20261208084846-x86_64.AppImage.zsync": "2026-12-08T12:17:48Z"
+    "firefox-nightly-164.0.r20261208215351-x86_64.AppImage": "2026-12-09T00:32:00Z",
+    "firefox-nightly-164.0.r20261208215351-x86_64.AppImage.zsync": "2026-12-09T00:32:01Z"
    },
-   "assets_updated_at": "2026-12-08T12:17:48Z",
-   "id": 473689388,
+   "assets_updated_at": "2026-12-09T00:32:01Z",
+   "id": 474515135,
    "prerelease": false,
-   "published_at": "2026-12-08T12:17:43Z",
+   "published_at": "2026-12-09T00:31:56Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
