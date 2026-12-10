@@ -191,6 +191,15 @@
       "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/greenlight/greenlight_arm64_uninstall.sh | bash"
     },
     {
+      "name": "Xbox Cloud Gaming",
+      "description": "Xbox Cloud Gaming as its own controller-friendly app and EmulationStation system: profiles, Game Pass list, 3D boxes. 64-bit PC and ARM.",
+      "categories": [
+        "Game Utilities"
+      ],
+      "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/xcloud/xcloud.sh | bash",
+      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/xcloud/xcloud_uninstall.sh | bash"
+    },
+    {
       "name": "Input Leap",
       "description": "Share Keyboard and mouse with other OSes. Needs the Flatpak add-on.",
       "categories": [
