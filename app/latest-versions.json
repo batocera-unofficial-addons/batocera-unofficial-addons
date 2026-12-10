@@ -835,11 +835,11 @@
    "tag": "v1.1.0.6161-final"
   },
   "cosmo0/arcade-manager": {
-   "assets_updated_at": "2025-03-12T22:44:37Z",
-   "id": 205431112,
+   "assets_updated_at": "2026-12-09T21:38:53Z",
+   "id": 475856581,
    "prerelease": false,
-   "published_at": "2025-03-12T22:48:46Z",
-   "tag": "v25.1"
+   "published_at": "2026-12-09T21:53:21Z",
+   "tag": "v26.1"
   },
   "cosmo0/arcade-manager@v25.1": {
    "assets": {
@@ -1047,13 +1047,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261209085151-x86_64.AppImage": "2026-12-09T12:21:44Z",
-    "firefox-nightly-164.0.r20261209085151-x86_64.AppImage.zsync": "2026-12-09T12:21:45Z"
+    "firefox-nightly-164.0.r20261209191449-x86_64.AppImage": "2026-12-10T00:36:03Z",
+    "firefox-nightly-164.0.r20261209191449-x86_64.AppImage.zsync": "2026-12-10T00:36:04Z"
    },
-   "assets_updated_at": "2026-12-09T12:21:45Z",
-   "id": 475144537,
+   "assets_updated_at": "2026-12-10T00:36:04Z",
+   "id": 476009910,
    "prerelease": false,
-   "published_at": "2026-12-09T12:21:37Z",
+   "published_at": "2026-12-10T00:35:57Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
