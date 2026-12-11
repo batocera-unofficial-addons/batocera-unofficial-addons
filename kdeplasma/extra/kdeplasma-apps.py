@@ -33,6 +33,12 @@ on Batocera, as F1's file manager allows. To leave Batocera Terminal (and the
 F1 apps that open a terminal) out, create the file
 /userdata/system/configs/kdeplasma/no-root-terminal.
 
+F1 > Applications lists Batocera's apps (/usr/share/applications) and the
+ones add-ons put in /userdata/system/.local/share/applications (F1 reads it
+as the root user's own apps folder); the Batocera folder lists both. Plasma
+can write to /userdata, so with no-root-terminal the second folder is left
+out too: an entry there would start as root.
+
 Runs with Batocera's python, from kdeplasma-launch.sh.
 """
 import configparser
@@ -45,6 +51,8 @@ import subprocess
 import sys
 
 APPS_DIR = "/usr/share/applications"
+# F1's own apps folder for root (HOME=/userdata/system), used by add-ons
+USER_APPS_DIR = "/userdata/system/.local/share/applications"
 CATEGORY = "batocera.linux"
 LOG = "/userdata/system/logs/kdeplasma-apps.log"
 # Inside the container
@@ -117,13 +125,34 @@ def root_terminal_allowed():
     return not os.path.exists(NO_ROOT_TERMINAL)
 
 
+def apps_dirs():
+    """F1's app folders, the one that wins first (as in F1, the user's
+    folder before the system's)."""
+    if root_terminal_allowed():
+        return [USER_APPS_DIR, APPS_DIR]
+    return [APPS_DIR]
+
+
+def find_desktop(desktop):
+    """The file F1 uses for this desktop file name, or None."""
+    for d in apps_dirs():
+        path = os.path.join(d, desktop)
+        if os.path.isfile(path):
+            return path
+    return None
+
+
 def f1_apps():
     """{desktop file name: entry} for every app in F1 > Applications."""
     apps = {}
-    for path in sorted(glob.glob(os.path.join(APPS_DIR, "*.desktop"))):
-        entry = read_entry(path)
-        if entry:
-            apps[os.path.basename(path)] = entry
+    for d in apps_dirs():
+        for path in sorted(glob.glob(os.path.join(d, "*.desktop"))):
+            name = os.path.basename(path)
+            if name in apps or find_desktop(name) != path:
+                continue
+            entry = read_entry(path)
+            if entry:
+                apps[name] = entry
     return apps
 
 
@@ -390,7 +419,8 @@ def newest(pattern):
 
 
 def start_app(desktop, root, log):
-    entry = read_entry(os.path.join(APPS_DIR, desktop))
+    path = find_desktop(desktop)
+    entry = read_entry(path) if path else None
     if not entry:
         print(f"refused: {desktop} is not in F1 > Applications (or is a root terminal)", file=log, flush=True)
         return
