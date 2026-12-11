@@ -362,11 +362,11 @@
    "tag": "v1.1.1"
   },
   "FreeTubeApp/FreeTube": {
-   "assets_updated_at": "2026-11-02T08:30:49Z",
-   "id": 430486738,
+   "assets_updated_at": "2026-12-11T07:43:22Z",
+   "id": 477781644,
    "prerelease": true,
-   "published_at": "2026-11-02T08:37:57Z",
-   "tag": "v0.26.0-beta"
+   "published_at": "2026-12-11T07:51:36Z",
+   "tag": "v0.26.1-beta"
   },
   "Geomitron/Bridge": {
    "assets_updated_at": "2026-11-12T07:43:05Z",
@@ -466,11 +466,11 @@
    "tag": "v1.17.0"
   },
   "QuiverLauncher/quiver-launcher": {
-   "assets_updated_at": "2026-12-06T12:19:38Z",
-   "id": 471102787,
+   "assets_updated_at": "2026-12-11T05:41:03Z",
+   "id": 477725181,
    "prerelease": false,
-   "published_at": "2026-12-06T12:27:38Z",
-   "tag": "v4.2.1"
+   "published_at": "2026-12-11T05:41:32Z",
+   "tag": "v4.3.0"
   },
   "SunshineStream/Sunshine": {
    "assets_updated_at": "2026-09-15T02:06:05Z",
@@ -877,11 +877,11 @@
    "tag": "v7.1"
   },
   "crazyriddler/xbased": {
-   "assets_updated_at": "2026-12-09T13:56:29Z",
-   "id": 475271619,
+   "assets_updated_at": "2026-12-11T08:28:57Z",
+   "id": 477875512,
    "prerelease": false,
-   "published_at": "2026-12-09T13:56:30Z",
-   "tag": "v1.3.2"
+   "published_at": "2026-12-11T08:28:59Z",
+   "tag": "v1.3.3"
   },
   "endless-sky/endless-sky": {
    "assets_updated_at": "2026-10-31T18:06:45Z",
@@ -898,10 +898,10 @@
    "tag": "v1.40.4"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-10T15:12:40Z",
-   "id": 476864559,
+   "assets_updated_at": "2026-12-11T16:16:15Z",
+   "id": 478479017,
    "prerelease": false,
-   "published_at": "2026-12-10T15:11:44Z",
+   "published_at": "2026-12-11T16:15:26Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
@@ -1047,13 +1047,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261210213331-x86_64.AppImage": "2026-12-11T00:35:55Z",
-    "firefox-nightly-164.0.r20261210213331-x86_64.AppImage.zsync": "2026-12-11T00:35:56Z"
+    "firefox-nightly-164.0.r20261211095820-x86_64.AppImage": "2026-12-11T12:20:28Z",
+    "firefox-nightly-164.0.r20261211095820-x86_64.AppImage.zsync": "2026-12-11T12:20:29Z"
    },
-   "assets_updated_at": "2026-12-11T00:35:56Z",
-   "id": 477509446,
+   "assets_updated_at": "2026-12-11T12:20:29Z",
+   "id": 478138272,
    "prerelease": false,
-   "published_at": "2026-12-11T00:35:49Z",
+   "published_at": "2026-12-11T12:20:22Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
