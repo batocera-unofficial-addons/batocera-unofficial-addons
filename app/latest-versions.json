@@ -274,11 +274,11 @@
  },
  "repos": {
   "4gray/iptvnator": {
-   "assets_updated_at": "2026-11-08T11:40:27Z",
-   "id": 438206980,
+   "assets_updated_at": "2026-12-10T15:12:32Z",
+   "id": 476865351,
    "prerelease": false,
-   "published_at": "2026-11-08T15:30:03Z",
-   "tag": "v0.25.0"
+   "published_at": "2026-12-10T16:37:07Z",
+   "tag": "v0.26.0"
   },
   "AzaharPlus/AzaharPlus": {
    "assets_updated_at": "2026-12-04T07:43:17Z",
@@ -828,11 +828,11 @@
    "tag": "v1.10.1"
   },
   "clonehero-game/releases": {
-   "assets_updated_at": "2026-11-16T23:10:35Z",
-   "id": 444615631,
+   "assets_updated_at": "2026-12-10T21:33:39Z",
+   "id": 477311948,
    "prerelease": false,
-   "published_at": "2026-11-13T19:29:34Z",
-   "tag": "v1.1.0.6161-final"
+   "published_at": "2026-12-10T22:32:01Z",
+   "tag": "v1.1.0.6169-final"
   },
   "cosmo0/arcade-manager": {
    "assets_updated_at": "2026-12-09T21:38:53Z",
@@ -898,10 +898,10 @@
    "tag": "v1.40.4"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-09T12:31:25Z",
-   "id": 475155685,
+   "assets_updated_at": "2026-12-10T15:12:40Z",
+   "id": 476864559,
    "prerelease": false,
-   "published_at": "2026-12-09T12:30:35Z",
+   "published_at": "2026-12-10T15:11:44Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
@@ -1047,13 +1047,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261209191449-x86_64.AppImage": "2026-12-10T00:36:03Z",
-    "firefox-nightly-164.0.r20261209191449-x86_64.AppImage.zsync": "2026-12-10T00:36:04Z"
+    "firefox-nightly-164.0.r20261210213331-x86_64.AppImage": "2026-12-11T00:35:55Z",
+    "firefox-nightly-164.0.r20261210213331-x86_64.AppImage.zsync": "2026-12-11T00:35:56Z"
    },
-   "assets_updated_at": "2026-12-10T00:36:04Z",
-   "id": 476009910,
+   "assets_updated_at": "2026-12-11T00:35:56Z",
+   "id": 477509446,
    "prerelease": false,
-   "published_at": "2026-12-10T00:35:57Z",
+   "published_at": "2026-12-11T00:35:49Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
