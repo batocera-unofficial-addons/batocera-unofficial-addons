@@ -1,5 +1,5 @@
 #!/bin/bash
-# Uninstaller for Xenia Manager (BUA). Runs Xenia Manager's own uninstaller.
+# Uninstaller for Xenia Manager (BUA / SBUA add-on). Runs Xenia Manager's own uninstaller.
 # Removes Xenia Manager, its service and links, and Xenia Netplay if it installed it.
 # Kept: your games, saves, Xenia itself, profiles (/userdata/system/configs/xenia-manager),
 # save backups (/userdata/saves/xenia-manager) and the drop folder (/userdata/xbox360-content).

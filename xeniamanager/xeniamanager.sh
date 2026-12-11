@@ -56,4 +56,4 @@ if ! bash "$work/install.sh"; then
 fi
 
 echo
-echo "Xenia Manager is in Ports. Update it from BUA's Updater or from Xenia Manager itself."
+echo "Xenia Manager is in Ports. Update it from the add-ons' Updater or from Xenia Manager itself."
