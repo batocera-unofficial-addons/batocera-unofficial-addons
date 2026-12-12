@@ -8,5 +8,4 @@ Arr-In-One Downloaders | Docker compose setup; the catalog can't tell which imag
 NVIDIA Patcher | patches the system's NVIDIA driver; no upstream release to track
 Overlay Remove | system tool with no upstream release
 RGSX | installed through a bit.ly link the catalog can't follow
-Switch | emulators and launch scripts are tracked per component by the updater package
 VClean | system tool with no upstream release

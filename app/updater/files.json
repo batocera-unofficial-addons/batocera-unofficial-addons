@@ -1,10 +1,8 @@
 {
   "schema": 1,
-  "comment": "Files BUA downloads from main into a temporary folder each start, then runs bua_updater_overlay.py. Registration adapters (converted/), the helper files they name (catalog/*_identity.py, catalog/global/integration-configs/) and integrations/ are downloaded only when needed.",
+  "comment": "Files BUA downloads from main into a temporary folder each start, then runs bua_updater_overlay.py. Registration adapters (converted/), the helper files they name (catalog/*_identity.py, catalog/global/integration-configs/) are downloaded only when needed.",
   "files": [
     "bua_updater_overlay.py",
-    "catalog/switch_component_binding.py",
-    "catalog/switch_identity.py",
     "catalog/global/app-update-recipes.json",
     "catalog/global/blocked-source-packages.json",
     "tools/check_binary_arch.py",

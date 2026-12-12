@@ -43,10 +43,7 @@ os.makedirs(BUA_DIR + "/updater/catalog", exist_ok=True)
 open(BUA_DIR + "/updater/bua_updater_overlay.py", "w").write("# old package\n")
 os.makedirs(BUA_DIR + "/.updater-cache/github-api", exist_ok=True)
 open(BUA_DIR + "/.updater-cache/update-catalog.json", "w").write("{}")
-switch_cache = BUA_DIR + "/.updater-cache/switch-component-assets.json"
-had_switch_cache = os.path.exists(switch_cache)
-if not had_switch_cache:
-    open(switch_cache, "w").write("{}")
+open(BUA_DIR + "/.updater-cache/switch-component-assets.json", "w").write("{}")
 
 # Loading from the checkout
 g["UPDATER_BASE_URL"] = real_base
@@ -60,13 +57,12 @@ check("old package folder removed", not os.path.exists(BUA_DIR + "/updater"))
 check("old GitHub answer cache and saved catalog removed",
       not os.path.exists(BUA_DIR + "/.updater-cache/github-api")
       and not os.path.exists(BUA_DIR + "/.updater-cache/update-catalog.json"))
-check("the Switch hash cache is kept", os.path.exists(switch_cache))
-if not had_switch_cache:
-    os.remove(switch_cache)
+check("the old Switch hash cache removed",
+      not os.path.exists(BUA_DIR + "/.updater-cache/switch-component-assets.json"))
 check("loading again is a no-op", g["load_updater_package"]() and g["UPDATER_DIR"] == run_dir)
 
 # On-demand files land in the same folder; unsafe names are refused
-path = g["updater_fetch_file"]("integrations/apply_switch_nextendo.py")
+path = g["updater_fetch_file"]("tools/check_binary_arch.py")
 check("on-demand file downloaded into this run's folder", path.startswith(run_dir) and os.path.isfile(path))
 try:
     g["updater_fetch_file"]("../../etc/passwd")

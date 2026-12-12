@@ -1083,7 +1083,7 @@
     },
     {
       "name": "Switch",
-      "description": "Nintendo Switch emulator for Batocera.",
+      "description": "Nintendo Switch emulators Eden and Ryujinx, in F1 > Applications too.",
       "categories": [
         "Game Utilities"
       ],

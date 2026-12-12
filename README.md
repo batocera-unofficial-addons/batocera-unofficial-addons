@@ -65,7 +65,6 @@ Special thanks to:
 
 🍷 **Gregoryc** — for developing and sharing the Wine Manager used in the system.
 
-🎮 **Foclabroc** — for providing the Switch emulation tools that power part of the experience.
 
 🎥 **[KevoBato](https://www.youtube.com/@KevsBatoceraBuilds)** — for his continued support, friendship, and awesome guide videos that help users get the most out of the project.
 

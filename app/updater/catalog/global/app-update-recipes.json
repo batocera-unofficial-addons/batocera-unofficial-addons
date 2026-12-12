@@ -964,57 +964,6 @@
       "target": null,
       "update_type": "replace_archive"
     },
-    "Switch": {
-      "archive_subpath": null,
-      "asset_pattern": null,
-      "components": [
-        {
-          "executable": true,
-          "name": "Citron",
-          "target": "/userdata/system/switch/appimages/citron-emu.AppImage",
-          "type": "replace_file",
-          "url": "https://github.com/NextendoNetwork/citron-nextendo/releases/download/nightly-linux/citron_nightly-209bc6345-linux-x86_64_v3.AppImage"
-        },
-        {
-          "executable": true,
-          "name": "Eden",
-          "target": "/userdata/system/switch/appimages/eden-emu.AppImage",
-          "type": "replace_file",
-          "url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-v0.2.1-amd64-gcc-standard.AppImage"
-        },
-        {
-          "executable": true,
-          "name": "Eden PGO",
-          "target": "/userdata/system/switch/appimages/eden-pgo.AppImage",
-          "type": "replace_file",
-          "url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-v0.2.1-amd64-clang-pgo.AppImage"
-        },
-        {
-          "executable": true,
-          "name": "Eden Nightly",
-          "target": "/userdata/system/switch/appimages/eden-nightly.AppImage",
-          "type": "replace_file",
-          "url": "https://nightly.eden-emu.dev/v1790541552.815325ccec/Eden-Linux-815325ccec-amd64-gcc-standard.AppImage"
-        },
-        {
-          "executable": false,
-          "name": "Ryujinx-Nextendo",
-          "target": "/userdata/system/switch/appimages/ryujinx-nextendo.tar.gz",
-          "type": "replace_file",
-          "url": "https://github.com/NextendoNetwork/Ryujinx-Nextendo/releases/download/v1.8.12/Nextendo-1.8.12-linux-x64.tar.gz"
-        }
-      ],
-      "executable": false,
-      "notes": [
-        "Generic multi-component application payload update.",
-        "Does not execute newswitch.sh or appimage_updater.sh.",
-        "Preserves Switch configs, saves, firmware, generators, ports, services, controller configuration, and integration."
-      ],
-      "source_family": "multi_parent",
-      "status": "recipe_ready",
-      "target": "/userdata/system/switch/appimages",
-      "update_type": "multi_component"
-    },
     "Tailscale": {
       "archive_subpath": null,
       "asset_pattern": null,
