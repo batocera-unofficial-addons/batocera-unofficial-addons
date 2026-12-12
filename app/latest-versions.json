@@ -905,11 +905,11 @@
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
-   "assets_updated_at": "2026-11-30T05:27:43Z",
-   "id": 462950861,
+   "assets_updated_at": "2026-12-12T21:34:12Z",
+   "id": 479855561,
    "prerelease": false,
-   "published_at": "2026-11-30T05:27:51Z",
-   "tag": "GCM-v4.2"
+   "published_at": "2026-12-12T21:34:38Z",
+   "tag": "GCM-v4.3"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera@GCM-v4.2": {
    "assets": {
