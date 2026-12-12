@@ -35,5 +35,7 @@
   "updater_installed_nothing": "{app} è terminato senza errori, ma in {folder} non è stato installato nulla.",
   "updater_installed_nothing_hint": "Controlla il registro di installazione, poi installalo di nuovo.",
   "updater_wrong_arch": "Compilato per un altro processore",
-  "updater_wrong_arch_detail": "{file} è per {arch}; reinstallando si installa la versione per questo dispositivo"
+  "updater_wrong_arch_detail": "{file} è per {arch}; reinstallando si installa la versione per questo dispositivo",
+  "updater_check_failed": "Impossibile cercare aggiornamenti",
+  "updater_check_failed_detail": "Riprova più tardi"
 }

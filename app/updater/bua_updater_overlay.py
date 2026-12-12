@@ -1569,6 +1569,9 @@ def _bua_registration_fallback(app_name: str, result_data: Dict, use_cache: bool
     if generic.get("supported"):
         if result_data.get("error"):
             print(f"[BUA] {app_name}: registration adapter not used ({result_data['error']})")
+            # BUA_CHECK_FAILED_V1: say the add-on's own check failed, so a
+            # version of another kind isn't read as an update
+            generic = dict(generic, adapter_error=result_data["error"])
         if use_cache:
             REGISTRATION_SNAPSHOT_CACHE[app_name] = generic
         return generic
@@ -3612,6 +3615,7 @@ def _get_release_version_status(app_name: str) -> Dict:
     snapshot = get_catalog_registration_snapshot(
         app_name
     )
+    adapter_error = snapshot.get("adapter_error")
 
     if snapshot.get("supported"):
         latest_registration = (
@@ -3816,6 +3820,49 @@ def _get_release_version_status(app_name: str) -> Dict:
     # same version they don't mean an update; from the next install on,
     # both sides use the new kind and a re-uploaded release shows again.
     same_kind = _identity_kind(installed_identity) == _identity_kind(latest_identity)
+    # BUA_CHECK_FAILED_V1: identities of two kinds only say "different
+    # checks", not "a new release".
+    if not same_kind and order is None and latest_source == "bua":
+        if adapter_error:
+            # The add-on's own check failed this time and the backup check
+            # gave another kind of version: no answer, not an update.
+            return {
+                "status": "unknown", "needs_update": False, "check_failed": True,
+                "installed_version": installed_version,
+                "latest_version": latest_version,
+                "latest_source": latest_source,
+                "installed_update_identity": installed_identity,
+                "latest_update_identity": latest_identity,
+                "registered_version": registered_version,
+                "probe_version": probe_version,
+                "registration_mismatch": registration_mismatch,
+                "error": f"Update check failed: {adapter_error}",
+            }
+        if snapshot.get("lines") and _identity_kind(installed_identity) in ("payload", "installer"):
+            # Recorded by the backup check (the add-on's own check had
+            # failed at install). If the installer still installs exactly
+            # that, this is current: record the add-on's own version.
+            generic = get_generic_catalog_registration_snapshot(app_name)
+            same_payload = (
+                generic.get("supported")
+                and (generic.get("registration") or {}).get("update_identity") == installed_identity
+            )
+            if same_payload:
+                marker = BUA_REGISTRATION_PREFIX + json.dumps(
+                    snapshot.get("registration") or {}, sort_keys=True, separators=(",", ":"))
+                apply_install_registration(app_name, [marker], registration_source="registration_adapter")
+                return {
+                    "status": "current", "needs_update": False,
+                    "installed_version": latest_version,
+                    "latest_version": latest_version,
+                    "latest_source": latest_source,
+                    "installed_update_identity": latest_identity,
+                    "latest_update_identity": latest_identity,
+                    "registered_version": latest_version,
+                    "probe_version": probe_version,
+                    "registration_mismatch": False,
+                    "error": None,
+                }
     if order is not None:
         # A lower published version must never count as an update.
         needs_update = order > 0
@@ -4398,6 +4445,17 @@ class UpdaterScreen(BaseScreen):
                     detail = " | ".join(
                         details
                     )
+
+                elif app_status.get("check_failed"):
+                    # BUA_CHECK_FAILED_V1
+                    status = tr("updater_check_failed", "Couldn't check for updates")
+                    needs = False
+                    if installed_version:
+                        details.append(
+                            tr("updater_installed_version", "Installed {version}", version=installed_version)
+                        )
+                    details.append(tr("updater_check_failed_detail", "Try again later"))
+                    detail = " | ".join(details)
 
                 else:
                     status = tr("updater_version_unknown", "App version unknown")

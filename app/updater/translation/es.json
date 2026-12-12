@@ -35,5 +35,7 @@
   "updater_installed_nothing": "{app} terminó sin errores, pero no se instaló nada en {folder}.",
   "updater_installed_nothing_hint": "Revisa el registro de instalación y vuelve a instalarlo.",
   "updater_wrong_arch": "Compilado para otro procesador",
-  "updater_wrong_arch_detail": "{file} es para {arch}; reinstalar instala la versión de este equipo"
+  "updater_wrong_arch_detail": "{file} es para {arch}; reinstalar instala la versión de este equipo",
+  "updater_check_failed": "No se pudo buscar actualizaciones",
+  "updater_check_failed_detail": "Inténtalo más tarde"
 }
