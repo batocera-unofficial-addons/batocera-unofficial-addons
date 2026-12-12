@@ -51,7 +51,7 @@ curl -L -o "$ICON_PATH" "$LOGO_URL"
 
 # Step 5: Add Eaglercraft entry to gamelist.xml
 echo "Updating gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+xmlstarlet ed -d "/gameList/game[path='./Eaglercraft.sh']" -s "/gameList" -t elem -n "game" -v "" \
   -s "/gameList/game[last()]" -t elem -n "path" -v "./Eaglercraft.sh" \
   -s "/gameList/game[last()]" -t elem -n "name" -v "$APPNAME" \
   -s "/gameList/game[last()]" -t elem -n "image" -v "./images/eaglercraft-logo.jpg" \

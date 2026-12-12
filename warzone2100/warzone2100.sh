@@ -101,7 +101,7 @@ curl http://127.0.0.1:1234/reloadgames
 echo "Downloading $APP_NAME logo..."
 curl -L -o "$LOGO_PATH" "$LOGO_URL"
 echo "Adding logo to $APP_NAME entry in gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+xmlstarlet ed -d "/gameList/game[path='./${APP_NAME}.sh']" -s "/gameList" -t elem -n "game" -v "" \
   -s "/gameList/game[last()]" -t elem -n "path" -v "./${APP_NAME}.sh" \
   -s "/gameList/game[last()]" -t elem -n "name" -v "$APP_NAME" \
   -s "/gameList/game[last()]" -t elem -n "image" -v "./images/${APP_NAME,,}-logo.png" \

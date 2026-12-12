@@ -59,7 +59,7 @@ curl -L -o "$KEYS_PATH" "$KEYS_URL"
 
 # Step 6: Add Prime Video entry to gamelist.xml
 echo "Updating gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+xmlstarlet ed -d "/gameList/game[path='./PrimeVideo.sh']" -s "/gameList" -t elem -n "game" -v "" \
   -s "/gameList/game[last()]" -t elem -n "path" -v "./PrimeVideo.sh" \
   -s "/gameList/game[last()]" -t elem -n "name" -v "$APPNAME" \
   -s "/gameList/game[last()]" -t elem -n "image" -v "./images/prime-logo.png" \

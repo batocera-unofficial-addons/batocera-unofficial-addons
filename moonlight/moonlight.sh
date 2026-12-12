@@ -85,7 +85,7 @@ echo "Downloading Moonlight logo..."
 curl -L -o /userdata/roms/ports/images/moonlightlogo.png https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/moonlight/extra/moonlightlogo.png
 
 echo "Adding logo to Moonlight entry in gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+xmlstarlet ed -d "/gameList/game[path='./Moonlight.sh']" -s "/gameList" -t elem -n "game" -v "" \
   -s "/gameList/game[last()]" -t elem -n "path" -v "./Moonlight.sh" \
   -s "/gameList/game[last()]" -t elem -n "name" -v "Moonlight" \
   -s "/gameList/game[last()]" -t elem -n "image" -v "./images/moonlightlogo.png" \

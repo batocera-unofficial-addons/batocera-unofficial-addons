@@ -49,7 +49,7 @@ curl -L -o "$ICON_PATH" "$LOGO_URL"
 
 # Step 6: Add CS Portable entry to gamelist.xml
 echo "Updating gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+xmlstarlet ed -d "/gameList/game[path='./CSPortable.sh']" -s "/gameList" -t elem -n "game" -v "" \
   -s "/gameList/game[last()]" -t elem -n "path" -v "./CSPortable.sh" \
   -s "/gameList/game[last()]" -t elem -n "name" -v "$APPNAME" \
   -s "/gameList/game[last()]" -t elem -n "image" -v "./images/cs-portable-logo.jpg" \

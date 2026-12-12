@@ -82,7 +82,7 @@ echo "Downloading Armagetron logo..."
 curl -L -o /userdata/roms/ports/images/armagetron-logo.png https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/armagetron/extra/armagetronlogo.png
 
 echo "Adding logo to Batocera Unofficial Add-ons entry in gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+xmlstarlet ed -d "/gameList/game[path='./Armagetron.sh']" -s "/gameList" -t elem -n "game" -v "" \
   -s "/gameList/game[last()]" -t elem -n "path" -v "./Armagetron.sh" \
   -s "/gameList/game[last()]" -t elem -n "name" -v "Armagetron Advanced" \
   -s "/gameList/game[last()]" -t elem -n "image" -v "./images/armagetron-logo.png" \

@@ -90,7 +90,7 @@ echo "Downloading Endless Sky logo..."
 curl -L -o /userdata/roms/ports/images/endlessskylogo.png https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/endlesssky/extra/endlessskylogo.png
 
 echo "Adding logo to Arcade Manager entry in gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+xmlstarlet ed -d "/gameList/game[path='./EndlessSky.sh']" -s "/gameList" -t elem -n "game" -v "" \
   -s "/gameList/game[last()]" -t elem -n "path" -v "./EndlessSky.sh" \
   -s "/gameList/game[last()]" -t elem -n "name" -v "Endless Sky" \
   -s "/gameList/game[last()]" -t elem -n "image" -v "./images/endlessskylogo.png" \
