@@ -898,10 +898,10 @@
    "tag": "v1.40.4"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-11T16:16:15Z",
-   "id": 478479017,
+   "assets_updated_at": "2026-12-12T15:30:09Z",
+   "id": 479586717,
    "prerelease": false,
-   "published_at": "2026-12-11T16:15:26Z",
+   "published_at": "2026-12-12T15:29:21Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
@@ -955,28 +955,29 @@
   },
   "nzp-team/nzportable@nightly": {
    "assets": {
-    "build-version.txt": "2026-12-02T04:16:38Z",
-    "nzportable-3ds.zip": "2026-12-02T04:16:42Z",
-    "nzportable-linux32.zip": "2026-12-02T04:16:42Z",
-    "nzportable-linux64.zip": "2026-12-02T04:16:42Z",
-    "nzportable-linuxarm64.zip": "2026-12-02T04:16:42Z",
-    "nzportable-linuxarmhf.zip": "2026-12-02T04:16:42Z",
-    "nzportable-nspire.zip": "2026-12-02T04:16:39Z",
-    "nzportable-ps2.zip": "2026-12-02T04:16:41Z",
-    "nzportable-ps3.zip": "2026-12-02T04:16:41Z",
-    "nzportable-ps4.zip": "2026-12-02T04:16:42Z",
-    "nzportable-psp.zip": "2026-12-02T04:16:41Z",
-    "nzportable-switch.zip": "2026-12-02T04:16:42Z",
-    "nzportable-vita.zip": "2026-12-02T04:16:42Z",
-    "nzportable-win32.zip": "2026-12-02T04:16:43Z",
-    "nzportable-win64.zip": "2026-12-02T04:16:42Z",
-    "nzportable-xbox.zip": "2026-12-02T04:16:41Z",
-    "nzportable-xbox360.zip": "2026-12-02T04:16:42Z"
+    "build-version.txt": "2026-12-12T19:01:54Z",
+    "nzportable-3ds.zip": "2026-12-12T19:02:03Z",
+    "nzportable-linux32.zip": "2026-12-12T19:02:04Z",
+    "nzportable-linux64.zip": "2026-12-12T19:02:03Z",
+    "nzportable-linuxarm64.zip": "2026-12-12T19:02:03Z",
+    "nzportable-linuxarmhf.zip": "2026-12-12T19:02:03Z",
+    "nzportable-nspire.zip": "2026-12-12T19:01:57Z",
+    "nzportable-ps2.zip": "2026-12-12T19:02:04Z",
+    "nzportable-ps3.zip": "2026-12-12T19:02:03Z",
+    "nzportable-ps4.zip": "2026-12-12T19:02:03Z",
+    "nzportable-psp.zip": "2026-12-12T19:02:03Z",
+    "nzportable-switch.zip": "2026-12-12T19:02:03Z",
+    "nzportable-vita.zip": "2026-12-12T19:02:03Z",
+    "nzportable-web.zip": "2026-12-12T19:02:03Z",
+    "nzportable-win32.zip": "2026-12-12T19:02:04Z",
+    "nzportable-win64.zip": "2026-12-12T19:02:04Z",
+    "nzportable-xbox.zip": "2026-12-12T19:02:03Z",
+    "nzportable-xbox360.zip": "2026-12-12T19:02:04Z"
    },
-   "assets_updated_at": "2026-12-02T04:16:43Z",
-   "id": 465807294,
+   "assets_updated_at": "2026-12-12T19:02:04Z",
+   "id": 479747855,
    "prerelease": false,
-   "published_at": "2026-12-02T04:16:35Z",
+   "published_at": "2026-12-12T19:02:05Z",
    "tag": "nightly"
   },
   "peazip/PeaZip": {
@@ -1047,13 +1048,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261211214655-x86_64.AppImage": "2026-12-12T00:36:51Z",
-    "firefox-nightly-164.0.r20261211214655-x86_64.AppImage.zsync": "2026-12-12T00:36:52Z"
+    "firefox-nightly-164.0.r20261212091610-x86_64.AppImage": "2026-12-12T12:19:02Z",
+    "firefox-nightly-164.0.r20261212091610-x86_64.AppImage.zsync": "2026-12-12T12:19:03Z"
    },
-   "assets_updated_at": "2026-12-12T00:36:52Z",
-   "id": 479025255,
+   "assets_updated_at": "2026-12-12T12:19:03Z",
+   "id": 479448003,
    "prerelease": false,
-   "published_at": "2026-12-12T00:36:44Z",
+   "published_at": "2026-12-12T12:18:56Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
