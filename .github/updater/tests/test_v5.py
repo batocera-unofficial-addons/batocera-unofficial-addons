@@ -137,6 +137,28 @@ recorded.clear()
 st = g["_get_release_version_status"]("Assault Cube")
 check("recorded by the backup check, installer now installs something else: update",
       st.get("status") == "update_available" and not recorded, str(st)[:200])
+# Recorded by a check BUA no longer uses (EGGNOGG+'s itch.io check); now
+# the download is the check. Unchanged since the install: up to date.
+real_state = g["get_package_state"]
+g["get_registered_version_metadata"] = lambda a: {"app_version": "rolling", "update_identity": "itch-eggnogg:111"}
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True,
+    "payload_last_modified": "Tue, 25 Nov 2025 02:24:25 GMT",
+    "registration": {"app_version": "payload@2025-11-25", "update_identity": "payload:fff"}}
+for installed, want, label in (("2026-06-01 12:00:00", "current", "file older than the install: up to date, recorded"),
+                               ("2025-11-01 12:00:00", "update_available", "file newer than the install: update")):
+    recorded.clear()
+    g["get_package_state"] = lambda a, t=installed: {"installed_at": t}
+    st = g["_get_release_version_status"]("EGGNOGG+")
+    check("old check's version, " + label, st.get("status") == want
+          and bool(recorded) == (want == "current"), str(st)[:200] + str(recorded))
+g["get_package_state"] = lambda a: {"installed_at": "2026-06-01 12:00:00"}
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True, "adapter_error": "timed out",
+    "payload_last_modified": "Tue, 25 Nov 2025 02:24:25 GMT",
+    "registration": {"app_version": "payload@2025-11-25", "update_identity": "payload:fff"}}
+recorded.clear()
+st = g["_get_release_version_status"]("EGGNOGG+")
+check("own check failed: the download's date never stands in for it", st.get("check_failed") and not recorded, str(st)[:200])
+g["get_package_state"] = real_state
 g["get_generic_catalog_registration_snapshot"], g["apply_install_registration"] = real_generic, real_apply
 g.update(real)
 

@@ -1475,6 +1475,7 @@ def get_generic_catalog_registration_snapshot(
         "supported": True,
         "source": payload_url,
         "registration": registration,
+        "payload_last_modified": identity.get("last_modified"),
         "error": None,
     })
 
@@ -3578,6 +3579,24 @@ def _identity_kind(identity) -> str:
     return kind if re.fullmatch(r"[a-z][a-z0-9-]*", kind) else ""
 
 
+def _bua_payload_older_than_install(app_name: str, last_modified) -> bool:
+    """True when the download's Last-Modified is more than an hour before
+    the add-on was last installed (BUA_CHECK_FAILED_V1). The hour covers
+    a box clock that is a little off."""
+    package = get_package_state(app_name) or {}
+    installed = str(package.get("updated_at") or package.get("installed_at") or "").strip()
+    if not last_modified or not installed:
+        return False
+    try:
+        import datetime as _dt
+        import email.utils
+        modified = email.utils.parsedate_to_datetime(str(last_modified))
+        when = _dt.datetime.strptime(installed, "%Y-%m-%d %H:%M:%S").astimezone()
+        return modified < when - _dt.timedelta(hours=1)
+    except Exception:
+        return False
+
+
 def _get_release_version_status(app_name: str) -> Dict:
     """
     Compare the installed update identity with the latest identity
@@ -3863,6 +3882,29 @@ def _get_release_version_status(app_name: str) -> Dict:
                     "registration_mismatch": False,
                     "error": None,
                 }
+        if (
+            not adapter_error
+            and _identity_kind(latest_identity) == "payload"
+            and _bua_payload_older_than_install(app_name, snapshot.get("payload_last_modified"))
+        ):
+            # Recorded by a check BUA no longer uses (EGGNOGG+'s itch.io
+            # check): the file the installer downloads hasn't changed
+            # since the install, so that file is installed. Record it.
+            marker = BUA_REGISTRATION_PREFIX + json.dumps(
+                snapshot.get("registration") or {}, sort_keys=True, separators=(",", ":"))
+            apply_install_registration(app_name, [marker], registration_source="generic_catalog")
+            return {
+                "status": "current", "needs_update": False,
+                "installed_version": latest_version,
+                "latest_version": latest_version,
+                "latest_source": latest_source,
+                "installed_update_identity": latest_identity,
+                "latest_update_identity": latest_identity,
+                "registered_version": latest_version,
+                "probe_version": probe_version,
+                "registration_mismatch": False,
+                "error": None,
+            }
     if order is not None:
         # A lower published version must never count as an update.
         needs_update = order > 0
