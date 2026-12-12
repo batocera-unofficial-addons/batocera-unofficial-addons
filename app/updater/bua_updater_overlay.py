@@ -1275,9 +1275,10 @@ def _bua_installer_identity_snapshot(app_name: str, entry: Dict, reason: str) ->
     if not re.fullmatch(r"[0-9a-f]{64}", sha) or entry.get("fetch_status") != "ok":
         return None
     path = str(entry.get("installer_path") or "").strip()
-    stamp = ""
+    stamp = full_stamp = ""
     try:
-        stamp = str(get_script_dates().get(path) or "").split(" ", 1)[0]
+        full_stamp = str(get_script_dates().get(path) or "").strip()
+        stamp = full_stamp.split(" ", 1)[0]
     except Exception:
         stamp = ""
     version = "installer@" + (stamp if re.fullmatch(r"\d{4}-\d{2}-\d{2}", stamp) else sha[:12])
@@ -1294,6 +1295,7 @@ def _bua_installer_identity_snapshot(app_name: str, entry: Dict, reason: str) ->
         },
         "lines": [],
         "error": None,
+        "installer_date": full_stamp or None,
         "fallback": "installer",
         "fallback_reason": reason,
     }
@@ -3580,9 +3582,10 @@ def _identity_kind(identity) -> str:
 
 
 def _bua_payload_older_than_install(app_name: str, last_modified) -> bool:
-    """True when the download's Last-Modified is more than an hour before
-    the add-on was last installed (BUA_CHECK_FAILED_V1). The hour covers
-    a box clock that is a little off."""
+    """True when the download's Last-Modified (or the installer's date in
+    SCRIPT_DATES.md) is more than an hour before the add-on was last
+    installed (BUA_CHECK_FAILED_V1). The hour covers a box clock that is
+    a little off."""
     package = get_package_state(app_name) or {}
     installed = str(package.get("updated_at") or package.get("installed_at") or "").strip()
     if not last_modified or not installed:
@@ -3590,7 +3593,10 @@ def _bua_payload_older_than_install(app_name: str, last_modified) -> bool:
     try:
         import datetime as _dt
         import email.utils
-        modified = email.utils.parsedate_to_datetime(str(last_modified))
+        try:
+            modified = _dt.datetime.strptime(str(last_modified), "%Y-%m-%d %H:%M:%S %z")
+        except ValueError:
+            modified = email.utils.parsedate_to_datetime(str(last_modified))
         when = _dt.datetime.strptime(installed, "%Y-%m-%d %H:%M:%S").astimezone()
         return modified < when - _dt.timedelta(hours=1)
     except Exception:
@@ -3884,12 +3890,14 @@ def _get_release_version_status(app_name: str) -> Dict:
                 }
         if (
             not adapter_error
-            and _identity_kind(latest_identity) == "payload"
-            and _bua_payload_older_than_install(app_name, snapshot.get("payload_last_modified"))
+            and _identity_kind(latest_identity) in ("payload", "installer")
+            and _bua_payload_older_than_install(
+                app_name, snapshot.get("payload_last_modified") or snapshot.get("installer_date"))
         ):
             # Recorded by a check BUA no longer uses (EGGNOGG+'s itch.io
-            # check): the file the installer downloads hasn't changed
-            # since the install, so that file is installed. Record it.
+            # check): the file the installer downloads (or, with nothing
+            # to download, the installer) hasn't changed since the
+            # install, so that is what's installed. Record it.
             marker = BUA_REGISTRATION_PREFIX + json.dumps(
                 snapshot.get("registration") or {}, sort_keys=True, separators=(",", ":"))
             apply_install_registration(app_name, [marker], registration_source="generic_catalog")

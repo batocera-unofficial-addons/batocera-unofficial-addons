@@ -151,6 +151,16 @@ for installed, want, label in (("2026-06-01 12:00:00", "current", "file older th
     st = g["_get_release_version_status"]("EGGNOGG+")
     check("old check's version, " + label, st.get("status") == want
           and bool(recorded) == (want == "current"), str(st)[:200] + str(recorded))
+# Nothing to download (Amazon Luna on x86): the installer's date decides
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True,
+    "installer_date": "2026-11-26 16:35:27 +0000",
+    "registration": {"app_version": "installer@2026-11-26", "update_identity": "installer:999"}}
+for installed, want, label in (("2026-12-01 12:00:00", "current", "installer older than the install: up to date"),
+                               ("2026-11-01 12:00:00", "update_available", "installer newer than the install: update")):
+    recorded.clear()
+    g["get_package_state"] = lambda a, t=installed: {"installed_at": t}
+    st = g["_get_release_version_status"]("Amazon Luna")
+    check("old check's version, " + label, st.get("status") == want, str(st)[:200])
 g["get_package_state"] = lambda a: {"installed_at": "2026-06-01 12:00:00"}
 g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True, "adapter_error": "timed out",
     "payload_last_modified": "Tue, 25 Nov 2025 02:24:25 GMT",
