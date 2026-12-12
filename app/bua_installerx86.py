@@ -3091,8 +3091,8 @@ class Runner:
         full_cmd = f"trap '' HUP; ({cmd}); bua_rc=$?; wait; exit $bua_rc"
 
         # Create a PTY so the subprocess has a controlling terminal.
-        # Scripts like foclabroc's newswitch.sh redirect to /dev/tty, which
-        # requires a controlling terminal — without one bash errors with
+        # Scripts that redirect to /dev/tty need a controlling
+        # terminal — without one bash errors with
         # "No such device or address".
         master_fd, slave_fd = pty.openpty()
 
@@ -4951,7 +4951,6 @@ class RunListScreen(BaseScreen):
                 # Save original stderr to fd9 before any script redirections can change fd2.
                 # This ensures __BUA_DIALOG__ markers always reach BUA's pipe even when
                 # scripts use fd-swapping patterns like '3>&1 1>&2 2>&3' or '2>&1 >/dev/tty'
-                # (as used by foclabroc's newswitch.sh for language/mode selection).
                 "exec 9>&2; "
                 "function dialog(){ "
                 "echo '[BUA] Dialog called with:' \"$@\" >&9; "
@@ -5000,7 +4999,7 @@ class RunListScreen(BaseScreen):
                 "    if [ \"$result\" = \"0\" ]; then return 0; else return 1; fi; "
                 "  elif [ \"$dtype\" = \"menu\" ] || [ \"$dtype\" = \"checklist\" ]; then "
                 # Echo result to both fd1 and fd2: fd1 handles normal $() capture,
-                # fd2 handles the swapped 3>&1 1>&2 2>&3 pattern used by foclabroc.
+                # fd2 handles the swapped 3>&1 1>&2 2>&3 pattern some scripts use.
                 "    if [ -n \"$result\" ]; then echo \"$result\"; echo \"$result\" >&2; return 0; else return 1; fi; "
                 "  else "
                 "    return 0; "
@@ -7154,9 +7153,8 @@ def check_symlink_manager_and_warn():
 # files app/updater/files.json lists into a temporary folder, deleted when
 # BUA exits, and runs bua_updater_overlay.py from it. Nothing is installed
 # or kept on the box: boxes run exactly what was reviewed on main. Files
-# the Updater needs only sometimes (an add-on's registration adapter, the
-# Switch integration) are downloaded when they're used, with
-# updater_fetch_file().
+# the Updater needs only sometimes (an add-on's registration adapter and
+# its helpers) are downloaded when they're used, with updater_fetch_file().
 UPDATER_BASE_URL = f"{BUA_BASE_URL}/app/updater"
 UPDATER_DIR = ""          # this run's temporary folder, once loaded
 UPDATER_LOADED = False
@@ -7292,6 +7290,8 @@ OLD_UPDATER_LEFTOVERS = (
     "/userdata/system/add-ons/bua/updater.previous",
     "/userdata/system/add-ons/bua/.updater-cache/github-api",
     "/userdata/system/add-ons/bua/.updater-cache/update-catalog.json",
+    # The hashes of the previous Switch pack, which the Updater checked
+    "/userdata/system/add-ons/bua/.updater-cache/switch-component-assets.json",
     "/userdata/system/add-ons/bua/.bua-updater-failed",
 )
 

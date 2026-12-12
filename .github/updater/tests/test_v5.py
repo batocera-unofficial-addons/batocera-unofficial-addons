@@ -121,22 +121,6 @@ check("no verdict in the catalog: unknown (the Updater asks first)",
       g["get_reinstall_safety"]("Sunshine")["verdict"] == "unknown")
 g["get_global_manifest_entry"] = real_entry
 
-# 4. Switch: a saved hash is used only while the server still says the same.
-sys.path.insert(0, os.path.join(UPDATER, "catalog"))
-import switch_component_binding as scb
-downloads = []
-def fake_download(url, path):
-    downloads.append(url); open(path, "wb").write(b"payload")
-cache = {}
-scb.describe_remote_asset("https://x/a", False, cache, download=fake_download, fingerprint=lambda u: "10|Mon")
-scb.describe_remote_asset("https://x/a", False, cache, download=fake_download, fingerprint=lambda u: "10|Mon")
-check("Switch: same size and upload time, hash reused", len(downloads) == 1)
-scb.describe_remote_asset("https://x/a", False, cache, download=fake_download, fingerprint=lambda u: "12|Tue")
-check("Switch: re-uploaded file, downloaded and hashed again", len(downloads) == 2)
-scb.describe_remote_asset("https://x/b", False, cache, download=fake_download, fingerprint=lambda u: None)
-scb.describe_remote_asset("https://x/b", False, cache, download=fake_download, fingerprint=lambda u: None)
-check("Switch: server doesn't say, nothing reused or saved", len(downloads) == 4 and "https://x/b" not in cache)
-
 # 3. Incomplete installs.
 sun_entry = g["get_global_manifest_entry"]("Sunshine") or {}
 check("catalog knows Sunshine's add-on folder", sun_entry.get("addon_dirs") == ["sunshine"],
@@ -398,7 +382,7 @@ check("NVIDIA Clocker helper: newest commit from the branch feed, no API call",
       out == ["rolling", f"github-branch:nicolai-6:batocera-nvidia-clocker:main:{sha}"]
       and not any("api.github.com" in u for u in seen), str(out))
 
-# 7. Helper files and the Switch integration are downloaded only when used.
+# 7. Helper files are downloaded only when used.
 exec(compile(open(OVERLAY).read(), "overlay", "exec"), g)
 g["run_hooks"] = lambda *a, **k: None
 use(CATALOG, LATEST)
@@ -413,21 +397,6 @@ check("helpers not there until needed, then downloaded with the adapter",
 text = open(path).read()
 check("adapter still names its helpers by the old package path (rewritten when it runs)",
       "/userdata/system/add-ons/bua/updater/catalog/" in text)
-
-integ_dir = os.path.join(g["UPDATER_DIR"], "integrations")
-g["SWITCH_DIR"] = os.path.join(work, "no-switch")
-g["repair_optional_integrations"]()
-time.sleep(0.5)
-check("no Switch: integration not downloaded", not os.path.isdir(integ_dir))
-ran = []
-real_subprocess = g["subprocess"]
-g["subprocess"] = type("S", (), {"run": staticmethod(
-    lambda cmd, **k: ran.append(cmd) or type("R", (), {"returncode": 0})())})
-g["_repair_switch_integration"]()
-g["subprocess"] = real_subprocess
-check("Switch: integration downloaded and run",
-      sorted(os.listdir(integ_dir)) == sorted(os.path.basename(f) for f in g["INTEGRATION_FILES"])
-      and len(ran) == 1 and ran[0][-1].endswith("apply_switch_nextendo.py"), f"{ran}")
 
 # 8. A program a direct update replaced, built for another processor (BUA_WRONG_ARCH_INSTALL_V1).
 recipes = json.load(open(os.path.join(UPDATER, "catalog/global/app-update-recipes.json")))["apps"]

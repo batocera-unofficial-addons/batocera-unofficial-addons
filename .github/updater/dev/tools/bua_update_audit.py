@@ -215,10 +215,6 @@ for number, app in enumerate(apps, 1):
                 safety = bua.get_reinstall_safety(app)
                 row["mock"]["reinstall_safety"] = safety.get("verdict")
                 row["mock"]["reinstall_deletes"] = safety.get("paths", [])
-            if app == getattr(bua, "SWITCH_APP_NAME", "Switch") and mock.get("status") == "current":
-                # Switch is checked emulator by emulator from the files on
-                # disk, so a recorded older release does not apply.
-                row["mock"]["class"] = "OK_SWITCH_FILES"
         else:
             error = snap.get("error") or ""
         row["mock"] = {

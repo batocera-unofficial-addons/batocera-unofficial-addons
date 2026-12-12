@@ -5,7 +5,7 @@ Runs from BUA's main branch, like bua_installerx86.py itself: at start BUA
 into a temporary folder, UPDATER_DIR, and runs this file in its own module
 namespace. It replaces UpdaterScreen and registers the install hooks
 BUA_HOOKS defines. Files it needs only sometimes (an add-on's registration
-adapter and its helpers, the Switch integration) are downloaded when used,
+adapter and its helpers) are downloaded when used,
 with updater_fetch_file(). Nothing is kept on the box.
 """
 
@@ -2399,306 +2399,6 @@ def _bua_release_fingerprint(status):
     return (status.get("latest_source"),status.get("latest_version"),status.get("latest_update_identity"))
 
 
-SWITCH_APP_NAME = "Switch"
-
-
-_SWITCH_CATALOG_DIR = os.path.join(UPDATER_DIR, "catalog")
-
-
-_SWITCH_LATEST_CACHE = {}
-
-
-# A scan resolves the release once; binding the update right after the
-# scan reuses it. Queueing later always re-resolves.
-_SWITCH_LATEST_TTL = 120
-
-
-def _bua_load_switch_binding():
-    """Load the bundled, integrity-verified Switch binding module."""
-    import importlib.util
-
-    if "module" in _SWITCH_LATEST_CACHE:
-        return _SWITCH_LATEST_CACHE["module"]
-
-    path = os.path.join(_SWITCH_CATALOG_DIR, "switch_component_binding.py")
-
-    if not os.path.isfile(path) or os.path.islink(path):
-        return None
-
-    spec = importlib.util.spec_from_file_location(
-        "bua_switch_component_binding", path
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-
-    if not hasattr(module, "verify_installed_components"):
-        return None
-
-    _SWITCH_LATEST_CACHE["module"] = module
-    return module
-
-
-def _bua_switch_latest(binding, expected_identity=None,
-                       expected_display=None, use_cache=False):
-    """Resolve and validate the latest Switch component release set."""
-    cached = _SWITCH_LATEST_CACHE.get("latest")
-
-    if (
-        use_cache
-        and cached
-        and time.monotonic() - cached[0] < _SWITCH_LATEST_TTL
-    ):
-        latest = cached[1]
-    else:
-        script = os.path.join(_SWITCH_CATALOG_DIR, "switch_identity.py")
-
-        if not os.path.isfile(script) or os.path.islink(script):
-            raise RuntimeError("Switch identity resolver missing")
-
-        result = subprocess.run(
-            [sys.executable or "python3", "-I", script],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            timeout=180,
-        )
-
-        if result.returncode != 0:
-            reason = (result.stderr or "").strip().splitlines()
-            raise RuntimeError(
-                reason[-1] if reason else "Switch release lookup failed"
-            )
-
-        lines = [
-            line.strip()
-            for line in result.stdout.splitlines()
-            if line.strip()
-        ][-5:]
-
-        match = re.fullmatch(
-            r"switch:(\d+):components:[0-9a-f]{64}",
-            lines[1] if len(lines) == 5 else "",
-        )
-
-        if not match:
-            raise RuntimeError("Unexpected Switch identity output")
-
-        latest = binding.verify_switch_components(
-            lines,
-            major=int(match.group(1)),
-            architecture="x86_64",
-        )
-        _SWITCH_LATEST_CACHE["latest"] = (time.monotonic(), latest)
-
-    if expected_identity is not None and latest["identity"] != expected_identity:
-        raise RuntimeError("Switch identity changed since selection; rescan")
-
-    if expected_display is not None and latest["display_version"] != expected_display:
-        raise RuntimeError("Switch version changed since selection; rescan")
-
-    return latest
-
-
-def _bua_record_switch_baseline(app_name, latest):
-    """Record a Switch identity proven by byte-for-byte file matches."""
-    set_package_state(app_name, {
-        "app_version": latest["display_version"],
-        "update_identity": latest["identity"],
-        "update_method": "custom",
-        "upstream": {"type": "multi_parent"},
-        "update_recipe": {
-            "type": "multi_component",
-            "target": "/userdata/system/switch/appimages",
-            "components": [
-                c for c in latest["components"]
-                if not c.get("unavailable")
-            ],
-        },
-        "registration_source": "verified_component_match",
-        "registration_schema": 2,
-    })
-
-
-def get_switch_version_status(app_name: str) -> Dict | None:
-    """
-    Switch status from per-component file verification.
-
-    Returns None when the bundled binding module is unavailable, so the
-    generic path is used instead.
-    """
-    binding = _bua_load_switch_binding()
-
-    if binding is None:
-        return None
-
-    metadata = get_registered_version_metadata(app_name)
-    registered_version = metadata.get("app_version")
-    installed_identity = (
-        metadata.get("update_identity") or registered_version
-    )
-
-    status = {
-        "status": "unknown",
-        "needs_update": False,
-        "installed_version": registered_version,
-        "latest_version": None,
-        "latest_source": None,
-        "installed_update_identity": installed_identity,
-        "latest_update_identity": None,
-        "registered_version": registered_version,
-        "probe_version": None,
-        "registration_mismatch": False,
-        "component_states": [],
-        "component_summary": "",
-        "error": None,
-    }
-
-    try:
-        latest = _bua_switch_latest(binding)
-    except Exception as exc:
-        status["error"] = f"Switch release check failed: {exc}"
-        return status
-
-    status.update({
-        "latest_version": latest["display_version"],
-        "latest_source": "bua",
-        "latest_update_identity": latest["identity"],
-    })
-
-    states = binding.verify_installed_components(latest["components"])
-    status["component_states"] = states
-
-    errors = [s for s in states if s["state"] == "error"]
-    differs = [s for s in states if s["state"] == "differs"]
-    matched = [s for s in states if s["state"] == "match"]
-    missing = [s for s in states if s["state"] == "missing"]
-    unavailable = [s for s in states if s["state"] == "unavailable"]
-
-    if errors:
-        status["error"] = "; ".join(
-            f"{s['name']}: {s['detail']}" for s in errors
-        )
-        return status
-
-    if not (differs or matched):
-        status["error"] = (
-            "; ".join(
-                tr("switch_component_unavailable", "{name} source unavailable ({reason})",
-                   name=s["name"], reason=s["detail"])
-                for s in unavailable
-            )
-            or "No Switch emulators found in appimages"
-        )
-        return status
-
-    summary = [
-        tr("switch_component_out_of_date", "{name} out of date", name=s["name"])
-        for s in differs
-    ]
-    summary += [
-        tr("switch_component_unavailable", "{name} source unavailable ({reason})",
-           name=s["name"], reason=s["detail"])
-        for s in unavailable
-    ]
-    summary += [
-        tr("switch_component_not_installed", "{name} not installed", name=s["name"])
-        for s in missing
-    ]
-    status["component_summary"] = ", ".join(summary)
-
-    # Components the user never installed are reported, never added.
-    # An unavailable source can be neither confirmed nor updated: the
-    # rest are still checked, but Switch is not reported up to date.
-    if not differs and unavailable:
-        status["error"] = (
-            tr("switch_other_components_current", "Other emulators up to date")
-            + "; "
-            + status["component_summary"]
-        )
-        return status
-
-    if not differs:
-        if installed_identity != latest["identity"] and not missing:
-            _bua_record_switch_baseline(app_name, latest)
-            status["installed_update_identity"] = latest["identity"]
-
-        status.update({
-            "status": "current",
-            "installed_version": latest["display_version"],
-        })
-        return status
-
-    status.update({
-        "status": "update_available",
-        "needs_update": True,
-        "installed_version": (
-            None
-            if registered_version == latest["display_version"]
-            else registered_version
-        ),
-    })
-    return status
-
-
-def _bua_bind_switch_components(app, selection, resolved):
-    """Bind a Switch update to the selected, freshly re-verified release.
-
-    Only components whose installed files differ are replaced.
-    """
-    if app != SWITCH_APP_NAME:
-        return None, "Multi-component updates are only defined for Switch"
-
-    binding = _bua_load_switch_binding()
-
-    if binding is None:
-        return None, "Switch verification module unavailable"
-
-    try:
-        latest = _bua_switch_latest(
-            binding,
-            expected_identity=selection.get("latest_update_identity"),
-            expected_display=selection.get("latest_version"),
-            use_cache=True,
-        )
-    except Exception as exc:
-        return None, str(exc)
-
-    registration = resolved.get("registration") or {}
-
-    if (
-        registration.get("app_version") != latest["display_version"]
-        or registration.get("update_identity") != latest["identity"]
-    ):
-        return None, "Switch registration does not match verified release"
-
-    states = {
-        s["name"]: s["state"]
-        for s in binding.verify_installed_components(latest["components"])
-    }
-
-    if any(state == "error" for state in states.values()):
-        return None, "Switch component verification failed; rescan"
-
-    pending = [
-        component
-        for component in latest["components"]
-        if states.get(component["name"]) == "differs"
-    ]
-
-    if not pending:
-        return None, "Switch is already up to date"
-
-    recipe = dict(resolved.get("recipe") or {})
-    recipe["type"] = "multi_component"
-    recipe["components"] = pending
-
-    bound = dict(resolved)
-    bound["recipe"] = recipe
-    bound["target"] = "/userdata/system/switch/appimages"
-
-    return bound, None
-
-
 def _bua_bind_selected_payload(app,selection):
     """Reject resolution of a different software asset than the selected one."""
     from urllib.parse import urlsplit,unquote
@@ -2714,9 +2414,6 @@ def _bua_bind_selected_payload(app,selection):
     recipe=resolved.get("recipe") or {}
     registration=resolved.get("registration") or {}
     if not isinstance(recipe,dict) or not isinstance(registration,dict):return None,"Invalid recipe or registration"
-    # Switch is preserved, but its five separate independent releases must
-    # each be verified before a global version can authorize replacement.
-    if recipe.get("type")=="multi_component":return _bua_bind_switch_components(app,selection,resolved)
     if recipe.get("type") not in ("replace_file","replace_archive","replace_bundle"):
         return None,"Unsupported payload recipe"
     target=resolved.get("target")
@@ -3886,12 +3583,6 @@ def _get_release_version_status(app_name: str) -> Dict:
     app_version is human-readable.
     update_identity is the authoritative comparison key.
     """
-    if app_name == SWITCH_APP_NAME:
-        switch_status = get_switch_version_status(app_name)
-
-        if switch_status is not None:
-            return switch_status
-
     metadata = get_registered_version_metadata(
         app_name
     )
@@ -4249,39 +3940,6 @@ def refresh_update_data(timeout: float = 15) -> str | None:
         _LATEST_VERSIONS = latest
     REGISTRATION_SNAPSHOT_CACHE.clear()
     return None
-
-
-# BUA_INTEGRATIONS_ON_DEMAND_V1: the Switch/Citron Nextendo integration is
-# downloaded from main and run only on boxes with Switch installed, in the
-# background so it never delays BUA's start.
-SWITCH_DIR = "/userdata/system/switch"
-INTEGRATION_FILES = (
-    "integrations/apply_switch_nextendo.py",
-    "integrations/nextendo-browser-select.py",
-    "integrations/switch-motion-restore.sh",
-)
-
-
-def _repair_switch_integration():
-    try:
-        for relative in INTEGRATION_FILES:
-            updater_fetch_file(relative)
-        patcher = os.path.join(UPDATER_DIR, "integrations", "apply_switch_nextendo.py")
-        result = subprocess.run([sys.executable, patcher], check=False, timeout=60,
-                                capture_output=True, text=True)
-        if result.returncode == 0:
-            print("[BUA] Integration repair OK: apply_switch_nextendo.py")
-        else:
-            print(f"[BUA] Integration repair returned {result.returncode}: apply_switch_nextendo.py")
-    except Exception as e:
-        print(f"[BUA] Optional integration repair failed for apply_switch_nextendo.py: {e}")
-
-
-def repair_optional_integrations():
-    """Reapply optional BUA integration patches without blocking startup."""
-    if not os.path.isdir(SWITCH_DIR):
-        return
-    threading.Thread(target=_repair_switch_integration, daemon=True).start()
 
 
 # The updater's scan runs on a shared object, not on the screen
@@ -5320,7 +4978,6 @@ def _hook_job_finished(job_name: str, success: bool):
 
 BUA_HOOKS["wrap_install"].append(_hook_wrap_install)
 BUA_HOOKS["job_finished"].append(_hook_job_finished)
-BUA_HOOKS["startup"].append(repair_optional_integrations)
 
 
 def _bua_emit_shell(quoted_marker: str) -> str:

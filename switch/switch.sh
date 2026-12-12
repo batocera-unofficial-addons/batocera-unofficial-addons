@@ -1,4 +1,7 @@
 #!/bin/bash
+# Switch (Eden and Ryujinx). The add-on lives in the SBUA
+# (KevoBato/sbua on GitHub, folder switch): this runs its installer, which also
+# replaces the previous Switch pack that earlier versions installed.
 
 # Check if rgs.version exists
 if [ -f "/userdata/system/rgs.version" ]; then
@@ -7,4 +10,4 @@ if [ -f "/userdata/system/rgs.version" ]; then
     exit 0
 fi
 
-curl -L bit.ly/foclabroc-switch-all | bash
+curl -fsSL https://github.com/KevoBato/sbua/raw/refs/heads/main/switch/switch.sh | bash
