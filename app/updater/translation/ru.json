@@ -35,5 +35,7 @@
   "updater_installed_nothing": "{app} завершился без ошибок, но в {folder} ничего не установлено.",
   "updater_installed_nothing_hint": "Проверьте журнал установки и попробуйте установить ещё раз.",
   "updater_wrong_arch": "Собрано для другого процессора",
-  "updater_wrong_arch_detail": "{file} собран для {arch}; переустановка установит сборку для этого устройства"
+  "updater_wrong_arch_detail": "{file} собран для {arch}; переустановка установит сборку для этого устройства",
+  "updater_check_failed": "Не удалось проверить обновления",
+  "updater_check_failed_detail": "Повторите попытку позже"
 }

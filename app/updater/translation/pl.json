@@ -35,5 +35,7 @@
   "updater_installed_nothing": "{app} zakończył się bez błędów, ale w {folder} nic nie zainstalowano.",
   "updater_installed_nothing_hint": "Sprawdź dziennik instalacji, a następnie zainstaluj ponownie.",
   "updater_wrong_arch": "Zbudowany dla innego procesora",
-  "updater_wrong_arch_detail": "{file} jest dla {arch}; ponowna instalacja zainstaluje wersję dla tego urządzenia"
+  "updater_wrong_arch_detail": "{file} jest dla {arch}; ponowna instalacja zainstaluje wersję dla tego urządzenia",
+  "updater_check_failed": "Nie udało się sprawdzić aktualizacji",
+  "updater_check_failed_detail": "Spróbuj ponownie później"
 }

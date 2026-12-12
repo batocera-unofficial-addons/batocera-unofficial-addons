@@ -35,5 +35,7 @@
   "updater_installed_nothing": "{app} wurde ohne Fehler beendet, aber in {folder} wurde nichts installiert.",
   "updater_installed_nothing_hint": "Prüfe das Installationsprotokoll und installiere es dann erneut.",
   "updater_wrong_arch": "Für einen anderen Prozessor gebaut",
-  "updater_wrong_arch_detail": "{file} ist für {arch}; eine Neuinstallation installiert die Version für dieses Gerät"
+  "updater_wrong_arch_detail": "{file} ist für {arch}; eine Neuinstallation installiert die Version für dieses Gerät",
+  "updater_check_failed": "Suche nach Updates fehlgeschlagen",
+  "updater_check_failed_detail": "Später erneut versuchen"
 }

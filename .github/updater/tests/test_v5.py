@@ -102,6 +102,91 @@ check("API identity vs latest-versions identity, same version: up to date", st.g
 g["get_registered_version_metadata"] = lambda a: {"app_version": "v1.2", "update_identity": "latest-release:7:aaa"}
 st = g["_get_release_version_status"]("Celeste 64")
 check("same kind, re-uploaded release: update", st.get("status") == "update_available", str(st)[:200])
+
+# BUA_CHECK_FAILED_V1: the add-on's own check failed and the backup check
+# gave another kind of version: "couldn't check", never an update.
+g["get_registered_version_metadata"] = lambda a: {"app_version": "v1.3.0.2", "update_identity": "github-web:v1.3.0.2:aaa"}
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True, "adapter_error": "timed out",
+    "registration": {"app_version": "payload@2026-12-01", "update_identity": "installer:bbb"}}
+st = g["_get_release_version_status"]("Assault Cube")
+check("own check failed, backup check's version: couldn't check, not an update",
+      st.get("status") == "unknown" and st.get("check_failed") and not st.get("needs_update"), str(st)[:200])
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True,
+    "registration": {"app_version": "payload@2026-12-01", "update_identity": "installer:bbb"}}
+st = g["_get_release_version_status"]("Assault Cube")
+check("no own check (backup check is the check): a different version is an update",
+      st.get("status") == "update_available", str(st)[:200])
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True, "adapter_error": "timed out",
+    "registration": {"app_version": "v1.3.0.3", "update_identity": "github-release:9:ccc"}}
+st = g["_get_release_version_status"]("Assault Cube")
+check("own check failed but versions can be ordered: newer version is still an update",
+      st.get("status") == "update_available", str(st)[:200])
+# Recorded by the backup check (own check failed at install), own check works now
+recorded = {}
+g["get_registered_version_metadata"] = lambda a: {"app_version": "payload@2026-12-01", "update_identity": "payload:ddd"}
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True, "lines": ["x"],
+    "registration": {"app_version": "v1.3.0.2", "update_identity": "github-web:v1.3.0.2:aaa"}}
+real_generic, real_apply = g["get_generic_catalog_registration_snapshot"], g["apply_install_registration"]
+g["apply_install_registration"] = lambda a, lines, registration_source="installer": recorded.update(app=a, src=registration_source) or True
+g["get_generic_catalog_registration_snapshot"] = lambda a: {"supported": True, "registration": {"update_identity": "payload:ddd"}}
+st = g["_get_release_version_status"]("Assault Cube")
+check("recorded by the backup check, installer unchanged: up to date, own version recorded",
+      st.get("status") == "current" and recorded.get("src") == "registration_adapter", str(st)[:200] + str(recorded))
+g["get_generic_catalog_registration_snapshot"] = lambda a: {"supported": True, "registration": {"update_identity": "payload:eee"}}
+recorded.clear()
+st = g["_get_release_version_status"]("Assault Cube")
+check("recorded by the backup check, installer now installs something else: update",
+      st.get("status") == "update_available" and not recorded, str(st)[:200])
+# Recorded by a check BUA no longer uses (EGGNOGG+'s itch.io check); now
+# the download is the check. Unchanged since the install: up to date.
+real_state = g["get_package_state"]
+g["get_registered_version_metadata"] = lambda a: {"app_version": "rolling", "update_identity": "itch-eggnogg:111"}
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True,
+    "payload_last_modified": "Tue, 25 Nov 2025 02:24:25 GMT",
+    "registration": {"app_version": "payload@2025-11-25", "update_identity": "payload:fff"}}
+for installed, want, label in (("2026-06-01 12:00:00", "current", "file older than the install: up to date, recorded"),
+                               ("2025-11-01 12:00:00", "update_available", "file newer than the install: update")):
+    recorded.clear()
+    g["get_package_state"] = lambda a, t=installed: {"installed_at": t}
+    st = g["_get_release_version_status"]("EGGNOGG+")
+    check("old check's version, " + label, st.get("status") == want
+          and bool(recorded) == (want == "current"), str(st)[:200] + str(recorded))
+# Nothing to download (Amazon Luna on x86): the installer's date decides
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True,
+    "installer_date": "2026-11-26 16:35:27 +0000",
+    "registration": {"app_version": "installer@2026-11-26", "update_identity": "installer:999"}}
+for installed, want, label in (("2026-12-01 12:00:00", "current", "installer older than the install: up to date"),
+                               ("2026-11-01 12:00:00", "update_available", "installer newer than the install: update")):
+    recorded.clear()
+    g["get_package_state"] = lambda a, t=installed: {"installed_at": t}
+    st = g["_get_release_version_status"]("Amazon Luna")
+    check("old check's version, " + label, st.get("status") == want, str(st)[:200])
+# Untracked (no version recorded), but BUA's history says when it was installed
+g["get_registered_version_metadata"] = lambda a: {}
+g["get_package_state"] = lambda a: {}
+real_last = g["get_last_install_date"]
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True,
+    "payload_last_modified": "Tue, 25 Nov 2025 02:24:25 GMT",
+    "registration": {"app_version": "payload@2025-11-25", "update_identity": "payload:fff"}}
+for installed, want, label in (("2026-06-01 12:00:00", "current", "installed after the file: up to date, recorded"),
+                               ("2025-11-01 12:00:00", "update_available", "installed before the file: update"),
+                               (None, "update_available", "no install date: update")):
+    recorded.clear()
+    g["get_last_install_date"] = lambda a, t=installed: t
+    st = g["_get_release_version_status"]("Desktop")
+    check("untracked, " + label, st.get("status") == want and bool(recorded) == (want == "current"),
+          str(st)[:200] + str(recorded))
+g["get_last_install_date"] = real_last
+g["get_registered_version_metadata"] = lambda a: {"app_version": "rolling", "update_identity": "itch-eggnogg:111"}
+g["get_package_state"] = lambda a: {"installed_at": "2026-06-01 12:00:00"}
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True, "adapter_error": "timed out",
+    "payload_last_modified": "Tue, 25 Nov 2025 02:24:25 GMT",
+    "registration": {"app_version": "payload@2025-11-25", "update_identity": "payload:fff"}}
+recorded.clear()
+st = g["_get_release_version_status"]("EGGNOGG+")
+check("own check failed: the download's date never stands in for it", st.get("check_failed") and not recorded, str(st)[:200])
+g["get_package_state"] = real_state
+g["get_generic_catalog_registration_snapshot"], g["apply_install_registration"] = real_generic, real_apply
 g.update(real)
 
 # No GitHub API calls and no saved installer copies in the code that runs
