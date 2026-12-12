@@ -145,9 +145,7 @@
    "OpenRA/OpenRA"
   ],
   "PeaZip": [
-   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages",
-   "peazip/PeaZip",
-   "peazip/PeaZip@11.4.0"
+   "peazip/PeaZip"
   ],
   "PortMaster": [
    "PortsMaster/PortMaster-GUI"
@@ -986,37 +984,6 @@
    "prerelease": false,
    "published_at": "2026-12-05T08:14:24Z",
    "tag": "11.5.0"
-  },
-  "peazip/PeaZip@11.4.0": {
-   "assets": {
-    "PeaZip_11.4.0.0_x64__m1xx1d1szsx2y.msix": "2026-10-17T06:06:54Z",
-    "SHA256.txt": "2026-10-17T06:08:53Z",
-    "peazip-11.4.0.DARWIN.aarch64.dmg": "2026-10-17T06:07:53Z",
-    "peazip-11.4.0.DARWIN.x86_64.dmg": "2026-10-17T06:08:03Z",
-    "peazip-11.4.0.DARWIN.x86_64.zip": "2026-10-17T06:08:12Z",
-    "peazip-11.4.0.LINUX.GTK2-1.x86_64.rpm": "2026-10-17T06:08:21Z",
-    "peazip-11.4.0.LINUX.Qt6-1.x86_64.rpm": "2026-10-17T06:08:26Z",
-    "peazip-11.4.0.WIN64.exe": "2026-10-17T06:08:50Z",
-    "peazip-11.4.0.WINDOWS.exe": "2026-10-17T06:08:52Z",
-    "peazip-11.4.0.about_translations.zip": "2026-10-17T06:07:46Z",
-    "peazip-11.4.0.pack.zip": "2026-10-17T06:08:44Z",
-    "peazip-11.4.0.src.zip": "2026-10-17T06:08:46Z",
-    "peazip_11.4.0.LINUX.GTK2-1_amd64.deb": "2026-10-17T06:07:00Z",
-    "peazip_11.4.0.LINUX.Qt6-1_amd64.deb": "2026-10-17T06:07:09Z",
-    "peazip_help.pdf": "2026-10-17T06:07:10Z",
-    "peazip_portable-11.4.0.BSD.GTK2.x86_64.tar.gz": "2026-10-17T06:07:13Z",
-    "peazip_portable-11.4.0.LINUX.GTK2.aarch64.tar.gz": "2026-10-17T06:07:18Z",
-    "peazip_portable-11.4.0.LINUX.GTK2.x86_64.tar.gz": "2026-10-17T06:07:24Z",
-    "peazip_portable-11.4.0.LINUX.GTK3-alpha.x86_64.tar.gz": "2026-10-17T06:07:30Z",
-    "peazip_portable-11.4.0.LINUX.Qt6.x86_64.tar.gz": "2026-10-17T06:07:35Z",
-    "peazip_portable-11.4.0.WIN64.zip": "2026-10-17T06:07:41Z",
-    "peazip_portable-11.4.0.WINDOWS.zip": "2026-10-17T06:07:45Z"
-   },
-   "assets_updated_at": "2026-10-17T06:08:53Z",
-   "id": 415619453,
-   "prerelease": false,
-   "published_at": "2026-10-17T06:08:59Z",
-   "tag": "11.4.0"
   },
   "pkgforge/soar": {
    "assets_updated_at": "2026-11-15T07:53:47Z",
