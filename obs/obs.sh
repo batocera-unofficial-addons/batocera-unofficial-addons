@@ -23,7 +23,8 @@ mkdir -p "$APP_CONFIG_DIR" "$ADDONS_DIR/${APPNAME,,}/extra"
 arch=$(uname -m)
 case "$arch" in
     x86_64)
-        appimage_url="${REPO_BASE_URL}${AMD_SUFFIX}"
+        # The full address, so BUA's Updater can check this file for updates
+        appimage_url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/obs.AppImage"
         ;;
     aarch64)
         if [ -n "$ARM_SUFFIX" ]; then
