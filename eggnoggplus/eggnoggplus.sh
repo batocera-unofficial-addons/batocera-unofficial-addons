@@ -27,7 +27,8 @@ elif [[ "$FILE_URL" =~ \.tar\.xz$ ]]; then
     STRIP_COMPONENTS="--strip-components=1"
 elif [[ "$FILE_URL" =~ \.zip$ ]]; then
     ARCHIVE_EXTENSION="zip"
-    EXTRACT_CMD="unzip -j"
+    # -o: overwrite without asking, for a reinstall or update over the game
+    EXTRACT_CMD="unzip -o -j"
     STRIP_COMPONENTS=""
 else
     dialog --title "$APP_NAME" --msgbox "Error: Unsupported archive format in FILE_URL" 8 60
@@ -64,7 +65,9 @@ fi
 # Step 3: Extract the downloaded file
 echo "Extracting $APP_NAME..."
 cd "$ADDONS_DIR/${APP_NAME,,}"
-$EXTRACT_CMD "$DOWNLOAD_PATH" $STRIP_COMPONENTS
+# Nothing from the installer's own input: it is piped into bash, and a tool
+# that asks a question would read the rest of the installer as the answer
+$EXTRACT_CMD "$DOWNLOAD_PATH" $STRIP_COMPONENTS </dev/null
 
 if [ $? -ne 0 ]; then
     dialog --title "$APP_NAME" --msgbox "Failed to extract $APP_NAME. Exiting." 8 60
@@ -104,9 +107,10 @@ if [ ! -f "$GAME_LIST" ]; then
     echo '<?xml version="1.0" encoding="UTF-8"?><gameList></gameList>' > "$GAME_LIST"
 fi
 
-# Step 7: Add entry to gamelist.xml
+# Step 7: Add entry to gamelist.xml (replacing the one an earlier install added)
 echo "Adding $APP_NAME to gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+xmlstarlet ed -d "/gameList/game[path='./${APP_NAME}.sh']" \
+  -s "/gameList" -t elem -n "game" -v "" \
   -s "/gameList/game[last()]" -t elem -n "path" -v "./${APP_NAME}.sh" \
   -s "/gameList/game[last()]" -t elem -n "name" -v "$APP_NAME" \
   -s "/gameList/game[last()]" -t elem -n "image" -v "./images/${APP_NAME,,}-logo.${LOGO_EXT}" \
