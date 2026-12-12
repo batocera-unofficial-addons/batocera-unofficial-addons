@@ -1733,7 +1733,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
-      "registration_adapter": "converted/itch/eggnogg/EGGNOGG+.sh",
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1745,7 +1745,7 @@
         "extract_archive",
         "move_replace"
       ],
-      "sha256": "0af52022d201e70e64795cef94f0f5bd6a8b8fa71510d7d8b65132734f21b44c",
+      "sha256": "97bf9fc36663211398b9ac633544c30cd669dfb800e2b72354393176ca132f26",
       "source_family": "github_release_download",
       "version_signals": [
         "version_variable"
@@ -2694,7 +2694,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "68bc424b0360ab97dded75eec1164c4daa371ce56567952b711913c143f5bcd6",
+      "sha256": "2cc058c9797818fc3e1c8c590ce4f33449dc4f6406dc8d0ba67c48aac503c29a",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -3602,7 +3602,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "22500a0a7821308cd3dd3505653773d06ede5d51a672be2e457319d1066c5698",
+      "sha256": "a5716fee14b34be22b715e99ea4f4627d70bf4427c99a1adbda8ef5ed9d35411",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
