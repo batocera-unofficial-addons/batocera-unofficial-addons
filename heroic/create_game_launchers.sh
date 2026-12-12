@@ -128,7 +128,7 @@ for TXT_FILE in "$roms"/*.txt; do
 
     if [[ -f "$MATCHING_IMAGE" ]]; then
       xmlstarlet ed -L \
-        -s "/gameList" -t elem -n "game" -v "" \
+        -d "/gameList/game[path='./${TXT_FILE##*/}']" -s "/gameList" -t elem -n "game" -v "" \
         -s "/gameList/game[last()]" -t elem -n "path" -v "./$(basename "$TXT_FILE")" \
         -s "/gameList/game[last()]" -t elem -n "name" -v "${FILE_NAME//_/ }" \
         -s "/gameList/game[last()]" -t elem -n "image" -v "./images/$(basename "$MATCHING_IMAGE")" \
