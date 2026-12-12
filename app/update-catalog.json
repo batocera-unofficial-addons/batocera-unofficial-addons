@@ -2694,7 +2694,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "892f564ba024c9396d830241a9b26dabee1264f6280f48896fbfeb3437daefb1",
+      "sha256": "30188476fcc9dcc9dd592ae739f3811eae78f7bedcea7dae3c459869590fb618",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -3602,7 +3602,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "7f533ea279c3d454cd19d2978a2790c09e3d4d9acdf7e56b2f32358837ac28e8",
+      "sha256": "6a64778234cad6c06adc18d48c621e842f516ee58da40a30f4a7c8c7a92f0634",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
@@ -5587,29 +5587,31 @@
       ]
     },
     {
-      "adapter_files": [
-        "catalog/switch_identity.py"
-      ],
+      "adapter_files": [],
       "addon_dirs": [],
-      "all_urls": [],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/switch/switch.sh"
+      ],
       "app": "Switch",
-      "candidate_app_version_strategy": "custom",
-      "candidate_update_identity_strategy": "custom",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
       "catalog_expression": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/switch/switch.sh | bash",
-      "conversion_status": "custom_required",
+      "conversion_status": "inspect_then_family_adapter",
       "declared_payload_sha256": {},
-      "external_urls": [],
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/switch/switch.sh"
+      ],
       "fetch_error": null,
       "fetch_status": "ok",
-      "github_owner": null,
-      "github_repo": null,
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
       "install_root": null,
       "installer_path": "switch/switch.sh",
       "installer_url": "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/switch/switch.sh",
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
-      "registration_adapter": "converted/special-parents/switch/switch.sh",
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5617,8 +5619,8 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "c6131a4f9d978c2423cd827a1163a0572e0e93a6b6c3cbadde36b2b88f80d0e3",
-      "source_family": "unknown",
+      "sha256": "07a39ec4cc6f7a4a5ba43e82a2e2ddcb06a8c1467b0696adb6f707c71f5968ab",
+      "source_family": "direct_web",
       "version_signals": []
     },
     {
@@ -6954,10 +6956,10 @@
   "summary": {
     "conversion_status": {
       "already_registration_capable": 2,
-      "custom_required": 6,
+      "custom_required": 5,
       "family_adapter_candidate": 64,
       "high_confidence_auto_candidate": 25,
-      "inspect_then_family_adapter": 40,
+      "inspect_then_family_adapter": 41,
       "variant_or_child_handling": 12
     },
     "fetch_status": {
@@ -6973,14 +6975,14 @@
     "source_families": {
       "direct_appimage": 2,
       "direct_archive": 14,
-      "direct_web": 22,
+      "direct_web": 23,
       "flathub": 8,
       "github_raw": 1,
       "github_release_api": 25,
       "github_release_download": 58,
       "nested_bua": 12,
       "other_api": 1,
-      "unknown": 6
+      "unknown": 5
     }
   },
   "total_apps": 149
