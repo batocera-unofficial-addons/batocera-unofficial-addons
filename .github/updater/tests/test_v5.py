@@ -161,6 +161,23 @@ for installed, want, label in (("2026-12-01 12:00:00", "current", "installer old
     g["get_package_state"] = lambda a, t=installed: {"installed_at": t}
     st = g["_get_release_version_status"]("Amazon Luna")
     check("old check's version, " + label, st.get("status") == want, str(st)[:200])
+# Untracked (no version recorded), but BUA's history says when it was installed
+g["get_registered_version_metadata"] = lambda a: {}
+g["get_package_state"] = lambda a: {}
+real_last = g["get_last_install_date"]
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True,
+    "payload_last_modified": "Tue, 25 Nov 2025 02:24:25 GMT",
+    "registration": {"app_version": "payload@2025-11-25", "update_identity": "payload:fff"}}
+for installed, want, label in (("2026-06-01 12:00:00", "current", "installed after the file: up to date, recorded"),
+                               ("2025-11-01 12:00:00", "update_available", "installed before the file: update"),
+                               (None, "update_available", "no install date: update")):
+    recorded.clear()
+    g["get_last_install_date"] = lambda a, t=installed: t
+    st = g["_get_release_version_status"]("Desktop")
+    check("untracked, " + label, st.get("status") == want and bool(recorded) == (want == "current"),
+          str(st)[:200] + str(recorded))
+g["get_last_install_date"] = real_last
+g["get_registered_version_metadata"] = lambda a: {"app_version": "rolling", "update_identity": "itch-eggnogg:111"}
 g["get_package_state"] = lambda a: {"installed_at": "2026-06-01 12:00:00"}
 g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True, "adapter_error": "timed out",
     "payload_last_modified": "Tue, 25 Nov 2025 02:24:25 GMT",

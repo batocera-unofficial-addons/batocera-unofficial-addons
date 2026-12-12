@@ -3583,22 +3583,19 @@ def _identity_kind(identity) -> str:
 
 def _bua_payload_older_than_install(app_name: str, last_modified) -> bool:
     """True when the download's Last-Modified (or the installer's date in
-    SCRIPT_DATES.md) is more than an hour before the add-on was last
-    installed (BUA_CHECK_FAILED_V1). The hour covers a box clock that is
-    a little off."""
-    package = get_package_state(app_name) or {}
-    installed = str(package.get("updated_at") or package.get("installed_at") or "").strip()
-    if not last_modified or not installed:
+    SCRIPT_DATES.md) is more than an hour before BUA last installed the
+    add-on, by its history or recorded state (BUA_CHECK_FAILED_V1). The
+    hour covers a box clock that is a little off."""
+    installed = _bua_install_time(app_name)
+    if not last_modified or installed is None:
         return False
     try:
-        import datetime as _dt
         import email.utils
         try:
-            modified = _dt.datetime.strptime(str(last_modified), "%Y-%m-%d %H:%M:%S %z")
+            modified = datetime.strptime(str(last_modified), "%Y-%m-%d %H:%M:%S %z")
         except ValueError:
             modified = email.utils.parsedate_to_datetime(str(last_modified))
-        when = _dt.datetime.strptime(installed, "%Y-%m-%d %H:%M:%S").astimezone()
-        return modified < when - _dt.timedelta(hours=1)
+        return modified.timestamp() < installed - 3600
     except Exception:
         return False
 
@@ -3728,6 +3725,30 @@ def _get_release_version_status(app_name: str) -> Dict:
             # which release is on disk. When the latest release is known,
             # offer the update; installing it records the version from
             # then on (BUA_VERSION_FALLBACK_V1).
+            if (
+                latest_identity and latest_source == "bua"
+                and not adapter_error
+                and _identity_kind(latest_identity) in ("payload", "installer")
+                and _bua_payload_older_than_install(
+                    app_name, snapshot.get("payload_last_modified") or snapshot.get("installer_date"))
+            ):
+                # BUA_CHECK_FAILED_V1: BUA installed it after the file (or
+                # installer) last changed, so that is what's installed.
+                marker = BUA_REGISTRATION_PREFIX + json.dumps(
+                    snapshot.get("registration") or {}, sort_keys=True, separators=(",", ":"))
+                apply_install_registration(app_name, [marker], registration_source="generic_catalog")
+                return {
+                    "status": "current", "needs_update": False,
+                    "installed_version": latest_version,
+                    "latest_version": latest_version,
+                    "latest_source": latest_source,
+                    "installed_update_identity": latest_identity,
+                    "latest_update_identity": latest_identity,
+                    "registered_version": latest_version,
+                    "probe_version": probe_version,
+                    "registration_mismatch": False,
+                    "error": None,
+                }
             if latest_identity and latest_source:
                 return {
                     "status": "update_available",
