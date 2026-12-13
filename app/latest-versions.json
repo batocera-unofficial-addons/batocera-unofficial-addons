@@ -272,7 +272,7 @@
  },
  "repos": {
   "4gray/iptvnator": {
-   "assets_updated_at": "2026-12-10T15:12:32Z",
+   "assets_updated_at": "2026-12-13T16:49:02Z",
    "id": 476865351,
    "prerelease": false,
    "published_at": "2026-12-10T16:37:07Z",
@@ -443,11 +443,11 @@
    "tag": "release-20250330"
   },
   "PortsMaster/PortMaster-GUI": {
-   "assets_updated_at": "2026-11-17T07:02:09Z",
-   "id": 448264309,
+   "assets_updated_at": "2026-12-13T13:18:21Z",
+   "id": 480433967,
    "prerelease": false,
-   "published_at": "2026-11-17T07:02:11Z",
-   "tag": "2026.11.17-0700"
+   "published_at": "2026-12-13T13:18:23Z",
+   "tag": "2026.12.13-1316"
   },
   "PrismLauncher/PrismLauncher": {
    "assets_updated_at": "2026-11-30T12:50:24Z",
@@ -896,10 +896,10 @@
    "tag": "v1.40.4"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-12T15:30:09Z",
-   "id": 479586717,
+   "assets_updated_at": "2026-12-13T14:18:43Z",
+   "id": 480486820,
    "prerelease": false,
-   "published_at": "2026-12-12T15:29:21Z",
+   "published_at": "2026-12-13T14:17:53Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
@@ -1015,13 +1015,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261212214817-x86_64.AppImage": "2026-12-13T00:40:38Z",
-    "firefox-nightly-164.0.r20261212214817-x86_64.AppImage.zsync": "2026-12-13T00:40:39Z"
+    "firefox-nightly-164.0.r20261212214817-x86_64.AppImage": "2026-12-13T12:19:28Z",
+    "firefox-nightly-164.0.r20261212214817-x86_64.AppImage.zsync": "2026-12-13T12:19:28Z"
    },
-   "assets_updated_at": "2026-12-13T00:40:39Z",
-   "id": 479966691,
+   "assets_updated_at": "2026-12-13T12:19:28Z",
+   "id": 480377498,
    "prerelease": false,
-   "published_at": "2026-12-13T00:40:33Z",
+   "published_at": "2026-12-13T12:19:22Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
