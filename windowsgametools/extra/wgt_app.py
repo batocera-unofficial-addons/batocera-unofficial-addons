@@ -597,7 +597,7 @@ class Home(Screen):
         queued = core.queued_installers()
         if queued:
             self.items.append(("queued", f"Clear {len(queued)} stuck installer(s)",
-                               "Left by the old Wine Dependencies add-on. They fail and retry at every game start.", ""))
+                               "Left by the old Wine Dependencies add-on. While they fail, Windows games don't start.", ""))
         self.sel = min(self.sel, len(self.items) - 1)
 
     def on_return(self):
@@ -643,9 +643,9 @@ class Home(Screen):
                 shown = ", ".join(names[:4]) + (f" and {len(names) - 4} more" if len(names) > 4 else "")
                 push(Confirm(f"Clear {len(names)} stuck installer(s)?",
                              f"Deletes {shown} from /userdata/system/wine/exe. Batocera tries to run what is "
-                             "there in every Windows game that starts, and keeps what fails for next time. On the "
-                             "default runner, wine-tkg, these installers fail. Add Visual C++ to a game from its "
-                             "own page instead.",
+                             "there before every Windows game starts, and if one fails the game doesn't start. On "
+                             "the default runner, wine-tkg, these installers fail. Add Visual C++ to a game from "
+                             "its own page instead.",
                              "Clear", lambda: (core.remove_queued_installers(), toast("Cleared"), self.refresh()),
                              danger=True))
         elif act == "back":
@@ -787,6 +787,12 @@ class GameScreen(Screen):
     def build(self):
         g, b = self.game, bool(self.game.bottles)
         nob = "Start the game once from Batocera first: that makes its Wine bottle."
+        # Tools that run Wine need the Wine version the bottle was made with
+        w, nowine = b, nob
+        if b and not core.runner_bin(self.bottle):
+            w = False
+            nowine = (f"Its Wine version ({os.path.basename(os.path.dirname(self.bottle))}) "
+                      "isn't installed anymore.")
         A = []
         if g.kind == "folder":
             A.append(("exe", "play", "Choose the .exe to start",
@@ -796,11 +802,11 @@ class GameScreen(Screen):
         if g.kind in ("wsquashfs", "archive"):
             A.append(("extract", "extract", "Extract to a game folder", "Unpacks next to it; the original stays", ""))
         A += [
-            ("tricks", "runtime", "Install components in this game", "Visual C++, DirectX, .NET... (winetricks)", "" if b else nob),
-            ("winecfg", "sliders", "Wine settings", "winecfg for this game's bottle", "" if b else nob),
-            ("regedit", "registry", "Registry editor", "regedit for this game's bottle", "" if b else nob),
-            ("explorer", "folder", "File explorer", "Browse the bottle's C: drive", "" if b else nob),
-            ("kill", "stop", "Stop stuck Wine programs", "Ends everything running in this bottle", "" if b else nob),
+            ("tricks", "runtime", "Install components in this game", "Visual C++, DirectX, .NET... (winetricks)", "" if w else nowine),
+            ("winecfg", "sliders", "Wine settings", "winecfg for this game's bottle", "" if w else nowine),
+            ("regedit", "registry", "Registry editor", "regedit for this game's bottle", "" if w else nowine),
+            ("explorer", "folder", "File explorer", "Browse the bottle's C: drive", "" if w else nowine),
+            ("kill", "stop", "Stop stuck Wine programs", "Ends everything running in this bottle", "" if w else nowine),
             ("backup", "backup", "Back up the bottle", "Settings, saves, installed components", "" if b else nob),
             ("restore", "backup", "Restore a bottle backup", f"{len(core.list_backups(g.file))} for this game",
              "" if core.list_backups(g.file) else "No backups for this game yet"),
@@ -815,6 +821,7 @@ class GameScreen(Screen):
             self.sel = (self.sel + (1 if act == "down" else -1)) % n
         elif act in ("lb", "rb") and len(self.game.bottles) > 1:
             self.bottle_i += 1 if act == "rb" else -1
+            self.build()  # each bottle may use a different Wine version
         elif act == "back":
             pop()
         elif act == "accept":

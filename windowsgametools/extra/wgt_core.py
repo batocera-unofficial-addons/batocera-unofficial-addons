@@ -618,14 +618,16 @@ def runners() -> list[str]:
 def runner_bin(bottle: str) -> str | None:
     """The wine binary for a bottle, found the way batocera-wine finds it: the
     runner it sits under (wine-bottles/windows/<runner>/), in /usr/wine for
-    wine-tkg and wine-proton, else in wine/custom; wine-tkg if that's missing."""
+    wine-tkg and wine-proton, else in wine/custom. None if that runner is gone:
+    unlike batocera-wine this does not fall back to wine-tkg, because running
+    another Wine version in a bottle can upgrade it in place."""
     name = os.path.basename(os.path.dirname(bottle))
     bases = RUNNER_DIRS if name in ("wine-tkg", "wine-proton") else RUNNER_DIRS[::-1]
     for base in bases:
         found = _wine_in(os.path.join(P(base), name))
         if found:
             return found
-    return _wine_in(os.path.join(P("/usr/wine"), "wine-tkg"))
+    return None
 
 
 def wine_env(bottle: str) -> dict:
@@ -674,7 +676,8 @@ def winetricks_job(bottle: str, verbs: list[str]):
         yield ("error", "Winetricks is not part of this Batocera.")
         return
     if not runner_bin(bottle):
-        yield ("error", "No Wine runner found.")
+        yield ("error", f"This bottle's Wine version ({os.path.basename(os.path.dirname(bottle))}) "
+                        "isn't installed anymore.")
         return
     if not which("cabextract"):
         yield ("log", "Note: cabextract is missing, so some components may fail.")
