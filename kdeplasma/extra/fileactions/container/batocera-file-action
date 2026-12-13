@@ -1,0 +1,45 @@
+#!/usr/bin/python3
+"""Inside Plasma: Dolphin's "Batocera" right-click entries run this. It asks
+Batocera's side (kdeplasma-fileactions service) to run that Batocera file
+action on the selected files, as Batocera's own file manager would.
+Written by kdeplasma-fileactions (Batocera side); changes here are replaced.
+"""
+import errno
+import fcntl
+import json
+import os
+import subprocess
+import sys
+import urllib.parse
+
+FIFO = "/var/lib/batocera-file-actions/requests"
+
+
+def tell(text):
+    subprocess.run(["notify-send", "-i", "dialog-error", "Batocera file action", text])
+
+
+def main():
+    if len(sys.argv) < 3:
+        return
+    files = []
+    for a in sys.argv[2:]:
+        if a.startswith("file://"):
+            a = urllib.parse.unquote(urllib.parse.urlsplit(a).path)
+        files.append(os.path.abspath(a))
+    line = (json.dumps({"id": sys.argv[1], "files": files}) + "\n").encode()
+    try:
+        fd = os.open(FIFO, os.O_WRONLY | os.O_NONBLOCK)
+    except OSError as e:
+        if e.errno in (errno.ENXIO, errno.ENOENT):
+            tell("Batocera's side is not answering: the kdeplasma_fileactions service is not running "
+                 "(System Settings > Services in EmulationStation).")
+            return
+        raise
+    fcntl.fcntl(fd, fcntl.F_SETFL, fcntl.fcntl(fd, fcntl.F_GETFL) & ~os.O_NONBLOCK)
+    with os.fdopen(fd, "wb") as f:
+        f.write(line)
+
+
+if __name__ == "__main__":
+    main()

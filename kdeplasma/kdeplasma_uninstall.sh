@@ -45,6 +45,15 @@ for svc in native_wayland_desktop native-wayland-desktop; do
     fi
 done
 
+# Batocera's tools in Plasma (file actions, tray icons, Batocera Settings)
+fa_service="/userdata/system/services/kdeplasma_fileactions"
+if [ -f "$fa_service" ]; then
+    bash "$fa_service" stop
+    batocera-services disable kdeplasma_fileactions >/dev/null 2>&1
+    rm -f "$fa_service"
+fi
+rm -rf /run/kdeplasma-fileactions-bin
+
 # Unmount everything inside the container (including its view of /userdata)
 for _ in 1 2 3 4 5 6 7 8; do
     mounts=$(awk -v r="$root" 'index($2, r)==1 {print $2}' /proc/mounts | sort -r)
@@ -66,7 +75,8 @@ rm -f "$ports_dir/KDE Plasma.sh" "$ports_dir/KDE Plasma.sh.keys" "$ports_dir/ima
 if [ -f "$ports_dir/gamelist.xml" ]; then
     xmlstarlet ed -L -d "/gameList/game[path='./KDE Plasma.sh']" "$ports_dir/gamelist.xml"
 fi
-rm -f /userdata/system/logs/kdeplasma.log /userdata/system/logs/kdeplasma-install.log
+rm -f /userdata/system/logs/kdeplasma.log /userdata/system/logs/kdeplasma-install.log \
+      /userdata/system/logs/kdeplasma-fileactions.log
 
 # labwc's full-screen rule for Plasma (Batocera also resets it at boot)
 labwc_rc="/userdata/system/.config/labwc/rc.xml"

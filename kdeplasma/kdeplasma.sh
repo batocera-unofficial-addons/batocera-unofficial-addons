@@ -46,6 +46,43 @@ for f in kdeplasma-build.sh kdeplasma-launch.sh kdeplasma-enter.py kdeplasma-exi
 done
 chmod +x "$install_dir"/*.sh "$install_dir/kdeplasma-service"
 
+# Batocera's own tools in Plasma (kdeplasma_fileactions service, see
+# fileactions/fileactions.py): Batocera's file-manager right-click actions in
+# Dolphin, the network and Bluetooth in the system tray, and Batocera Settings
+# (also in System Settings > Batocera)
+fa_files="
+    container/batocera-ask
+    container/batocera-file-action
+    container/batocera-network
+    container/batocera-settings
+    container/btplasmoid/main.qml
+    container/btplasmoid/metadata.json
+    container/create-symlink
+    container/network-tray-setup
+    container/pick-folder.qml
+    container/plasmoid/main.qml
+    container/plasmoid/metadata.json
+    container/settings/AudioPage.qml
+    container/settings/Backend.qml
+    container/settings/BluetoothPage.qml
+    container/settings/DisplayPage.qml
+    container/settings/Main.qml
+    container/settings/NetworkPage.qml
+    container/settings/ServicesPage.qml
+    container/settings/SystemPage.qml
+    fa_match.py
+    fileactions.py
+    kdeplasma_fileactions
+    netbridge.py
+    settingsbridge.py
+"
+rm -rf "$install_dir/fileactions"
+for f in $fa_files; do
+    mkdir -p "$(dirname "$install_dir/fileactions/$f")"
+    wget -q -O "$install_dir/fileactions/$f" "$base_url/extra/fileactions/$f" || fail "Failed to download fileactions/$f."
+done
+chmod +x "$install_dir/fileactions/fileactions.py" "$install_dir/fileactions/kdeplasma_fileactions"
+
 # Build (or update) the Plasma container. This is the long part.
 echo "Building the Plasma system. This takes a while, depending on your internet speed."
 bash "$install_dir/kdeplasma-build.sh" 2>&1 | tee "$log_file"
@@ -88,6 +125,15 @@ cp -f "$install_dir/kdeplasma-service" "$service_file"
 chmod +x "$service_file"
 batocera-services enable kdeplasma >/dev/null 2>&1
 batocera-services start kdeplasma >/dev/null 2>&1 || bash "$service_file" start
+
+# Batocera's tools in Plasma: their service, restarted so an update takes effect
+echo "Setting up Batocera's tools in Plasma..."
+fa_service="/userdata/system/services/kdeplasma_fileactions"
+[ -f "$fa_service" ] && bash "$fa_service" stop >/dev/null 2>&1
+cp -f "$install_dir/fileactions/kdeplasma_fileactions" "$fa_service"
+chmod +x "$fa_service"
+batocera-services enable kdeplasma_fileactions >/dev/null 2>&1
+bash "$fa_service" start
 
 # Ports entry, with a controller mapping (left stick is the mouse, A/B click,
 # Hotkey+Start logs out)
