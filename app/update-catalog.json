@@ -2694,7 +2694,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "da3253342fb2c124c364c8d4b8ca06ec987640b020967359bae67db735083f3d",
+      "sha256": "02bf8bb46f49ede24aad52993a2fa5a2c8f9de524e44c1c0cc7d224dbc1e982d",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -3606,7 +3606,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "65b68ac443ad27ab8075be673e6542a3012dacb62f16d9f9df231d0adc8ec9f9",
+      "sha256": "43b0e0c6609f0d914c4b4e0cbd67cb84f726632f2340723378e0e1e89563e1f2",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
@@ -6231,34 +6231,32 @@
     {
       "adapter_files": [],
       "addon_dirs": [
-        "winconfig"
+        "windowsgametools"
       ],
       "all_urls": [
-        "https://github.com/DRLEdition19/DRLEdition_Interface/releases/download/files/Winconfig_Files_full_6.5.DRL",
-        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/Winconfig_Windows_Game_Fix/extra/Winconfig_gamelist_config.sh"
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main"
       ],
-      "app": "Winconfig (Windows Game Fix)",
-      "candidate_app_version_strategy": "custom",
-      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
-      "catalog_expression": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/Winconfig_Windows_Game_Fix/Install_Winconfig.sh | bash",
-      "conversion_status": "family_adapter_candidate",
+      "app": "Windows Game Tools",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/windowsgametools/windowsgametools.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
       "declared_payload_sha256": {},
       "external_urls": [
-        "https://github.com/DRLEdition19/DRLEdition_Interface/releases/download/files/Winconfig_Files_full_6.5.DRL"
+        "http://127.0.0.1:1234/reloadgames"
       ],
       "fetch_error": null,
       "fetch_status": "ok",
-      "github_owner": "DRLEdition19",
-      "github_repo": "DRLEdition_Interface",
-      "install_root": null,
-      "installer_path": "Winconfig_Windows_Game_Fix/Install_Winconfig.sh",
-      "installer_url": "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/Winconfig_Windows_Game_Fix/Install_Winconfig.sh",
+      "github_owner": "batocera-unofficial-addons",
+      "github_repo": "batocera-unofficial-addons",
+      "install_root": "/userdata/system/add-ons/windowsgametools",
+      "installer_path": "windowsgametools/windowsgametools.sh",
+      "installer_url": "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/windowsgametools/windowsgametools.sh",
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
-      "referenced_scripts": [
-        "Winconfig_Windows_Game_Fix/extra/Winconfig_gamelist_config.sh"
-      ],
-      "registration_adapter": "converted/integration-packages/winconfig-windows-game-fix/024-Winconfig_Windows_Game_Fix.sh",
+      "referenced_scripts": [],
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -6268,121 +6266,14 @@
       "safety_flags": [
         "rm_rf",
         "delete_addons",
-        "recursive_copy"
+        "recursive_copy",
+        "move_replace"
       ],
-      "sha256": "cde943b1607c943995159740e20bdf7da631f97501659a16b9216013bd54f283",
-      "source_family": "github_release_download",
-      "version_signals": []
-    },
-    {
-      "adapter_files": [],
-      "addon_dirs": [],
-      "all_urls": [
-        "https://aka.ms/vs/15/release/vc_redist.x64.exe",
-        "https://aka.ms/vs/16/release/vc_redist.x64.exe",
-        "https://aka.ms/vs/17/release/vc_redist.x64.exe",
-        "https://download.microsoft.com/download/1/6/5/165255e7-1014-4d0a-b094-b6a430a6bffc/vcredist_x64.exe",
-        "https://download.microsoft.com/download/1/6/b/16b06f60-3b20-4ff2-b699-5e9b7962f9ae/VSU_4/vcredist_x64.exe",
-        "https://download.microsoft.com/download/2/e/6/2e61cfa4-993b-4dd4-91da-3737cd5cd6e3/vcredist_x64.exe",
-        "https://download.microsoft.com/download/5/d/8/5d8c65cb-c849-4025-8e95-c3966cafd8ae/vcredist_x64.exe",
-        "https://download.microsoft.com/download/6/b/b/6bb661d6-a8ae-4819-b79f-236472f6070c/vcredist_x64.exe",
-        "https://download.microsoft.com/download/8/4/A/84A35BF1-DAFE-4AE8-82AF-AD2AE20B6B14/directx_Jun2010_redist.exe",
-        "https://download.microsoft.com/download/9/3/F/93FCF1E7-E6A4-478B-96E7-D4B285925B00/vc_redist.x64.exe"
-      ],
-      "app": "Wine Dependencies x64",
-      "candidate_app_version_strategy": "provider_version_if_available",
-      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
-      "catalog_expression": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/winemanager/install_redist_dependencies64.sh | bash",
-      "conversion_status": "inspect_then_family_adapter",
-      "declared_payload_sha256": {},
-      "external_urls": [
-        "https://aka.ms/vs/15/release/vc_redist.x64.exe",
-        "https://aka.ms/vs/16/release/vc_redist.x64.exe",
-        "https://aka.ms/vs/17/release/vc_redist.x64.exe",
-        "https://download.microsoft.com/download/1/6/5/165255e7-1014-4d0a-b094-b6a430a6bffc/vcredist_x64.exe",
-        "https://download.microsoft.com/download/1/6/b/16b06f60-3b20-4ff2-b699-5e9b7962f9ae/VSU_4/vcredist_x64.exe",
-        "https://download.microsoft.com/download/2/e/6/2e61cfa4-993b-4dd4-91da-3737cd5cd6e3/vcredist_x64.exe",
-        "https://download.microsoft.com/download/5/d/8/5d8c65cb-c849-4025-8e95-c3966cafd8ae/vcredist_x64.exe",
-        "https://download.microsoft.com/download/6/b/b/6bb661d6-a8ae-4819-b79f-236472f6070c/vcredist_x64.exe",
-        "https://download.microsoft.com/download/8/4/A/84A35BF1-DAFE-4AE8-82AF-AD2AE20B6B14/directx_Jun2010_redist.exe",
-        "https://download.microsoft.com/download/9/3/F/93FCF1E7-E6A4-478B-96E7-D4B285925B00/vc_redist.x64.exe"
-      ],
-      "fetch_error": null,
-      "fetch_status": "ok",
-      "github_owner": null,
-      "github_repo": null,
-      "install_root": null,
-      "installer_path": "winemanager/install_redist_dependencies64.sh",
-      "installer_url": "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/winemanager/install_redist_dependencies64.sh",
-      "payload_urls_by_arch": {},
-      "post_install_registration": "not_present",
-      "referenced_scripts": [],
-      "registration_adapter": null,
-      "registration_status": "not_supported",
-      "reinstall_safety": {
-        "paths": [],
-        "verdict": "keeps_settings"
-      },
-      "rolling_release_candidate": false,
-      "safety_flags": [],
-      "sha256": "32b9f6d0cf380a6e35753566c678d0511580509fee54888eeb23a9c117b62b58",
+      "sha256": "6bc18d65f4186526e7603203a9eabf7f7d209898f616c06245a282e2eebf0bd9",
       "source_family": "direct_web",
-      "version_signals": []
-    },
-    {
-      "adapter_files": [],
-      "addon_dirs": [],
-      "all_urls": [
-        "https://aka.ms/vs/15/release/vc_redist.x86.exe",
-        "https://aka.ms/vs/16/release/vc_redist.x86.exe",
-        "https://aka.ms/vs/17/release/vc_redist.x86.exe",
-        "https://download.microsoft.com/download/1/6/5/165255e7-1014-4d0a-b094-b6a430a6bffc/vcredist_x86.exe",
-        "https://download.microsoft.com/download/1/6/b/16b06f60-3b20-4ff2-b699-5e9b7962f9ae/VSU_4/vcredist_x86.exe",
-        "https://download.microsoft.com/download/2/e/6/2e61cfa4-993b-4dd4-91da-3737cd5cd6e3/vcredist_x86.exe",
-        "https://download.microsoft.com/download/5/d/8/5d8c65cb-c849-4025-8e95-c3966cafd8ae/vcredist_x86.exe",
-        "https://download.microsoft.com/download/6/b/b/6bb661d6-a8ae-4819-b79f-236472f6070c/vcredist_x86.exe",
-        "https://download.microsoft.com/download/8/4/A/84A35BF1-DAFE-4AE8-82AF-AD2AE20B6B14/directx_Jun2010_redist.exe",
-        "https://download.microsoft.com/download/9/3/F/93FCF1E7-E6A4-478B-96E7-D4B285925B00/vc_redist.x86.exe"
-      ],
-      "app": "Wine Dependencies x86",
-      "candidate_app_version_strategy": "provider_version_if_available",
-      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
-      "catalog_expression": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/winemanager/install_redist_dependencies32.sh | bash",
-      "conversion_status": "inspect_then_family_adapter",
-      "declared_payload_sha256": {},
-      "external_urls": [
-        "https://aka.ms/vs/15/release/vc_redist.x86.exe",
-        "https://aka.ms/vs/16/release/vc_redist.x86.exe",
-        "https://aka.ms/vs/17/release/vc_redist.x86.exe",
-        "https://download.microsoft.com/download/1/6/5/165255e7-1014-4d0a-b094-b6a430a6bffc/vcredist_x86.exe",
-        "https://download.microsoft.com/download/1/6/b/16b06f60-3b20-4ff2-b699-5e9b7962f9ae/VSU_4/vcredist_x86.exe",
-        "https://download.microsoft.com/download/2/e/6/2e61cfa4-993b-4dd4-91da-3737cd5cd6e3/vcredist_x86.exe",
-        "https://download.microsoft.com/download/5/d/8/5d8c65cb-c849-4025-8e95-c3966cafd8ae/vcredist_x86.exe",
-        "https://download.microsoft.com/download/6/b/b/6bb661d6-a8ae-4819-b79f-236472f6070c/vcredist_x86.exe",
-        "https://download.microsoft.com/download/8/4/A/84A35BF1-DAFE-4AE8-82AF-AD2AE20B6B14/directx_Jun2010_redist.exe",
-        "https://download.microsoft.com/download/9/3/F/93FCF1E7-E6A4-478B-96E7-D4B285925B00/vc_redist.x86.exe"
-      ],
-      "fetch_error": null,
-      "fetch_status": "ok",
-      "github_owner": null,
-      "github_repo": null,
-      "install_root": null,
-      "installer_path": "winemanager/install_redist_dependencies32.sh",
-      "installer_url": "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/winemanager/install_redist_dependencies32.sh",
-      "payload_urls_by_arch": {},
-      "post_install_registration": "not_present",
-      "referenced_scripts": [],
-      "registration_adapter": null,
-      "registration_status": "not_supported",
-      "reinstall_safety": {
-        "paths": [],
-        "verdict": "keeps_settings"
-      },
-      "rolling_release_candidate": false,
-      "safety_flags": [],
-      "sha256": "04085633d3087ff4d03dec29849369031e0b45506271574d32acfca72b70b774",
-      "source_family": "direct_web",
-      "version_signals": []
+      "version_signals": [
+        "version_variable"
+      ]
     },
     {
       "adapter_files": [],
@@ -6961,17 +6852,17 @@
     "conversion_status": {
       "already_registration_capable": 3,
       "custom_required": 5,
-      "family_adapter_candidate": 64,
+      "family_adapter_candidate": 63,
       "high_confidence_auto_candidate": 25,
-      "inspect_then_family_adapter": 40,
+      "inspect_then_family_adapter": 39,
       "variant_or_child_handling": 12
     },
     "fetch_status": {
-      "ok": 148,
+      "ok": 146,
       "unresolved": 1
     },
     "registration_status": {
-      "not_supported": 142,
+      "not_supported": 140,
       "partial_register_only": 3,
       "supported": 3,
       "unknown": 1
@@ -6979,15 +6870,15 @@
     "source_families": {
       "direct_appimage": 2,
       "direct_archive": 14,
-      "direct_web": 23,
+      "direct_web": 22,
       "flathub": 8,
       "github_raw": 1,
       "github_release_api": 25,
-      "github_release_download": 58,
+      "github_release_download": 57,
       "nested_bua": 12,
       "other_api": 1,
       "unknown": 5
     }
   },
-  "total_apps": 149
+  "total_apps": 147
 }
