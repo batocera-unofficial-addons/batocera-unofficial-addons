@@ -1,0 +1,16 @@
+{
+    "KPlugin": {
+        "Id": "org.batocera.network",
+        "Name": "Batocera Network",
+        "Description": "Wired and Wi-Fi through Batocera's network settings",
+        "Icon": "network-wired",
+        "Category": "Online Services",
+        "Authors": [{ "Name": "kdeplasma-fileactions" }],
+        "License": "GPL-3.0",
+        "Version": "1.0"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": "true",
+    "X-Plasma-NotificationAreaCategory": "Hardware"
+}

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Written by kdeplasma-fileactions (Batocera side); changes here are replaced.
+# Batocera Settings: batocera-settings [network|bluetooth|audio|display|services|system]
+# (the QML runtime under this app's name: see fileactions.py)
+exec /usr/local/lib/batocera-file-actions/batocera-settings /usr/local/lib/batocera-file-actions/settings/Main.qml -- "${1:-network}"

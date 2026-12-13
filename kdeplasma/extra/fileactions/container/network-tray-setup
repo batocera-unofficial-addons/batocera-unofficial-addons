@@ -1,0 +1,58 @@
+#!/bin/bash
+# Written by kdeplasma-fileactions (Batocera side); changes here are replaced.
+# At Plasma login: the system tray shows "Batocera Network" and "Batocera
+# Bluetooth" (Batocera's own network and Bluetooth settings) instead of
+# Plasma's applets, which need NetworkManager and BlueZ's D-Bus and cannot
+# work here. Changes the tray's settings only
+# when needed; plasmashell is restarted then, as it keeps those settings in
+# memory and writes them back when it quits.
+cfg="$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
+[ -f "$cfg" ] || exit 0
+
+fix() {  # prints "changed" if the file needed it (with "check", changes nothing)
+python3 - "$cfg" "$1" <<'PY'
+import re, sys
+path, mode = sys.argv[1], sys.argv[2]
+lines = open(path, encoding="utf-8").read().split("\n")
+# ours instead of theirs
+swaps = [("org.batocera.network", "org.kde.plasma.networkmanagement"),
+         ("org.batocera.bluetooth", "org.kde.plasma.bluetooth")]
+# the system tray's groups (Plasma 6: the panel's tray widget,
+# [Containments][N][Applets][M]; older: its own containment)
+section, trays = None, set()
+for l in lines:
+    if l.startswith("["):
+        section = l
+    elif section and l in ("plugin=org.kde.plasma.systemtray", "plugin=org.kde.plasma.private.systemtray"):
+        trays.add(section + "[General]")
+changed, out, section = False, [], None
+for l in lines:
+    if l.startswith("["):
+        section = l if l in trays else None
+    elif section and (l.startswith("extraItems=") or l.startswith("knownItems=")):
+        key, val = l.split("=", 1)
+        items = [i for i in val.split(",") if i]
+        for ours, theirs in swaps:
+            if key == "extraItems":  # shown: ours, not theirs
+                items = [i for i in items if i != theirs]
+            elif theirs not in items:  # known: both, or Plasma adds theirs back as new
+                items.append(theirs)
+            if ours not in items:
+                items.append(ours)
+        new = key + "=" + ",".join(items)
+        changed |= new != l
+        l = new
+    out.append(l)
+if changed and mode == "write":
+    open(path, "w", encoding="utf-8").write("\n".join(out))
+print("changed" if changed else "ok")
+PY
+}
+
+[ "$(fix check)" = changed ] || exit 0
+# Wait for plasmashell, stop it, change the settings, start it again
+for _ in $(seq 1 30); do pgrep -x plasmashell >/dev/null && break; sleep 1; done
+kquitapp6 plasmashell >/dev/null 2>&1
+for _ in $(seq 1 20); do pgrep -x plasmashell >/dev/null || break; sleep 0.5; done
+fix write >/dev/null
+setsid plasmashell >/dev/null 2>&1 < /dev/null &
