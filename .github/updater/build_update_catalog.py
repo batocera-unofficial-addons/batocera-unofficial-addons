@@ -1443,10 +1443,6 @@ for item in manifest:
         if item.get("installer_path"):
             keys.add(_norm(Path(item["installer_path"]).stem))
         hits = [a for a in _ALL_ADAPTERS if keys & a["keys"]]
-        if name == "Wine Dependencies x86":
-            hits = [a for a in hits if "dependencies32" in a["path"]]
-        elif name == "Wine Dependencies x64":
-            hits = [a for a in hits if "dependencies64" in a["path"]]
         hits.sort(key=lambda a: (ADAPTER_PRIORITY.get(a["family"], 999), a["path"]))
         chosen = hits[0] if hits else None
     item["registration_adapter"] = chosen["path"] if chosen else None

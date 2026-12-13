@@ -1076,57 +1076,6 @@
       "target": null,
       "update_type": "replace_file"
     },
-    "Winconfig (Windows Game Fix)": {
-      "archive_format": "squashfs",
-      "archive_subpath": "usr/bin",
-      "asset_pattern": null,
-      "bundle_members": [
-        "antimicrox",
-        "redist-winetricks-en",
-        "redist-winetricks-es",
-        "redist-winetricks-fr",
-        "redist-winetricks-it",
-        "redist-winetricks-pt",
-        "winconfig-redist-en",
-        "winconfig-redist-es",
-        "winconfig-redist-fr",
-        "winconfig-redist-it",
-        "winconfig-redist-lang",
-        "winconfig-redist-pt",
-        "winetricks",
-        "zenity"
-      ],
-      "executable": true,
-      "notes": [
-        "Extract current parent SquashFS payload.",
-        "Replace only usr/bin payload files.",
-        "Preserve ports launchers, userdata configs, AntiMicroX settings, and all BUA integration."
-      ],
-      "source_family": "github_release",
-      "status": "recipe_ready",
-      "target": "/userdata/system/add-ons/winconfig/bin",
-      "update_type": "replace_bundle"
-    },
-    "Wine Dependencies x64": {
-      "archive_subpath": null,
-      "asset_pattern": null,
-      "executable": false,
-      "notes": [],
-      "source_family": "github_release_download",
-      "status": "classified",
-      "target": null,
-      "update_type": "replace_bundle"
-    },
-    "Wine Dependencies x86": {
-      "archive_subpath": null,
-      "asset_pattern": null,
-      "executable": false,
-      "notes": [],
-      "source_family": "github_release_download",
-      "status": "classified",
-      "target": null,
-      "update_type": "replace_bundle"
-    },
     "Wine Manager": {
       "archive_format": "zip",
       "archive_subpath": "",
