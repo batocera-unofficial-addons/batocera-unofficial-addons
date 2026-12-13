@@ -163,7 +163,7 @@
         "amazonluna/extra/AmazonLuna.sh",
         "chrome/chrome.sh"
       ],
-      "registration_adapter": "converted/github-release-download/amazonluna/amazonluna.sh",
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -222,7 +222,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "91d8dc06a8d1ebbaec4bc8eb552c0e60c3e862d17af0d9e8c636fb212f63e8b8",
+      "sha256": "74fa6f9baf1256e59e5942eab14fbb29bb7292d0f02c9cf5c4103b81a792c9e4",
       "source_family": "github_release_api",
       "version_signals": [
         "github_tag_name",
@@ -409,7 +409,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "c94d2c9a22423c03db881c9c0a74f0246717d0b94ac5d51b0187fc33381f6784",
+      "sha256": "b468fee3e54415ba7984338f86750148f980612722eb9d8d9ef8a92aed180c4a",
       "source_family": "direct_appimage",
       "version_signals": []
     },
@@ -532,7 +532,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "aa8c6e467178ffcb5e46b52591fd08a49e4c73bf70cb492c762459baf3e87bc8",
+      "sha256": "9d96273923aa648a527309a6ced171b67436058c39cbfa88ed391144214e2722",
       "source_family": "github_release_api",
       "version_signals": [
         "browser_download_url",
@@ -736,9 +736,7 @@
       ]
     },
     {
-      "adapter_files": [
-        "catalog/brave_asset_identity.py"
-      ],
+      "adapter_files": [],
       "addon_dirs": [
         "brave"
       ],
@@ -773,7 +771,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
-      "registration_adapter": "converted/github-filtered/brave/Brave.sh",
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -786,7 +784,7 @@
         "extract_archive",
         "move_replace"
       ],
-      "sha256": "cc700bc7fde8b043c984c974a488c3ac7aa10d846b148063d216ed76969b07f5",
+      "sha256": "c561fe97f79e50c2917def7b762a02e236c69f1a58d16d0a57b8677c42a5ab4f",
       "source_family": "github_release_download",
       "version_signals": [
         "browser_download_url",
@@ -967,7 +965,7 @@
         "extract_archive",
         "move_replace"
       ],
-      "sha256": "72785d3f10ad7cc5a37607d6423effdf6fb50af1490801c26ac4249b0a1e9248",
+      "sha256": "01f0afdf0e0607d9e528fb708582f7a194dab303d4ab9c394f64399486dc4ac2",
       "source_family": "github_release_download",
       "version_signals": [
         "browser_download_url",
@@ -1150,7 +1148,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
-      "registration_adapter": "converted/github-release-download/docker/cli.sh",
+      "registration_adapter": "converted/integration-packages/cli-tools/016-CLI_Tools.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1342,7 +1340,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "4e34652b12626f8ce692e5845490a7ea072f153c0ebbfb6b10befc820ff56d5e",
+      "sha256": "b9ad508a8c34da1296de4e4706bc119435ea596cc998ff66a787a30acbd58135",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -1391,7 +1389,7 @@
         "extract_archive",
         "move_replace"
       ],
-      "sha256": "77ba1872dae23bac620e69ec34c30fc541fc6b36c6fd757cca706b4f98bece28",
+      "sha256": "ba5ce7c7eca074a076808e396e7e0e721b857b66259e49db220c1787f2e04066",
       "source_family": "direct_archive",
       "version_signals": []
     },
@@ -1495,7 +1493,8 @@
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/desktop/extra/desktop-logo.png",
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/desktop/extra/desktop-marquee.png",
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/docker/docker",
-        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/${APPNAME",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/Desktop-arm64.AppImage",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/Desktop.AppImage",
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/batocera-containers",
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/batocera-containers-aarch64"
       ],
@@ -1520,7 +1519,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
-      "registration_adapter": "converted/github-release-download/desktop/desktop.sh",
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1532,7 +1531,7 @@
         "move_replace",
         "service_changes"
       ],
-      "sha256": "79c36b2b1fad41087dfa7647137e7f3d204da772dd91d3527331494cffa2bbfe",
+      "sha256": "bfa25d5042dc11c2d4a4791c913bc980c3082db352a970fe5e4d53e8a2f7687d",
       "source_family": "github_release_download",
       "version_signals": [
         "github_release_id",
@@ -1618,7 +1617,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "59e17ed6850ae1f5e38c3a4d5cb42eed5f91284ba173e79f6662f4c7caea8069",
+      "sha256": "f680440a86d433aa55b279718dbf89d1717ad9d0ff3f7f9a14edc4cbd30b64b0",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -1647,7 +1646,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
-      "registration_adapter": "converted/github-release-download/docker/cli.sh",
+      "registration_adapter": "converted/integration-packages/docker/085-Docker.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1835,7 +1834,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "25e6291c2ca1cf8f18c4e5675d2641174c1594ad074b948c62ce3213eb351155",
+      "sha256": "16862fd5a9cb376d66f80803409d9e5e4a9b1c17b434caf3d0b7486382665e12",
       "source_family": "github_release_api",
       "version_signals": [
         "github_tag_name",
@@ -1958,7 +1957,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
-      "registration_adapter": "converted/github-release-download/f1/f1.sh",
+      "registration_adapter": "converted/integration-packages/f1/089-F1.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2030,7 +2029,7 @@
         "extract_archive",
         "move_replace"
       ],
-      "sha256": "ee5ab39f1ab521ae8bcd239b2a22806c69e1f1ae301711327e31538e4ed3ed9e",
+      "sha256": "1963ed1c38b8939d5a234f897c1dd968152336affff9a9a56ed97aa729cc48fe",
       "source_family": "github_release_download",
       "version_signals": []
     },
@@ -2217,7 +2216,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "609dabc53da252d89556bd8b2e6ab04e75e20e3d8bf34171966377b80ae90cfc",
+      "sha256": "adbd23e7dae866b69477422f20456e480d660bc0783276e63f6c643e71b15d34",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -2246,7 +2245,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
-      "registration_adapter": "converted/github-release-download/Freej2me/Install_j2me.sh",
+      "registration_adapter": "converted/integration-packages/freej2me/023-Freej2me.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2310,7 +2309,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "99f8660f6b79dcdd12074ddb83ffc715287d1cb307ef8f74269495be1bf32d73",
+      "sha256": "04fd5847bef237b2df4ce41920c7bd2a8d0cdb7216a22559d4c6c876adfa0c9a",
       "source_family": "other_api",
       "version_signals": [
         "browser_download_url",
@@ -2361,7 +2360,8 @@
       ],
       "all_urls": [
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/gparted/extra/icon.png",
-        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/"
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/gparted.AppImage"
       ],
       "app": "GParted",
       "candidate_app_version_strategy": "existing_version_variable",
@@ -2380,7 +2380,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
-      "registration_adapter": "converted/vendor-web/gparted/gparted.sh",
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2390,7 +2390,7 @@
       "safety_flags": [
         "delete_addons"
       ],
-      "sha256": "0cc930f8335dd5f40ce60c38c75c49691eab307405eaac55aa51660032ceef76",
+      "sha256": "437d8e868b3068b10d0bd22d95ccf96be1e5a037c0a2c63518a14ee70373959a",
       "source_family": "github_release_download",
       "version_signals": [
         "version_variable"
@@ -2493,7 +2493,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "6f26086d24f4e0ef1d70c6597b7a953da6127b71ac17573f864755a9479b2602",
+      "sha256": "e6d25f80c3deb50e8d989a90f98687f74b31c41df48c91a883b6cbb76eb99a14",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -2586,7 +2586,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
-      "registration_adapter": "converted/flathub/input-leap/030-Input_Leap.sh",
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2646,7 +2646,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "c10e9aa7b9bac0031261e9f347394baa1e4c2cd9c8bd51edf9fbcc291e0f45ea",
+      "sha256": "a188befc94e996901589c0541ab58f7bd5cd2485f0987caa27441a4d185d9e3c",
       "source_family": "github_release_api",
       "version_signals": [
         "browser_download_url",
@@ -2694,7 +2694,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "6a9f08c4c176bc7195c118980531d51830cc4501c33e94bedecefeaccd52ffd3",
+      "sha256": "da3253342fb2c124c364c8d4b8ca06ec987640b020967359bae67db735083f3d",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -2936,6 +2936,8 @@
         "http://127.0.0.1:1234/reloadgames",
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/jellyfin-client/extra/JellyfinPlayer.sh.keys",
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/JellyfinPlayer-aarch64.AppImage",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/JellyfinPlayer-x86_64.AppImage",
         "https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/main/jellyfin-client/extra/jellyfin-player-logo.jpg"
       ],
       "app": "Jellyfin Player",
@@ -2959,7 +2961,7 @@
       "referenced_scripts": [
         "jellyfin-client/extra/JellyfinPlayer.sh"
       ],
-      "registration_adapter": "converted/github-web-parents/jellyfin-client/jellyfin-client.sh",
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -2969,7 +2971,7 @@
       "safety_flags": [
         "delete_addons"
       ],
-      "sha256": "8ef78f43a2da0ff309d521da499e68ffec3aa3ff4d42713c201326adee77c33a",
+      "sha256": "535bb08574ea39f1bbbed6fd902d7c6527c49f749b272e6db45b057b2295144f",
       "source_family": "github_release_download",
       "version_signals": [
         "version_variable"
@@ -3114,7 +3116,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "4522bd388413e541f003a54fdb05ab38331507ec0902c0cfe63fd4a64c95f5d0",
+      "sha256": "3cb99237e5ea9f3a91eb81c51281c37388e2e8b1430637ab3d1aa3d4a45e3105",
       "source_family": "github_release_download",
       "version_signals": [
         "browser_download_url",
@@ -3131,6 +3133,8 @@
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/lutris/extra/icon.png",
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/lutris/extra/logo.jpg",
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/lutris_part_aa",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/lutris_part_ab",
         "https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/refs/heads/main/lutris/extra/Lutris.sh.keys"
       ],
       "app": "Lutris",
@@ -3154,7 +3158,7 @@
       "referenced_scripts": [
         "lutris/extra/Lutris.sh"
       ],
-      "registration_adapter": "converted/github-web-parents/lutris/lutris.sh",
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3165,7 +3169,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "8d4aa39eaa164b68b99a744b8b461237ed00c5b9d675ac3325cffb1959176070",
+      "sha256": "b5a23a4fae3c631b0dabd6836fb1b6da99de3a9d4efec75ecca9c07fd501f1bd",
       "source_family": "github_release_download",
       "version_signals": [
         "version_variable"
@@ -3267,7 +3271,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "df8d95a9f4e4d093f3208d2fef4e731905edccb8abba869b454059c548a4d27b",
+      "sha256": "5d7048fa5cbd5c4f7d97de7b764abc3d6df85e0b349aa89ab011abdfef1d50f4",
       "source_family": "direct_appimage",
       "version_signals": []
     },
@@ -3355,7 +3359,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "4c6ad8d553d5ebf9b08ac2b2bfbb091ac4d7a2cd2388eeec35bd87c824328fca",
+      "sha256": "1e197ae15ccc71be32fd721a62fa4f20358e96c641460288eeb4b2d1f574a02e",
       "source_family": "github_release_api",
       "version_signals": [
         "browser_download_url",
@@ -3406,7 +3410,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "341c0b84ad7ec7e8e5bf6ae2b291d2d5b499fdcf20ff55b7a393a4d578d3f9a1",
+      "sha256": "cf1b443c65480827aa8af4a62edee63c10da23e5d8157b721c9952741e4ed52b",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -3443,7 +3447,7 @@
       },
       "post_install_registration": "not_present",
       "referenced_scripts": [],
-      "registration_adapter": "converted/trusted-github-parents/nzp/nzp.sh",
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3454,7 +3458,7 @@
         "extract_archive",
         "move_replace"
       ],
-      "sha256": "76305361922009e8f68373cbc12bcb925c6db96943e523982015e374870f232e",
+      "sha256": "23ac79391d5c0308fe6bb06b1e47584775168f5d44d32412e2d7764aef031c7e",
       "source_family": "github_release_download",
       "version_signals": []
     },
@@ -3502,7 +3506,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "815700230a7ee9a356693e9a2089afa0c80bcc607c01b2ed0bfc12186432fe0d",
+      "sha256": "328c4489f06ccedb1ad4eecbdf9d1d9f6e14a2f93a6bcb1164edbc7b5d9a8d74",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -3602,7 +3606,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "6d6c07f658f8a824f9c9eb4c25fd4483558b5f7ce51812f140490fd5d5697425",
+      "sha256": "65b68ac443ad27ab8075be673e6542a3012dacb62f16d9f9df231d0adc8ec9f9",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
@@ -3700,7 +3704,8 @@
       ],
       "all_urls": [
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/obs/extra/icon.png",
-        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/"
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/obs.AppImage"
       ],
       "app": "OBS",
       "candidate_app_version_strategy": "existing_version_variable",
@@ -3719,7 +3724,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
-      "registration_adapter": "converted/github-web-parents/obs/obs.sh",
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -3729,7 +3734,7 @@
       "safety_flags": [
         "delete_addons"
       ],
-      "sha256": "71ee269a4a5865a691ed4674665e7364f347cf6d48570f2cdd6406719d36fe30",
+      "sha256": "17b937220966937676e7ca619a5131a8cb675becce80f2af796b6427e95b45b4",
       "source_family": "github_release_download",
       "version_signals": [
         "version_variable"
@@ -3776,7 +3781,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "20e5ae25af7c1c1438eaaa5eeb3150d4597d5d4cfb3363f145b7b22eea389f48",
+      "sha256": "f05c44898308a5a824bb6e9c3c2746b3555a7e48f60fd32d0360f7fee3d70eb2",
       "source_family": "github_release_download",
       "version_signals": [
         "browser_download_url",
@@ -3876,7 +3881,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "b35a72f09d0ccdb94775a77fc6aae7f353fb5be3c2815c1c5f98bbddb97c3eb6",
+      "sha256": "fe1d63f64f76cfe0b025612b2227e8ad28fba19e6044a7144b25309756304876",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -3962,10 +3967,8 @@
         "peazip"
       ],
       "all_urls": [
-        "https://api.github.com/repos/${ARM_REPO",
-        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/${APPNAME",
-        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/",
-        "https://github.com/peazip/PeaZip/releases/download/11.4.0/peazip_portable-11.4.0.LINUX.GTK2.aarch64.tar.gz"
+        "https://github.com/${REPO",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/${APPNAME"
       ],
       "app": "PeaZip",
       "candidate_app_version_strategy": "existing_version_variable",
@@ -3974,8 +3977,7 @@
       "conversion_status": "family_adapter_candidate",
       "declared_payload_sha256": {},
       "external_urls": [
-        "https://api.github.com/repos/${ARM_REPO",
-        "https://github.com/peazip/PeaZip/releases/download/11.4.0/peazip_portable-11.4.0.LINUX.GTK2.aarch64.tar.gz"
+        "https://github.com/${REPO"
       ],
       "fetch_error": null,
       "fetch_status": "ok",
@@ -3998,12 +4000,10 @@
         "rm_rf",
         "delete_addons"
       ],
-      "sha256": "8ec388d361a2815cadd24cb411dc8977e067ed3c49c14a28d3f9ac464cf41f24",
+      "sha256": "1b8d69130411d2aa7046fbd3dc5ca2e372b6cb51b7076e404cf9823d757ebb24",
       "source_family": "github_release_download",
       "version_signals": [
-        "browser_download_url",
-        "version_variable",
-        "json_parser"
+        "version_variable"
       ]
     },
     {
@@ -4142,7 +4142,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "7d61218a9ea0e2edcf9302115f5abf56cf1c857e9da96b530d6fc565fc85d52e",
+      "sha256": "2745c825a413b7a73df97881912b87369b3bd1091e0bc0cf80588203c892c258",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -5106,7 +5106,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "5ffc6879416819e940b1879139d18cce7d0217fdf738165ad8c0c8b1249cd0b5",
+      "sha256": "ff30918086e4118ea3d75b83dfd5b81bca7a19ead0c21b3c0111b275a4ea490a",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -5119,6 +5119,7 @@
         "http://127.0.0.1:1234/reloadgames",
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/steam/extra/icon.png",
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/steam.AppImage",
         "https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/main/steam/extra",
         "https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/refs/heads/main/steam/extra/Steam.sh.keys",
         "https://www.pcworld.com/wp-content/uploads/2025/09/Steam-logo-over-a-blurred-background-of-Steam-game-library-1.jpg"
@@ -5145,7 +5146,7 @@
       "referenced_scripts": [
         "steam/extra/Steam.sh"
       ],
-      "registration_adapter": "converted/github-release-download/steam/steam2.sh",
+      "registration_adapter": "converted/integration-packages/steam/080-Steam.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -5158,7 +5159,7 @@
         "recursive_copy",
         "move_replace"
       ],
-      "sha256": "8e43e7a16419bfbc55ac12d9d9363c0ac6925afe3c7beac3980f26377d09bfc7",
+      "sha256": "fa7b4979c93abd35154944f19998430734df2cfdef3cda8dd963259cdafe10f4",
       "source_family": "github_release_download",
       "version_signals": [
         "version_variable"
@@ -5397,7 +5398,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "edd4867065567720b8819ea8686aaa8c1e3ff974a36218025aa2ef1a1ed84260",
+      "sha256": "85e2222ec3429dff3f465f3866f09d862fa142825b55bf4be83f9f4f38750420",
       "source_family": "direct_archive",
       "version_signals": []
     },
@@ -5529,7 +5530,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "27b7fcc8d9eb635f8d6389ada226d17c5b03621b8be469704f115682f455a42a",
+      "sha256": "48bf9b0f8e834aa44b055cc995413af0c76ce46db5a08e3cab81dce209684e93",
       "source_family": "github_release_download",
       "version_signals": [
         "browser_download_url",
@@ -5579,7 +5580,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "d7d611d560fe471645c6793724dfaebfec3f884e29e8f55b01ed15ed0f7c511f",
+      "sha256": "a197f482cdf70e0fe8de1112075706f2fe9d93219d9a6a46f8d442a13a832544",
       "source_family": "github_release_api",
       "version_signals": [
         "github_tag_name",
@@ -5768,7 +5769,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "a2a7d92761a91ffdbb1edc2c934abac9b1cd2aebd5cb2fba2486f449790c5af1",
+      "sha256": "ad2b4c32712c966d914eba7510a0df6d5bf768ec09a247fd41cb0dac77ab60fa",
       "source_family": "github_release_download",
       "version_signals": [
         "browser_download_url",
@@ -5863,7 +5864,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "91988cb081cc78a4f0673a56632ee2eb8a87863b24cc7602c336f1ad80f6017d",
+      "sha256": "bb7ac61f7e3b9376cca1729e541cf6f5b15a5491e822b3de8dd2674e253f950c",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -5950,7 +5951,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "0520ab096cdec853a41d6dfb4ffebd73ed09c3e1182f1a0d20126eb1c24ac7a4",
+      "sha256": "acb83c4b602eccd7664391595c5f213cf1abb525b54000f9aab9edf10b61909a",
       "source_family": "github_release_download",
       "version_signals": [
         "browser_download_url",
@@ -6143,6 +6144,7 @@
         "http://127.0.0.1:1234/reloadgames",
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/${APPNAME",
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/vlc.AppImage",
         "https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/main/vlc/extra/VLC-Logo.jpg"
       ],
       "app": "VLC",
@@ -6164,7 +6166,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
-      "registration_adapter": "converted/vendor-web/vlc/vlc.sh",
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -6175,7 +6177,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "7ab044c352edeed9a491c57924219376a9fbdb3390a61538678df0ade32b19d2",
+      "sha256": "999289f3b7b7971cb07be1f43bdfb9a9d4c302588d6789f67ce441f6bafe9a41",
       "source_family": "github_release_download",
       "version_signals": [
         "version_variable"
@@ -6189,7 +6191,8 @@
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/warzone2100/extra/warzone-logo.png",
-        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages"
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/warzone2100-x86_64.AppImage"
       ],
       "app": "Warzone 2100",
       "candidate_app_version_strategy": "custom",
@@ -6210,7 +6213,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
-      "registration_adapter": "converted/github-web-parents/warzone2100/warzone2100.sh",
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -6221,7 +6224,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "afe27aa9e879a297f082613eb666690da62788fb8bd9caaabb6d874063b8c1ce",
+      "sha256": "9dc786031e638aa98caf2ae56d3b69d0c603de5338c5a270bf7c487604f7f627",
       "source_family": "github_release_download",
       "version_signals": []
     },
@@ -6255,7 +6258,7 @@
       "referenced_scripts": [
         "Winconfig_Windows_Game_Fix/extra/Winconfig_gamelist_config.sh"
       ],
-      "registration_adapter": "converted/github-release-download/Winconfig_Windows_Game_Fix/Install_Winconfig.sh",
+      "registration_adapter": "converted/integration-packages/winconfig-windows-game-fix/024-Winconfig_Windows_Game_Fix.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -6314,7 +6317,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
-      "registration_adapter": "converted/github-release-download/winemanager/install_redist_dependencies64.sh",
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -6369,7 +6372,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
-      "registration_adapter": "converted/github-release-download/winemanager/install_redist_dependencies32.sh",
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -6404,7 +6407,7 @@
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
-      "registration_adapter": "converted/integration-packages/wine-manager/061-Wine_Manager.sh",
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -6654,7 +6657,7 @@
         "extract_archive",
         "move_replace"
       ],
-      "sha256": "b7506d6f97f9d006f4e11fe3ea5f2b865abc046a94a44e422cd0d8a27d729086",
+      "sha256": "0a50c60c1d6a70c989237c2fe745f7e06397e1490c32abc3e745a6bb22d1b921",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -6744,7 +6747,7 @@
         "chrome/chrome.sh",
         "youtubetv/extra/YoutubeTV.sh"
       ],
-      "registration_adapter": "converted/github-release-download/youtubetv/youtubetv.sh",
+      "registration_adapter": "converted/integration-packages/youtube/063-YouTube.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [
