@@ -1208,31 +1208,13 @@
       "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/warzone2100/warzone2100_uninstall.sh | bash"
     },
     {
-      "name": "Winconfig (Windows Game Fix)",
-      "description": "Tool to simplify dependencies/config for Windows games (DRL Edition)",
+      "name": "Windows Game Tools",
+      "description": "Set up, compress and fix Windows games: launchers, runtimes, Wine bottles. Replaces Winconfig and Wine Dependencies.",
       "categories": [
         "System Utilities"
       ],
-      "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/Winconfig_Windows_Game_Fix/Install_Winconfig.sh | bash",
-      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/Winconfig_Windows_Game_Fix/Install_Winconfig_uninstall.sh | bash"
-    },
-    {
-      "name": "Wine Dependencies x64",
-      "description": "Install Windows x64 dependencies with Wine on Batocera.",
-      "categories": [
-        "System Utilities"
-      ],
-      "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/winemanager/install_redist_dependencies64.sh | bash",
-      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/winemanager/install_redist_dependencies64_uninstall.sh | bash"
-    },
-    {
-      "name": "Wine Dependencies x86",
-      "description": "Install Windows x86 dependencies with Wine on Batocera.",
-      "categories": [
-        "System Utilities"
-      ],
-      "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/winemanager/install_redist_dependencies32.sh | bash",
-      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/winemanager/install_redist_dependencies32_uninstall.sh | bash"
+      "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/windowsgametools/windowsgametools.sh | bash",
+      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/windowsgametools/windowsgametools_uninstall.sh | bash"
     },
     {
       "name": "Wine Manager",
