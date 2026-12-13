@@ -482,7 +482,7 @@ def download(url: str, dest: str):
 # suffix.
 VC2022 = {"x86": "https://aka.ms/vs/17/release/vc_redist.x86.exe",
           "x64": "https://aka.ms/vs/17/release/vc_redist.x64.exe"}
-VC2022_CACHE = "/userdata/system/.cache/winetricks/vcrun2022"  # shared with winetricks
+VC2022_CACHE = "/userdata/system/.cache/winetricks/vcrun2022"  # shared with winetricks (see wine_env)
 VC2022_OVERRIDES = ("concrt140", "msvcp140", "msvcp140_1", "msvcp140_2", "msvcp140_atomic_wait",
                     "msvcp140_codecvt_ids", "vcamp140", "vccorlib140", "vcomp140", "vcruntime140",
                     "vcruntime140_1", "vcruntime140_threads", "mfc140", "mfc140u")
@@ -634,6 +634,10 @@ def wine_env(bottle: str) -> dict:
     env = dict(os.environ)
     wine = runner_bin(bottle)
     env["WINEPREFIX"] = bottle
+    # winetricks keeps its downloads in $XDG_CACHE_HOME (else $HOME/.cache).
+    # Started from ES, HOME can be / (seen on an RGS build), which on
+    # Batocera is the small RAM overlay: keep them on /userdata instead.
+    env["XDG_CACHE_HOME"] = P("/userdata/system/.cache")
     env["WINEDLLOVERRIDES"] = "winemenubuilder.exe=d"
     env.setdefault("DISPLAY", ":0.0")
     if wine:
