@@ -73,9 +73,6 @@
   "Endless Sky": [
    "endless-sky/endless-sky"
   ],
-  "F1": [
-   "DRLEdition19/DRLEdition_Interface@files"
-  ],
   "Fightcade": [
    "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
@@ -872,11 +869,11 @@
    "tag": "v7.1"
   },
   "crazyriddler/xbased": {
-   "assets_updated_at": "2026-12-13T01:28:12Z",
-   "id": 479992564,
+   "assets_updated_at": "2026-12-13T21:00:07Z",
+   "id": 480803159,
    "prerelease": false,
-   "published_at": "2026-12-13T01:28:13Z",
-   "tag": "v1.3.5"
+   "published_at": "2026-12-13T21:00:08Z",
+   "tag": "v1.3.6"
   },
   "endless-sky/endless-sky": {
    "assets_updated_at": "2026-10-31T18:06:45Z",
