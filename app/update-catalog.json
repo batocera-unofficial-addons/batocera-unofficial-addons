@@ -1934,30 +1934,28 @@
       ],
       "all_urls": [
         "http://127.0.0.1:1234/reloadgames",
-        "https://github.com/DRLEdition19/DRLEdition_Interface/releases/download/files/Antimicrox.DRL",
-        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/blob/main/f1/extra/f1key.jpg?raw=true"
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/f1"
       ],
       "app": "F1",
-      "candidate_app_version_strategy": "custom",
-      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "child_installer_identity",
       "catalog_expression": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/f1/f1.sh | bash",
-      "conversion_status": "family_adapter_candidate",
+      "conversion_status": "variant_or_child_handling",
       "declared_payload_sha256": {},
       "external_urls": [
-        "http://127.0.0.1:1234/reloadgames",
-        "https://github.com/DRLEdition19/DRLEdition_Interface/releases/download/files/Antimicrox.DRL"
+        "http://127.0.0.1:1234/reloadgames"
       ],
       "fetch_error": null,
       "fetch_status": "ok",
-      "github_owner": "DRLEdition19",
-      "github_repo": "DRLEdition_Interface",
+      "github_owner": "batocera-unofficial-addons",
+      "github_repo": "batocera-unofficial-addons",
       "install_root": null,
       "installer_path": "f1/f1.sh",
       "installer_url": "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/f1/f1.sh",
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
-      "registration_adapter": "converted/integration-packages/f1/089-F1.sh",
+      "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
         "paths": [],
@@ -1965,14 +1963,13 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [
-        "rm_rf",
-        "delete_addons",
-        "recursive_copy",
-        "move_replace"
+        "delete_addons"
       ],
-      "sha256": "4fa426e2eb475ca3a4da8f6a755c1dc5c888355e5dc2a5b3a8cd9aaf0386f817",
-      "source_family": "github_release_download",
-      "version_signals": []
+      "sha256": "7ea5d2b93e5a60b9919942af007334be36177f1ed966186b68421fdabc0d09e9",
+      "source_family": "nested_bua",
+      "version_signals": [
+        "version_variable"
+      ]
     },
     {
       "adapter_files": [],
@@ -2694,7 +2691,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "02bf8bb46f49ede24aad52993a2fa5a2c8f9de524e44c1c0cc7d224dbc1e982d",
+      "sha256": "4ad9131f20bcd9416726d5a0e2420825da80fb354c7338b59e932a6960b9f826",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -3606,7 +3603,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "43b0e0c6609f0d914c4b4e0cbd67cb84f726632f2340723378e0e1e89563e1f2",
+      "sha256": "34957027bb1026c419eb4bde9c2c48829e4a57e647835bbcc026e7fd990b6a46",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
@@ -6852,10 +6849,10 @@
     "conversion_status": {
       "already_registration_capable": 3,
       "custom_required": 5,
-      "family_adapter_candidate": 63,
+      "family_adapter_candidate": 62,
       "high_confidence_auto_candidate": 25,
       "inspect_then_family_adapter": 39,
-      "variant_or_child_handling": 12
+      "variant_or_child_handling": 13
     },
     "fetch_status": {
       "ok": 146,
@@ -6874,8 +6871,8 @@
       "flathub": 8,
       "github_raw": 1,
       "github_release_api": 25,
-      "github_release_download": 57,
-      "nested_bua": 12,
+      "github_release_download": 56,
+      "nested_bua": 13,
       "other_api": 1,
       "unknown": 5
     }
