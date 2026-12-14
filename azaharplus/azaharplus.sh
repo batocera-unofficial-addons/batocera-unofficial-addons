@@ -64,14 +64,31 @@ if [ -z "$azaharplus_url" ]; then
     exit 1
 fi
 
-# Download AppImage directly
+# Download the AppImage and unpack it to $install_dir/app. Run from the
+# AppImage, AzaharPlus took about 6 s to end after it closed (the AppImage
+# unmounting itself), longer than Batocera waits when a game is stopped, so
+# Batocera killed it every time. Unpacked, it ends as soon as it closes.
 echo "Downloading AzaharPlus AppImage..."
-if ! wget -q --show-progress -O "$install_dir/azahar.AppImage" "$azaharplus_url"; then
+work_dir=/tmp/azaharplus-install
+rm -rf "$work_dir"
+mkdir -p "$work_dir"
+if ! wget -q --show-progress -O "$work_dir/azahar.AppImage" "$azaharplus_url"; then
+    rm -rf "$work_dir"
     dialog --title "AzaharPlus" --msgbox "Failed to download AzaharPlus." 8 60
     exit 1
 fi
-
-chmod +x "$install_dir/azahar.AppImage"
+chmod +x "$work_dir/azahar.AppImage"
+echo "Unpacking AzaharPlus..."
+(cd "$work_dir" && ./azahar.AppImage --appimage-extract >/dev/null 2>&1)
+# Newer AppImages unpack to AppDir, older ones to squashfs-root
+for dir in AppDir squashfs-root; do
+    if [ -x "$work_dir/$dir/AppRun" ]; then
+        mv "$work_dir/$dir" "$install_dir/app"
+        break
+    fi
+done
+rm -rf "$work_dir"
+[ -x "$install_dir/app/AppRun" ] || fail "Failed to unpack AzaharPlus."
 
 # Download the launcher for this Batocera
 if [ "$launcher" = "batocera-launch" ]; then
@@ -106,18 +123,17 @@ if [ -f /usr/share/evmapy/3ds.azahar.keys ] && [ ! -f "$evmapy_keys" ]; then
     cp /usr/share/evmapy/3ds.azahar.keys "$evmapy_keys"
 fi
 
-# Extract icon from AppImage
-echo "Extracting icon..."
+# Icon: the AppImage's .DirIcon (a PNG, possibly a link to one), else the
+# SVG older releases had
+echo "Adding icon..."
 mkdir -p "$install_dir/extra"
-rm -rf /tmp/azahar-icon-extract
-mkdir -p /tmp/azahar-icon-extract
-cd /tmp/azahar-icon-extract
-"$install_dir/azahar.AppImage" --appimage-extract 'usr/share/icons/hicolor/scalable/apps/org.azahar_emu.Azahar.svg' 2>/dev/null
-rsvg-convert -w 128 -h 128 \
-    /tmp/azahar-icon-extract/squashfs-root/usr/share/icons/hicolor/scalable/apps/org.azahar_emu.Azahar.svg \
-    -o "$install_dir/extra/icon.png"
-rm -rf /tmp/azahar-icon-extract
-cd /
+icon="$install_dir/app/.DirIcon"
+svg="$install_dir/app/usr/share/icons/hicolor/scalable/apps/org.azahar_emu.Azahar.svg"
+if [ -f "$icon" ] && [ "$(head -c4 "$icon" | od -An -c | tr -d ' ')" = '211PNG' ]; then
+    cp -fL "$icon" "$install_dir/extra/icon.png"
+elif [ -f "$svg" ]; then
+    rsvg-convert -w 256 -h 256 "$svg" -o "$install_dir/extra/icon.png"
+fi
 
 # Create persistent desktop entry
 echo "Creating desktop entry..."
@@ -129,7 +145,7 @@ cat <<DESKTOP > "$persistent_desktop"
 Version=1.0
 Type=Application
 Name=AzaharPlus
-Exec=$install_dir/azahar.AppImage
+Exec=$install_dir/app/AppRun
 Icon=$install_dir/extra/icon.png
 Terminal=false
 Categories=Game;batocera.linux;
