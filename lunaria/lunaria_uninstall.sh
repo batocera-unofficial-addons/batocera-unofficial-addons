@@ -33,7 +33,8 @@ fi
 rm -rf "${config_dir:?}"
 
 # The "Lunaria Launcher" entry in the Android list
-rm -f "/userdata/roms/android/Lunaria Launcher.lunaria" /userdata/roms/android/images/lunaria-launcher.png
+rm -f "/userdata/roms/android/Lunaria Launcher.lunaria" "/userdata/roms/android/Lunaria Launcher.lunaria.keys" \
+      /userdata/roms/android/images/lunaria-launcher.png
 if [ -f /userdata/roms/android/gamelist.xml ] && command -v xmlstarlet >/dev/null; then
     xmlstarlet ed -L -d "/gameList/game[path='./Lunaria Launcher.lunaria']" /userdata/roms/android/gamelist.xml
 fi

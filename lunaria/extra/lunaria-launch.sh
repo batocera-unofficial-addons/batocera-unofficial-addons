@@ -73,24 +73,55 @@ if [ -z "$LUNARIA_LOCALE" ] && ! grep -q '^[[:space:]]*LUNARIA_LOCALE=' "$config
     export LUNARIA_LOCALE
 fi
 
+# Screen size. Start the Android screen at the resolution batocera-launch set
+# for the game (the emulator plugin passes it as BATOCERA_GAME_WIDTH/HEIGHT).
+# Otherwise Lunaria starts as a 576x1024 phone and resizes once its window is
+# full screen, and games that draw through GLSurfaceView (libGDX and others)
+# keep the first size and draw in a corner. A size set in lunaria.conf (for
+# all games or in a game's [package] section) still wins.
+if [ -n "$BATOCERA_GAME_WIDTH" ] && [ -n "$BATOCERA_GAME_HEIGHT" ] && [ -z "$LUNARIA_WIDTH$LUNARIA_HEIGHT" ] \
+    && ! grep -q '^[[:space:]]*LUNARIA_\(WIDTH\|HEIGHT\|SCALE\)=' "$config_dir/lunaria.conf" 2>/dev/null; then
+    export LUNARIA_WIDTH="$BATOCERA_GAME_WIDTH" LUNARIA_HEIGHT="$BATOCERA_GAME_HEIGHT"
+fi
+
 case "$game" in
     ""|*.lunaria) ;;
     *) args+=("$game") ;;
 esac
 
-# Android games are played with the pointer (the left stick moves it), so it
-# has to stay visible: Batocera's unclutter hides it whenever it stops, so
-# pause unclutter while Lunaria runs.
+# Controller. Lunaria hands the pad to the game as an Android controller, so
+# games with controller support play as on a phone with a pad. A game that
+# only takes touches gets pointer mode: a <game>.keys file next to the game
+# (copy /userdata/system/configs/lunaria/pointer.keys) makes the left stick
+# a touch pointer and A a tap, through evmapy. Lunaria's own controller is
+# turned off then, or the game would get every button twice. Lunaria's
+# launcher always uses the pointer (the installer puts its .keys in place),
+# and so do iOS games (ios.keys), which Lunaria has no controller for.
+pointer_mode=0
+if [ -z "$game" ] || [ -f "$game.keys" ] || [ "$data_dir" = /userdata/saves/ios ]; then
+    pointer_mode=1
+    export LUNARIA_GAMEPAD=off
+else
+    # Hotkey+Start is caught by evmapy (android.keys); Lunaria watches for it
+    # too, in case evmapy misses it. Batocera's controller mappings name the
+    # hotkey "guide", also on pads where it is the Select button.
+    export LUNARIA_EXIT_COMBO="${LUNARIA_EXIT_COMBO-GUIDE+START}"
+fi
+
+# In pointer mode the pointer has to stay visible: Batocera's unclutter hides
+# it whenever it stops, so pause unclutter while Lunaria runs.
 # (Batocera 44's Wayland session has no unclutter.)
 unclutter_cmd=""
-unclutter_pid=$(pgrep -x unclutter | head -n1)
+unclutter_pid=""
+[ "$pointer_mode" = 1 ] && unclutter_pid=$(pgrep -x unclutter | head -n1)
 [ -n "$unclutter_pid" ] && unclutter_cmd=$(tr '\0' ' ' < "/proc/$unclutter_pid/cmdline" 2>/dev/null)
 [ -n "$unclutter_cmd" ] && pkill -x unclutter
 
 "$install_dir/lunaria" "${args[@]}" > "$log_file" 2>&1 &
 lunaria_pid=$!
-# A large pointer on Lunaria's window, so it can be seen from the couch
-python3 "$install_dir/lunaria-cursor.py" "$lunaria_pid" >> "$log_file" 2>&1 &
+# In pointer mode, a large pointer on Lunaria's window, so it can be seen
+# from the couch
+[ "$pointer_mode" = 1 ] && python3 "$install_dir/lunaria-cursor.py" "$lunaria_pid" >> "$log_file" 2>&1 &
 
 # Hand Hotkey+Start's close (or a stop from batocera-launch) on to Lunaria
 trap 'kill "$lunaria_pid" 2>/dev/null' TERM INT HUP

@@ -8,9 +8,13 @@
 # Android games go in /userdata/roms/android and iOS games in
 # /userdata/roms/ios; their data is kept in /userdata/saves/android and
 # /userdata/saves/ios.
-# Controller: left stick moves the touch pointer, A taps (hold to drag),
-# B is Android Back, Start is Enter, R3 (click the right stick) opens
-# Lunaria's menu. Hotkey+Start quits, even if a game has hung.
+# Controller: Android games get the pad as an Android controller, mapped from
+# the pads configured in EmulationStation. Games that only take touches can
+# use pointer mode instead: copy /userdata/system/configs/lunaria/pointer.keys
+# next to the game as <game>.apk.keys (left stick moves the touch pointer,
+# A taps, B is Android Back, R3 opens Lunaria's menu). iOS games and
+# Lunaria's launcher always use pointer mode. Hotkey+Start quits, even if a
+# game has hung.
 # Batocera 44 replaced configgen/emulatorlauncher with batocera-launch, which
 # finds emulators through Python entry points, so the installer reads the
 # Batocera version and installs the matching launcher.
@@ -20,6 +24,8 @@
 # Optional: LUNARIA_VERSION=<release tag, e.g. 2026.11.13> or
 # LUNARIA_VERSION=latest to install another release, or
 # LUNARIA_URL=<direct .tar.gz link> to install a specific build.
+# LUNARIA_SRC=<URL of this add-on's folder> installs the add-on files from
+# somewhere else (for testing a branch).
 
 # Variables
 install_dir="/userdata/system/add-ons/lunaria"
@@ -32,7 +38,7 @@ batocera_conf="/userdata/system/batocera.conf"
 work_dir="/userdata/system/.lunaria-install-tmp"
 # Python's per-user site-packages, as seen by EmulationStation (HOME=/userdata/system)
 user_site=$(HOME=/userdata/system python3 -c 'import site; print(site.getusersitepackages())')
-base_url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/lunaria"
+base_url="${LUNARIA_SRC:-https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/lunaria}"
 bua_url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/app"
 # Tested release: 2026.11.24 reaches the title screen of Black Clover: Asta
 # Fight and Jetpack Joyride on Batocera 44. (2026.11.13 drew a black screen in
@@ -148,6 +154,22 @@ cp -a "$(dirname "$binary")"/. "$install_dir"/ || fail "Failed to copy Lunaria t
 rm -rf "$work_dir"
 chmod +x "$install_dir/lunaria"
 
+# The build carries the libraries of the machine it was built on. Where
+# Batocera has its own copy, use that one: a second libwayland-client or
+# libEGL in the process keeps Mesa from finding the display (black screen,
+# "eglGetDisplay failed"). GLFW is kept: Lunaria's controller support is
+# built and tested against the bundled one.
+if [ -d "$install_dir/lib" ]; then
+    mkdir -p "$install_dir/lib-unused"
+    for lib in "$install_dir"/lib/*; do
+        name=$(basename "$lib")
+        case "$name" in libglfw.so*) continue ;; esac
+        if [ -e "/usr/lib/$name" ] || [ -e "/lib/$name" ] || [ -e "/usr/lib64/$name" ]; then
+            mv -f "$lib" "$install_dir/lib-unused/"
+        fi
+    done
+fi
+
 # Download the launcher for this Batocera and the launch wrapper
 if [ "$launcher" = "batocera-launch" ]; then
     # A package plus the dist-info that registers it as the "lunaria" emulator
@@ -178,13 +200,16 @@ wget -q --show-progress -O "$install_dir/lunaria-logo.png" "$base_url/extra/luna
 mkdir -p "$config_dir" /userdata/saves/android /userdata/saves/ios
 [ -f "$config_dir/lunaria.conf" ] || cp "$install_dir/lunaria.conf.sample" "$config_dir/lunaria.conf"
 
-# Controller: Lunaria only takes keyboard and mouse, so evmapy turns the pad
-# into a pointer and keys. Replaced on every install so fixes arrive; to
-# change one game's controls, put <game>.apk.keys next to the game instead.
+# Controller: android.keys only adds Hotkey+Start (quit); the rest of the pad
+# reaches the game as an Android controller. pointer.keys is the pointer
+# layout for touch-only games, iOS games and Lunaria's launcher. Both are
+# replaced on every install so fixes arrive.
 mkdir -p "$evmapy_dir"
 wget -q --show-progress -O "$evmapy_dir/android.keys" "$base_url/extra/android.keys" \
     || fail "Failed to download the controller mapping."
-cp -f "$evmapy_dir/android.keys" "$evmapy_dir/ios.keys"
+wget -q --show-progress -O "$config_dir/pointer.keys" "$base_url/extra/pointer.keys" \
+    || fail "Failed to download the pointer mapping."
+cp -f "$config_dir/pointer.keys" "$evmapy_dir/ios.keys"
 
 # Download and deploy the ES systems: Android and iOS
 echo "Downloading ES config..."
@@ -207,6 +232,7 @@ if [ -d "$rom_dir" ]; then
     echo "Adding Lunaria Launcher to the Android list..."
     launcher_entry="$rom_dir/Lunaria Launcher.lunaria"
     [ -f "$launcher_entry" ] || echo "Opens Lunaria's own launcher. Installed by BUA's Lunaria add-on." > "$launcher_entry"
+    cp -f "$config_dir/pointer.keys" "$launcher_entry.keys"
     mkdir -p "$rom_dir/images"
     cp -f "$install_dir/lunaria-logo.png" "$rom_dir/images/lunaria-launcher.png"
     gamelist="$rom_dir/gamelist.xml"

@@ -1,0 +1,72 @@
+{
+    "actions_player1": [
+        {
+            "trigger": [
+                "hotkey",
+                "start"
+            ],
+            "type": "exec",
+            "target": "/userdata/system/add-ons/lunaria/lunaria-exit.sh &",
+            "description": "Quit (works even if the game hangs)"
+        },
+        {
+            "trigger": "joystick1",
+            "type": "mouse",
+            "description": "Move the touch pointer"
+        },
+        {
+            "trigger": "a",
+            "type": "key",
+            "target": "BTN_LEFT",
+            "description": "Tap (hold to drag)"
+        },
+        {
+            "trigger": "b",
+            "type": "key",
+            "target": "KEY_ESC",
+            "description": "Android Back"
+        },
+        {
+            "trigger": "start",
+            "type": "key",
+            "target": "KEY_ENTER",
+            "description": "Enter"
+        },
+        {
+            "trigger": "y",
+            "type": "key",
+            "target": "KEY_SPACE",
+            "description": "Space"
+        },
+        {
+            "trigger": "up",
+            "type": "key",
+            "target": "KEY_UP",
+            "description": "Up"
+        },
+        {
+            "trigger": "down",
+            "type": "key",
+            "target": "KEY_DOWN",
+            "description": "Down"
+        },
+        {
+            "trigger": "left",
+            "type": "key",
+            "target": "KEY_LEFT",
+            "description": "Left"
+        },
+        {
+            "trigger": "right",
+            "type": "key",
+            "target": "KEY_RIGHT",
+            "description": "Right"
+        },
+        {
+            "trigger": "r3",
+            "type": "key",
+            "target": "BTN_RIGHT",
+            "description": "Lunaria menu (click the right stick)"
+        }
+    ]
+}

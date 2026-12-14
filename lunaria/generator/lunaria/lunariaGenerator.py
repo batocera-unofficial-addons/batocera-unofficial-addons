@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ... import Command
+from ...controller import generate_sdl_game_controller_config
 from ..Generator import Generator
 
 if TYPE_CHECKING:
@@ -22,4 +23,13 @@ class LunariaGenerator(Generator):
         # /userdata/system/logs/lunaria.log
         commandArray = ['/userdata/system/add-ons/lunaria/lunaria-launch.sh', str(rom)]
 
-        return Command.Command(array=commandArray, env={})
+        # Lunaria hands the pad to the game as an Android controller; the
+        # mappings of the pads configured in EmulationStation tell it which
+        # button is which.
+        return Command.Command(array=commandArray, env={
+            "SDL_GAMECONTROLLERCONFIG": generate_sdl_game_controller_config(playersControllers),
+            # The game's resolution: lunaria-launch.sh starts the Android
+            # screen at it unless lunaria.conf sets a size.
+            "BATOCERA_GAME_WIDTH": str(gameResolution["width"]),
+            "BATOCERA_GAME_HEIGHT": str(gameResolution["height"]),
+        })
