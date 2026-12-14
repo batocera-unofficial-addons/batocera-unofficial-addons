@@ -1,0 +1,13 @@
+{
+    "actions_player1": [
+        {
+            "trigger": [
+                "hotkey",
+                "start"
+            ],
+            "type": "exec",
+            "target": "/userdata/system/add-ons/lunaria/lunaria-exit.sh &",
+            "description": "Quit (works even if the game hangs)"
+        }
+    ]
+}
