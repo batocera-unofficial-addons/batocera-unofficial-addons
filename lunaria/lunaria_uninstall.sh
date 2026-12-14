@@ -29,8 +29,12 @@ rm -f "${es_config_dir}/es_systems_android.cfg" "${es_config_dir}/es_systems_ios
 
 # F1 > Applications entry and its restore at boot
 rm -f /usr/share/applications/Lunaria.desktop
+# custom.sh can be a link (Batocera 43+), so write it back in place: sed -i
+# would replace the link with a copy
 if [ -f /userdata/system/custom.sh ]; then
-    sed -i "\|${restore_script}|d" /userdata/system/custom.sh
+    sed "\|${restore_script}|d" /userdata/system/custom.sh > /userdata/system/custom.sh.tmp \
+        && cat /userdata/system/custom.sh.tmp > /userdata/system/custom.sh
+    rm -f /userdata/system/custom.sh.tmp
 fi
 rm -rf "${config_dir:?}"
 
