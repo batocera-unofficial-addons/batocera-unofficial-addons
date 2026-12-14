@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from os import environ
 from typing import TYPE_CHECKING
 
@@ -22,6 +23,42 @@ if TYPE_CHECKING:
 
 _logger = logging.getLogger(__name__)
 
+_INSTALL_DIR = '/userdata/system/add-ons/azaharplus'
+
+
+def azaharplus_program() -> str:
+    """AzaharPlus unpacked from its AppImage by the installer (it ends as soon
+    as it closes; from the AppImage it took longer than Batocera waits when a
+    game is stopped), or the AppImage an older install has."""
+    if os.access(f'{_INSTALL_DIR}/app/AppRun', os.X_OK):
+        return f'{_INSTALL_DIR}/app/AppRun'
+    return f'{_INSTALL_DIR}/azahar.AppImage'
+
+
+def sdl_guid(controller: Controller) -> str:
+    """The pad's GUID as AzaharPlus sees it. AzaharPlus has its own SDL built
+    in, which puts a CRC16 of the pad's name in bytes 2-3 of the GUID (SDL
+    2.26 and later); Batocera's GUID has 0000 there, so AzaharPlus didn't
+    match it to the pad and ignored the pad in games started from ES."""
+    guid = controller.guid
+    if len(guid) != 32 or guid[4:8] != '0000' or guid[8:12] == '0000':
+        return guid  # already has a CRC, or isn't a vendor/product GUID
+    name = controller.real_name
+    try:
+        event = os.path.basename(controller.device_path)
+        with open(f'/sys/class/input/{event}/device/name') as f:
+            name = f.read().strip()  # the name SDL reads from the device
+    except (OSError, TypeError):
+        pass
+    if not name:
+        return guid
+    crc = 0
+    for byte in name.encode():
+        crc ^= byte
+        for _ in range(8):
+            crc = (crc >> 1) ^ 0xA001 if crc & 1 else crc >> 1
+    return f'{guid[:4]}{crc & 0xFF:02x}{crc >> 8:02x}{guid[8:]}'
+
 class AzaharplusGenerator(Generator):
 
     def getHotkeysContext(self) -> HotkeysContext:
@@ -33,7 +70,7 @@ class AzaharplusGenerator(Generator):
     def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
         AzaharplusGenerator.writeAZAHARConfig(CONFIGS / "azaharplus-emu" / "qt-config.ini", system, playersControllers)
 
-        commandArray = ['/userdata/system/add-ons/azaharplus/azahar.AppImage', rom]
+        commandArray = [azaharplus_program(), rom]
 
         return Command.Command(array=commandArray, env={
             "XDG_CONFIG_HOME": CONFIGS,
@@ -192,11 +229,12 @@ class AzaharplusGenerator(Generator):
             azaharConfig.set("Controls", r"profiles\size\default", "false")
 
         if controller := Controller.find_player_number(playersControllers, 1):
+            pad_guid = sdl_guid(controller)
             for x in azaharButtons:
-                azaharConfig.set("Controls", f"profiles\\1\\{x}", f'"{AzaharplusGenerator.setButton(azaharButtons[x], controller.guid, controller.inputs)}"')
+                azaharConfig.set("Controls", f"profiles\\1\\{x}", f'"{AzaharplusGenerator.setButton(azaharButtons[x], pad_guid, controller.inputs)}"')
                 azaharConfig.set("Controls", f"profiles\\1\\{x}\\default", "false")
             for x in azaharAxis:
-                azaharConfig.set("Controls", f"profiles\\1\\{x}", f'"{AzaharplusGenerator.setAxis(azaharAxis[x], controller.guid, controller.inputs)}"')
+                azaharConfig.set("Controls", f"profiles\\1\\{x}", f'"{AzaharplusGenerator.setAxis(azaharAxis[x], pad_guid, controller.inputs)}"')
                 azaharConfig.set("Controls", f"profiles\\1\\{x}\\default", "false")
 
         with ensure_parents_and_open(azaharConfigFile, 'w') as configfile:
