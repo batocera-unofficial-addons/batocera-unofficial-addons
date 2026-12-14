@@ -581,9 +581,11 @@
       "rolling_release_candidate": false,
       "safety_flags": [
         "rm_rf",
-        "delete_addons"
+        "delete_addons",
+        "recursive_copy",
+        "move_replace"
       ],
-      "sha256": "35d89ebababced1d4647c6b20245f4b5f1ae67ee81be06aca48a3c0e948a958b",
+      "sha256": "067caee1589a3c9f093b747a15b4ef9ecf9b733fab3932d35771900ac7934261",
       "source_family": "github_release_api",
       "version_signals": [
         "browser_download_url",
@@ -2693,7 +2695,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "a0afba6291b2dcf09484c6b279abf61a29b71c4de62d8aad118882b9a127dc22",
+      "sha256": "d3872fbf2272ac320683e34c8e821aad10d0c44109d64b553aaf9f25aed0b295",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -3605,7 +3607,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "ec50eace0085b5b0a02001344e69f26f2ac047392265160e2d74d348fdc0474a",
+      "sha256": "98500b53d812bda4113215eddb2be46fbaed3f913749b8d103d0577d7303411f",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
