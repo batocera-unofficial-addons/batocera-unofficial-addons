@@ -232,53 +232,55 @@
     {
       "adapter_files": [],
       "addon_dirs": [
-        "android-bua"
+        "android-bua",
+        "lunaria"
       ],
       "all_urls": [
-        "https://github.com/DRLEdition19/DRLEdition_Interface/releases/download/files/Android_5.6.2.DRL",
-        "https://sinalbr.dl.sourceforge.net/project/blissos-x86/Official/BlissOS14/OpenGApps/Go/Bliss-Go-v14.10.3-x86_64-OFFICIAL-opengapps-20241012.iso?viasf=1",
-        "https://sinalbr.dl.sourceforge.net/project/blissos-x86/Official/BlissOS16/Gapps/Generic/Bliss-v16.9.7-x86_64-OFFICIAL-gapps-20241011.iso?viasf=1",
-        "https://sinalbr.dl.sourceforge.net/project/blissos-x86/Official/BlissOS16/Gapps/Go/Bliss-Go-v16.9.7-x86_64-OFFICIAL-gapps-20241012.iso?viasf=1"
+        "https://api.github.com/repos/KevoBato/lunaria/releases/tags/$lunaria_version",
+        "https://api.github.com/repos/KevoBato/lunaria/releases?per_page=10",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/app",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/lunaria"
       ],
       "app": "Android",
       "candidate_app_version_strategy": "existing_version_variable",
-      "candidate_update_identity_strategy": "github_release_or_asset_id",
-      "catalog_expression": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/Android/Install_Android.sh | bash",
-      "conversion_status": "family_adapter_candidate",
+      "candidate_update_identity_strategy": "github_release_id",
+      "catalog_expression": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/lunaria/lunaria.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
       "declared_payload_sha256": {},
       "external_urls": [
-        "https://github.com/DRLEdition19/DRLEdition_Interface/releases/download/files/Android_5.6.2.DRL",
-        "https://sinalbr.dl.sourceforge.net/project/blissos-x86/Official/BlissOS14/OpenGApps/Go/Bliss-Go-v14.10.3-x86_64-OFFICIAL-opengapps-20241012.iso?viasf=1",
-        "https://sinalbr.dl.sourceforge.net/project/blissos-x86/Official/BlissOS16/Gapps/Generic/Bliss-v16.9.7-x86_64-OFFICIAL-gapps-20241011.iso?viasf=1",
-        "https://sinalbr.dl.sourceforge.net/project/blissos-x86/Official/BlissOS16/Gapps/Go/Bliss-Go-v16.9.7-x86_64-OFFICIAL-gapps-20241012.iso?viasf=1"
+        "https://api.github.com/repos/KevoBato/lunaria/releases/tags/$lunaria_version",
+        "https://api.github.com/repos/KevoBato/lunaria/releases?per_page=10"
       ],
       "fetch_error": null,
       "fetch_status": "ok",
-      "github_owner": "DRLEdition19",
-      "github_repo": "DRLEdition_Interface",
+      "github_owner": "KevoBato",
+      "github_repo": "lunaria",
       "install_root": null,
-      "installer_path": "Android/Install_Android.sh",
-      "installer_url": "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/Android/Install_Android.sh",
+      "installer_path": "lunaria/lunaria.sh",
+      "installer_url": "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/lunaria/lunaria.sh",
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
       "referenced_scripts": [],
-      "registration_adapter": "converted/sourceforge/android/Android.sh",
-      "registration_status": "not_supported",
+      "registration_adapter": null,
+      "registration_status": "partial_register_only",
       "reinstall_safety": {
         "paths": [],
         "verdict": "keeps_settings"
       },
-      "rolling_release_candidate": true,
+      "rolling_release_candidate": false,
       "safety_flags": [
         "rm_rf",
         "delete_addons",
         "recursive_copy",
         "move_replace"
       ],
-      "sha256": "fa39bdd5476a0d13b10fbcaccc5c67d3bbcbf5c638050399fa68b879cf09e827",
-      "source_family": "github_release_download",
+      "sha256": "dea5289f5f1d9c909638e04432d6f914cf07d4388d6d175491a22f9087a6d338",
+      "source_family": "github_release_api",
       "version_signals": [
-        "version_variable"
+        "browser_download_url",
+        "version_variable",
+        "json_parser",
+        "html_scrape"
       ]
     },
     {
@@ -984,8 +986,8 @@
       "catalog_expression": "curl -fsSL https://chdress.8101987.xyz/install.sh | sh",
       "conversion_status": "inspect_then_family_adapter",
       "declared_payload_sha256": {
-        "arm64": "6a64f2e6d2adff7170bb0eb054ed06f802e9e2f499378464a491b045e907c86e",
-        "x86_64": "2e14586220a29133101e639951a75afc437570028c4a52994b9b9784ab900676"
+        "arm64": "10f6877983eef20971f30cacb0d7d7cc4185d028be4f0091a92ff01774dfb051",
+        "x86_64": "5f4f04449e8bf188b6a61135ce3aec864c6c672a8ddebedddaa90c5808d22470"
       },
       "external_urls": [
         "https://chdress.8101987.xyz"
@@ -1016,7 +1018,7 @@
         "recursive_copy",
         "service_changes"
       ],
-      "sha256": "3d004152a8d1726e1e65f6c4a9f801ea60301dd12435da53304b92c66b423aab",
+      "sha256": "c466c5361f0d117084f64f82046a0415d74a41c2a82783ef3a4b8e1d169a7882",
       "source_family": "direct_web",
       "version_signals": [
         "version_variable",
@@ -2691,7 +2693,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "4ad9131f20bcd9416726d5a0e2420825da80fb354c7338b59e932a6960b9f826",
+      "sha256": "a0afba6291b2dcf09484c6b279abf61a29b71c4de62d8aad118882b9a127dc22",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -3603,7 +3605,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "34957027bb1026c419eb4bde9c2c48829e4a57e647835bbcc026e7fd990b6a46",
+      "sha256": "ec50eace0085b5b0a02001344e69f26f2ac047392265160e2d74d348fdc0474a",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
@@ -6849,8 +6851,8 @@
     "conversion_status": {
       "already_registration_capable": 3,
       "custom_required": 5,
-      "family_adapter_candidate": 62,
-      "high_confidence_auto_candidate": 25,
+      "family_adapter_candidate": 61,
+      "high_confidence_auto_candidate": 26,
       "inspect_then_family_adapter": 39,
       "variant_or_child_handling": 13
     },
@@ -6859,8 +6861,8 @@
       "unresolved": 1
     },
     "registration_status": {
-      "not_supported": 140,
-      "partial_register_only": 3,
+      "not_supported": 139,
+      "partial_register_only": 4,
       "supported": 3,
       "unknown": 1
     },
@@ -6870,8 +6872,8 @@
       "direct_web": 22,
       "flathub": 8,
       "github_raw": 1,
-      "github_release_api": 25,
-      "github_release_download": 56,
+      "github_release_api": 26,
+      "github_release_download": 55,
       "nested_bua": 13,
       "other_api": 1,
       "unknown": 5
