@@ -10,7 +10,7 @@
 | `.github/scripts/update_latest_versions.py` | 2026-12-03 18:18:36 +0000 |
 | `.github/scripts/update_repo_images.py` | 2026-12-03 18:18:36 +0000 |
 | `.github/scripts/update_script_dates.py` | 2025-11-27 21:41:34 +0000 |
-| `.github/updater/build_update_catalog.py` | 2026-12-06 14:41:05 -0700 |
+| `.github/updater/build_update_catalog.py` | 2026-12-13 13:35:21 -0500 |
 | `.github/updater/check_update_catalog.py` | 2026-12-06 14:41:05 -0700 |
 | `.github/updater/dev/catalog/audit_github_parent_sources.py` | 2026-12-06 14:41:05 -0700 |
 | `.github/updater/dev/catalog/audit_mirror_backed_sources.py` | 2026-12-06 14:41:05 -0700 |
@@ -44,15 +44,11 @@
 | `.github/updater/tests/test_v5.py` | 2026-12-12 18:57:18 -0500 |
 | `7zip/7zip.sh` | 2025-05-22 17:09:18 +0100 |
 | `7zip/7zip_uninstall.sh` | 2026-12-07 07:05:04 -0500 |
-| `Android/Install_Android.sh` | 2026-11-26 16:35:27 +0000 |
 | `Android/Install_Android_uninstall.sh` | 2026-12-07 09:45:19 -0500 |
 | `Freej2me/Install_j2me-old .sh` | 2026-11-20 21:00:36 +0000 |
 | `Freej2me/Install_j2me.sh` | 2026-11-26 16:35:27 +0000 |
 | `Freej2me/Install_j2me_uninstall.sh` | 2026-11-26 16:35:27 +0000 |
-| `Winconfig_Windows_Game_Fix/Install_Winconfig.sh` | 2026-11-26 16:35:27 +0000 |
 | `Winconfig_Windows_Game_Fix/Install_Winconfig_uninstall.sh` | 2026-11-17 15:00:30 -0500 |
-| `Winconfig_Windows_Game_Fix/extra/Winconfig_gamelist_config - old.sh` | 2025-05-14 19:17:39 -0300 |
-| `Winconfig_Windows_Game_Fix/extra/Winconfig_gamelist_config.sh` | 2026-11-17 19:59:42 +0000 |
 | `amazonluna/amazonluna-arm64.sh` | 2026-12-12 18:57:30 -0500 |
 | `amazonluna/amazonluna-arm64_uninstall.sh` | 2026-12-07 09:45:19 -0500 |
 | `amazonluna/amazonluna.sh` | 2026-11-26 16:35:27 +0000 |
@@ -64,7 +60,7 @@
 | `app/BatoceraUnofficialAddOns.sh` | 2025-05-22 17:15:09 +0100 |
 | `app/BatoceraUnofficialAddons_ARM64.sh` | 2025-05-22 17:15:31 +0100 |
 | `app/batocera-unofficial-addons-arm64.sh` | 2026-11-28 03:42:09 +0000 |
-| `app/batocera-unofficial-addons.sh` | 2026-11-28 03:42:09 +0000 |
+| `app/batocera-unofficial-addons.sh` | 2026-12-14 01:16:16 -0500 |
 | `app/bua_cli.py` | 2026-10-24 14:00:37 -0400 |
 | `app/bua_installerarm64.py` | 2026-12-08 01:42:20 -0500 |
 | `app/bua_installerx86.py` | 2026-12-12 14:53:50 -0500 |
@@ -131,7 +127,6 @@
 | `app/updater/converted/github-release-api/supertuxkart/supertuxkart.sh` | 2026-12-06 14:41:05 -0700 |
 | `app/updater/converted/github-release-api/vesktop/vesktop.sh` | 2026-12-06 14:41:05 -0700 |
 | `app/updater/converted/github-release-api/yarg/yarg.sh` | 2026-12-06 14:41:05 -0700 |
-| `app/updater/converted/github-release-download/Android/Install_Android.sh` | 2026-12-06 14:41:05 -0700 |
 | `app/updater/converted/github-release-download/Desktop_for_Batocera/Install_Desktop.sh` | 2026-12-06 14:41:05 -0700 |
 | `app/updater/converted/github-release-download/arcademanager/arcademanager.sh` | 2026-12-06 14:41:05 -0700 |
 | `app/updater/converted/github-release-download/celeste64/celeste64.sh` | 2026-12-06 14:41:05 -0700 |
@@ -187,7 +182,6 @@
 | `app/updater/converted/integration-packages/dark-mode/096-Dark_Mode.sh` | 2026-12-06 14:41:05 -0700 |
 | `app/updater/converted/integration-packages/desktop-for-batocera/025-Desktop_For_Batocera.sh` | 2026-12-06 14:41:05 -0700 |
 | `app/updater/converted/integration-packages/docker/085-Docker.sh` | 2026-12-06 14:41:05 -0700 |
-| `app/updater/converted/integration-packages/f1/089-F1.sh` | 2026-12-06 14:41:05 -0700 |
 | `app/updater/converted/integration-packages/filezilla/082-FileZilla.sh` | 2026-12-06 14:41:05 -0700 |
 | `app/updater/converted/integration-packages/freej2me/023-Freej2me.sh` | 2026-12-06 14:41:05 -0700 |
 | `app/updater/converted/integration-packages/gamescope/101-Gamescope.sh` | 2026-12-06 14:41:05 -0700 |
@@ -201,10 +195,8 @@
 | `app/updater/converted/integration-packages/super-smash-bros-cmc-plus/cmc+.sh` | 2026-12-06 14:41:05 -0700 |
 | `app/updater/converted/integration-packages/super-smash-flash-2/ssf2.sh` | 2026-12-06 14:41:05 -0700 |
 | `app/updater/converted/integration-packages/vclean/097-VClean.sh` | 2026-12-06 14:41:05 -0700 |
-| `app/updater/converted/integration-packages/winconfig-windows-game-fix/024-Winconfig_Windows_Game_Fix.sh` | 2026-12-06 14:41:05 -0700 |
 | `app/updater/converted/integration-packages/x11vnc/091-X11VNC.sh` | 2026-12-06 14:41:05 -0700 |
 | `app/updater/converted/integration-packages/youtube/063-YouTube.sh` | 2026-12-06 14:41:05 -0700 |
-| `app/updater/converted/sourceforge/android/Android.sh` | 2026-12-06 14:41:05 -0700 |
 | `app/updater/converted/special-parents/custom-wine/065-Custom_Wine.sh` | 2026-12-06 14:41:05 -0700 |
 | `app/updater/converted/special-parents/extras/087-Extras.sh` | 2026-12-06 14:41:05 -0700 |
 | `app/updater/converted/special-parents/freedroid-rpg/026-Free_Droid_RPG.sh` | 2026-12-06 14:41:05 -0700 |
@@ -244,11 +236,11 @@
 | `armagetron/armagetron_uninstall.sh` | 2026-10-18 16:06:36 -0400 |
 | `assaultcube/assaultcube.sh` | 2026-12-12 18:57:30 -0500 |
 | `assaultcube/assaultcube_uninstall.sh` | 2026-12-07 07:05:04 -0500 |
-| `azaharplus/azaharplus.sh` | 2026-11-26 16:35:27 +0000 |
+| `azaharplus/azaharplus.sh` | 2026-12-14 07:53:29 -0500 |
 | `azaharplus/azaharplus_uninstall.sh` | 2026-12-07 09:45:19 -0500 |
 | `azaharplus/generator/azaharplus/__init__.py` | 2026-05-10 23:34:28 +0100 |
-| `azaharplus/generator/azaharplus/azaharplusGenerator.py` | 2026-11-17 20:29:48 +0000 |
-| `azaharplus/launch/batocera_launch_azaharplus/__init__.py` | 2026-11-11 19:54:20 +0000 |
+| `azaharplus/generator/azaharplus/azaharplusGenerator.py` | 2026-12-14 07:53:29 -0500 |
+| `azaharplus/launch/batocera_launch_azaharplus/__init__.py` | 2026-12-14 07:53:29 -0500 |
 | `bottles/bottles.sh` | 2026-11-26 16:35:27 +0000 |
 | `bottles/bottles_uninstall.sh` | 2026-12-07 07:05:04 -0500 |
 | `brave/brave.sh` | 2026-12-12 18:57:30 -0500 |
@@ -310,10 +302,8 @@
 | `everest/everest_uninstall.sh` | 2026-11-28 02:27:04 +0000 |
 | `extra/extra.sh` | 2025-05-22 17:48:53 +0100 |
 | `extra/extra_uninstall.sh` | 2026-10-18 16:11:28 -0400 |
-| `f1/f1-1.sh` | 2026-11-26 16:59:08 +0000 |
-| `f1/f1-old1.sh` | 2026-12-12 18:57:30 -0500 |
-| `f1/f1.sh` | 2026-11-28 02:27:04 +0000 |
-| `f1/f1_uninstall.sh` | 2026-11-28 02:27:04 +0000 |
+| `f1/f1.sh` | 2026-12-13 17:04:39 -0500 |
+| `f1/f1_uninstall.sh` | 2026-12-13 17:04:39 -0500 |
 | `fightcade/fightcade.sh` | 2026-12-12 18:57:30 -0500 |
 | `fightcade/fightcade_uninstall.sh` | 2026-12-07 07:05:04 -0500 |
 | `fightcade/switchres_fightcade_wrap.template.sh` | 2026-05-11 08:22:49 -0600 |
@@ -392,6 +382,15 @@
 | `librewolf/librewolf.sh` | 2026-11-26 16:35:27 +0000 |
 | `luanti/luanti.sh` | 2026-12-12 18:57:30 -0500 |
 | `luanti/luanti_uninstall.sh` | 2026-10-24 09:05:41 -0400 |
+| `lunaria/extra/lunaria-cursor.py` | 2026-12-14 01:16:16 -0500 |
+| `lunaria/extra/lunaria-downloads.py` | 2026-12-14 01:16:16 -0500 |
+| `lunaria/extra/lunaria-exit.sh` | 2026-12-14 01:16:16 -0500 |
+| `lunaria/extra/lunaria-launch.sh` | 2026-12-14 01:16:16 -0500 |
+| `lunaria/generator/lunaria/__init__.py` | 2026-12-14 01:16:16 -0500 |
+| `lunaria/generator/lunaria/lunariaGenerator.py` | 2026-12-14 01:16:16 -0500 |
+| `lunaria/launch/batocera_launch_lunaria/__init__.py` | 2026-12-14 01:16:16 -0500 |
+| `lunaria/lunaria.sh` | 2026-12-14 01:16:16 -0500 |
+| `lunaria/lunaria_uninstall.sh` | 2026-12-14 01:16:16 -0500 |
 | `lutris/extra/create-lutris-launchers.sh` | 2026-05-04 21:46:58 +0100 |
 | `lutris/lutris.sh` | 2026-12-12 18:57:22 -0500 |
 | `lutris/lutris2.sh` | 2026-11-26 16:35:27 +0000 |
@@ -590,6 +589,11 @@
 | `windows/zeldadoi_uninstall.sh` | 2026-11-28 02:27:04 +0000 |
 | `windows/zerok.sh` | 2026-11-28 02:27:04 +0000 |
 | `windows/zerok_uninstall.sh` | 2026-11-28 02:27:04 +0000 |
+| `windowsgametools/extra/wgt_app.py` | 2026-12-13 13:35:21 -0500 |
+| `windowsgametools/extra/wgt_core.py` | 2026-12-13 13:35:21 -0500 |
+| `windowsgametools/extra/wgt_wine_shim.sh` | 2026-12-13 13:35:21 -0500 |
+| `windowsgametools/windowsgametools.sh` | 2026-12-13 13:35:21 -0500 |
+| `windowsgametools/windowsgametools_uninstall.sh` | 2026-12-13 13:35:21 -0500 |
 | `wine-custom/ge-proton.sh` | 2026-12-07 04:21:17 -0500 |
 | `wine-custom/steamy.sh` | 2026-11-26 16:35:27 +0000 |
 | `wine-custom/tkg.sh` | 2026-11-26 16:35:27 +0000 |
@@ -597,10 +601,6 @@
 | `wine-custom/wine-ge.sh` | 2026-11-26 16:35:27 +0000 |
 | `wine-custom/wine.sh` | 2026-11-26 16:35:27 +0000 |
 | `wine-custom/wine_uninstall.sh` | 2026-12-07 08:41:57 -0500 |
-| `winemanager/install_redist_dependencies32.sh` | 2026-11-26 16:35:27 +0000 |
-| `winemanager/install_redist_dependencies32_uninstall.sh` | 2026-12-07 08:41:57 -0500 |
-| `winemanager/install_redist_dependencies64.sh` | 2026-11-26 16:35:27 +0000 |
-| `winemanager/install_redist_dependencies64_uninstall.sh` | 2026-11-22 21:51:20 -0500 |
 | `winemanager/winemanager.sh` | 2025-01-07 21:03:20 -0300 |
 | `winemanager/winemanager_uninstall.sh` | 2026-11-17 15:05:19 -0500 |
 | `wps-office/wps-office.sh` | 2026-11-26 16:35:27 +0000 |
