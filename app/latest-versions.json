@@ -10,7 +10,7 @@
    "Pyrdacor/Ambermoon.net"
   ],
   "Android": [
-   "DRLEdition19/DRLEdition_Interface@files"
+   "KevoBato/lunaria"
   ],
   "Arcade Manager": [
    "cosmo0/arcade-manager",
@@ -290,52 +290,6 @@
    "published_at": "2025-12-02T06:54:00Z",
    "tag": "SHAD_PS4_PLUS_0_12_0_A"
   },
-  "DRLEdition19/DRLEdition_Interface@files": {
-   "assets": {
-    "Android_1.0.DRL": "2025-06-24T23:01:28Z",
-    "Android_5.0.DRL": "2025-06-25T23:35:55Z",
-    "Android_5.5.DRL": "2025-06-27T01:46:04Z",
-    "Android_5.6.1-old.DRL": "2025-06-29T09:49:44Z",
-    "Android_5.6.1.DRL": "2025-06-29T09:52:44Z",
-    "Android_5.6.2.DRL": "2025-07-18T01:49:12Z",
-    "Android_5.6.3.DRL": "2025-11-30T02:24:32Z",
-    "Antimicrox.DRL": "2025-06-21T03:28:03Z",
-    "Desktop_Update_8.6.1.DRL": "2025-07-20T18:06:23Z",
-    "Desktop_Update_8.6.DRL": "2025-07-18T01:55:53Z",
-    "Desktop_Update_8.7.0.DRL": "2025-11-27T22:28:04Z",
-    "Desktop_Update_8.7.1.DRL": "2025-11-30T02:33:21Z",
-    "Desktop_for_batocera_2.0.DRL": "2025-05-26T02:34:05Z",
-    "Desktop_for_batocera_3.0.DRL": "2025-06-01T11:55:24Z",
-    "Desktop_for_batocera_4.0.DRL": "2025-06-01T15:53:48Z",
-    "Desktop_for_batocera_5.0.DRL": "2025-06-05T06:43:20Z",
-    "Desktop_for_batocera_6.0.DRL": "2025-06-07T17:14:06Z",
-    "Desktop_for_batocera_7.0.DRL": "2025-06-08T09:31:21Z",
-    "Desktop_for_batocera_7.5.DRL": "2025-06-09T02:33:37Z",
-    "Desktop_for_batocera_8.0.DRL": "2025-06-22T01:03:54Z",
-    "Desktop_for_batocera_8.1.DRL": "2025-06-23T21:00:38Z",
-    "Desktop_for_batocera_8.2-old.DRL": "2025-06-29T09:49:44Z",
-    "Desktop_for_batocera_8.2.DRL": "2025-06-29T10:01:00Z",
-    "Desktop_for_batocera_8.5.DRL": "2025-07-03T00:43:56Z",
-    "Desktop_for_batocera_8.6.1.DRL": "2025-07-20T18:18:50Z",
-    "Desktop_for_batocera_8.6.DRL": "2025-07-18T01:55:37Z",
-    "Desktop_for_batocera_8.7.0.DRL": "2025-11-27T22:26:54Z",
-    "Desktop_for_batocera_8.7.1.DRL": "2025-11-30T02:41:20Z",
-    "Winconfig_Files_full_1.0.DRL": "2025-05-14T00:23:02Z",
-    "Winconfig_Files_full_2.0.DRL": "2025-05-14T00:26:40Z",
-    "Winconfig_Files_full_3.0.DRL": "2025-05-26T00:45:27Z",
-    "Winconfig_Files_full_4.0.DRL": "2025-06-01T04:07:27Z",
-    "Winconfig_Files_full_5.0.DRL": "2025-06-06T19:17:41Z",
-    "Winconfig_Files_full_6.0-old.DRL": "2025-06-29T09:49:44Z",
-    "Winconfig_Files_full_6.0.DRL": "2025-06-29T09:56:53Z",
-    "Winconfig_Files_full_6.5.1.DRL": "2025-11-30T02:31:08Z",
-    "Winconfig_Files_full_6.5.DRL": "2025-11-22T01:48:04Z"
-   },
-   "assets_updated_at": "2025-11-30T02:41:20Z",
-   "id": 218121749,
-   "prerelease": false,
-   "published_at": "2025-05-12T23:51:13Z",
-   "tag": "files"
-  },
   "DRLEdition19/batocera-unofficial-addons.add@files": {
    "assets": {
     "Freej2me.DRL": "2025-03-30T01:50:15Z"
@@ -380,6 +334,13 @@
    "prerelease": false,
    "published_at": "2026-07-01T01:56:30Z",
    "tag": "v1.3.0"
+  },
+  "KevoBato/lunaria": {
+   "assets_updated_at": "2026-12-14T05:51:44Z",
+   "id": 481166159,
+   "prerelease": false,
+   "published_at": "2026-12-14T05:51:44Z",
+   "tag": "2026.12.14-bua"
   },
   "Kron4ek/Conty": {
    "assets_updated_at": "2026-11-29T12:50:36Z",
@@ -437,11 +398,11 @@
    "tag": "release-20250330"
   },
   "PortsMaster/PortMaster-GUI": {
-   "assets_updated_at": "2026-12-13T13:18:21Z",
-   "id": 480433967,
+   "assets_updated_at": "2026-12-14T02:43:59Z",
+   "id": 481035093,
    "prerelease": false,
-   "published_at": "2026-12-13T13:18:23Z",
-   "tag": "2026.12.13-1316"
+   "published_at": "2026-12-14T02:44:01Z",
+   "tag": "2026.12.14-0242"
   },
   "PrismLauncher/PrismLauncher": {
    "assets_updated_at": "2026-11-30T12:50:24Z",
@@ -869,7 +830,7 @@
    "tag": "v7.1"
   },
   "crazyriddler/xbased": {
-   "assets_updated_at": "2026-12-13T21:00:07Z",
+   "assets_updated_at": "2026-12-14T05:56:36Z",
    "id": 480803159,
    "prerelease": false,
    "published_at": "2026-12-13T21:00:08Z",
@@ -1009,13 +970,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261212214817-x86_64.AppImage": "2026-12-13T12:19:28Z",
-    "firefox-nightly-164.0.r20261212214817-x86_64.AppImage.zsync": "2026-12-13T12:19:28Z"
+    "firefox-nightly-164.0.r20261213214448-x86_64.AppImage": "2026-12-14T00:40:20Z",
+    "firefox-nightly-164.0.r20261213214448-x86_64.AppImage.zsync": "2026-12-14T00:40:21Z"
    },
-   "assets_updated_at": "2026-12-13T12:19:28Z",
-   "id": 480377498,
+   "assets_updated_at": "2026-12-14T00:40:21Z",
+   "id": 480954898,
    "prerelease": false,
-   "published_at": "2026-12-13T12:19:22Z",
+   "published_at": "2026-12-14T00:40:15Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
