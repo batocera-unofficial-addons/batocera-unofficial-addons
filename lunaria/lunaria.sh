@@ -44,11 +44,12 @@ bua_url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addon
 # Builds come from KevoBato/lunaria: upstream Lunaria (yui0/lunaria) with
 # Android controller support and the fixes the games below needed. Upstream's
 # own releases have no controller support.
-# Tested release: 2026.12.14-bua.3 plays Shattered Pixel Dungeon with the pad
+# Tested release: 2026.12.14-bua.4 plays Shattered Pixel Dungeon with the pad
 # (saves kept, also on Hotkey+Start), reaches the title screen of Black
 # Clover: Asta Fight, and plays the iOS games Sonic 4 Episode I 1.5.4 and
-# Ms. PAC-MAN 4.1.2 (portrait, fullscreen with bars) on Batocera 44 (x86_64).
-lunaria_version="${LUNARIA_VERSION:-2026.12.14-bua.3}"
+# Ms. PAC-MAN 4.1.2 (portrait, fullscreen with bars) on Batocera 44 (x86_64),
+# also on a portrait (turned) TV on Batocera 43.
+lunaria_version="${LUNARIA_VERSION:-2026.12.14-bua.4}"
 if [ "$lunaria_version" = "latest" ]; then
     releases_api="https://api.github.com/repos/KevoBato/lunaria/releases?per_page=10"
 else
