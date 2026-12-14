@@ -117,6 +117,24 @@ unclutter_pid=""
 [ -n "$unclutter_pid" ] && unclutter_cmd=$(tr '\0' ' ' < "/proc/$unclutter_pid/cmdline" 2>/dev/null)
 [ -n "$unclutter_cmd" ] && pkill -x unclutter
 
+# Games found with "Find an app on APKPure" in Lunaria's launcher go to the
+# Android list: Lunaria saves them in cache/packages/downloads in the data
+# folder, which is made a link to the Android ROM folder. (A package cache
+# folder set in the launcher moves the downloads to <that folder>/downloads.)
+rom_dir="/userdata/roms/android"
+downloads="/userdata/saves/android/cache/packages/downloads"
+if [ ! -L "$downloads" ]; then
+    mkdir -p "$(dirname "$downloads")" "$rom_dir"
+    if [ -d "$downloads" ]; then
+        # Downloads from before the link: move them over
+        mv -n "$downloads"/*.xapk "$rom_dir"/ 2>/dev/null
+        rm -f "$downloads"/*.part "$downloads"/.lunaria-write-test 2>/dev/null
+        rmdir "$downloads" 2>/dev/null
+    fi
+    [ -e "$downloads" ] || ln -s "$rom_dir" "$downloads"
+fi
+started=$(mktemp)
+
 "$install_dir/lunaria" "${args[@]}" > "$log_file" 2>&1 &
 lunaria_pid=$!
 # In pointer mode, a large pointer on Lunaria's window, so it can be seen
@@ -140,6 +158,20 @@ if [ -n "$unclutter_cmd" ] && ! pgrep -x unclutter >/dev/null; then
 subprocess.Popen(sys.argv[1:], start_new_session=True, close_fds=True,
                  stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)' $unclutter_cmd
 fi
+# Put this session's APKPure downloads in EmulationStation's Android list,
+# named and with the app's icon. ES is busy until this launch is over, so the
+# list is updated afterwards, from a detached process.
+games_xml=$(mktemp)
+python3 "$install_dir/lunaria-downloads.py" "$rom_dir" "$started" "$games_xml" >> "$log_file" 2>&1
+rm -f "$started"
+if [ -s "$games_xml" ]; then
+    setsid sh -c 'sleep 3
+        curl -s -m 20 -X POST --data-binary "@$1" http://127.0.0.1:1234/addgames/android
+        rm -f "$1"' sh "$games_xml" </dev/null >/dev/null 2>&1 &
+else
+    rm -f "$games_xml"
+fi
+
 # Quitting with Hotkey+Start stops Lunaria with a signal; that is a normal exit
 case $status in 130|137|143) status=0 ;; esac
 exit $status

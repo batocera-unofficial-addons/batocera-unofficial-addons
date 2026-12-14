@@ -1,7 +1,8 @@
 #!/bin/bash
 # Installer for Lunaria, a translation layer that runs Android games (.apk,
 # .xapk, .apks, .apkm, .aab) and iOS games (.ipa) on Linux.
-# Installs the latest official Linux build to /userdata/system/add-ons/lunaria
+# Installs a Linux build from KevoBato/lunaria (Lunaria plus BUA's controller
+# and game fixes) to /userdata/system/add-ons/lunaria
 # and adds Android and iOS systems to EmulationStation (Hotkey+Start exits).
 # Lunaria's own launcher window (installed apps, settings) opens from the
 # "Lunaria Launcher" entry in the Android list and from F1 > Applications.
@@ -21,7 +22,7 @@
 # Lunaria changes quickly and a new release can break games that worked, so
 # the installer uses a release that was tested on Batocera (see
 # lunaria_version below).
-# Optional: LUNARIA_VERSION=<release tag, e.g. 2026.11.13> or
+# Optional: LUNARIA_VERSION=<KevoBato/lunaria release tag> or
 # LUNARIA_VERSION=latest to install another release, or
 # LUNARIA_URL=<direct .tar.gz link> to install a specific build.
 # LUNARIA_SRC=<URL of this add-on's folder> installs the add-on files from
@@ -40,14 +41,18 @@ work_dir="/userdata/system/.lunaria-install-tmp"
 user_site=$(HOME=/userdata/system python3 -c 'import site; print(site.getusersitepackages())')
 base_url="${LUNARIA_SRC:-https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/lunaria}"
 bua_url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/app"
-# Tested release: 2026.11.24 reaches the title screen of Black Clover: Asta
-# Fight and Jetpack Joyride on Batocera 44. (2026.11.13 drew a black screen in
-# Unity IL2CPP games such as Black Clover.)
-lunaria_version="${LUNARIA_VERSION:-2026.11.24}"
+# Builds come from KevoBato/lunaria: upstream Lunaria (yui0/lunaria) with
+# Android controller support and the fixes the games below needed. Upstream's
+# own releases have no controller support.
+# Tested release: 2026.12.14-bua plays Shattered Pixel Dungeon with the pad
+# (saves kept, also on Hotkey+Start) and reaches the title screen of Black
+# Clover: Asta Fight on Batocera 44 (x86_64).
+lunaria_repo="KevoBato/lunaria"
+lunaria_version="${LUNARIA_VERSION:-2026.12.14-bua}"
 if [ "$lunaria_version" = "latest" ]; then
-    releases_api="https://api.github.com/repos/yui0/lunaria/releases?per_page=10"
+    releases_api="https://api.github.com/repos/$lunaria_repo/releases?per_page=10"
 else
-    releases_api="https://api.github.com/repos/yui0/lunaria/releases/tags/$lunaria_version"
+    releases_api="https://api.github.com/repos/$lunaria_repo/releases/tags/$lunaria_version"
 fi
 
 fail() {
@@ -139,7 +144,7 @@ fi
 # installer with its updater package; otherwise bua_register isn't defined).
 release_tag=$(echo "$lunaria_url" | sed -n 's#.*/releases/download/\([^/]*\)/.*#\1#p')
 if [ -n "$release_tag" ] && declare -F bua_register >/dev/null 2>&1; then
-    bua_register "$release_tag" "github_release" "yui0" "lunaria" "custom" "" "" "" "$release_tag"
+    bua_register "$release_tag" "github_release" "KevoBato" "lunaria" "custom" "" "" "" "$release_tag"
 fi
 
 # Extract. Lunaria is closed first so its files can be replaced.
@@ -193,6 +198,8 @@ wget -q --show-progress -O "$install_dir/lunaria-exit.sh" "$base_url/extra/lunar
     || fail "Failed to download the exit script."
 wget -q --show-progress -O "$install_dir/lunaria-cursor.py" "$base_url/extra/lunaria-cursor.py" \
     || fail "Failed to download the pointer helper."
+wget -q --show-progress -O "$install_dir/lunaria-downloads.py" "$base_url/extra/lunaria-downloads.py" \
+    || fail "Failed to download the download helper."
 chmod +x "$install_dir/lunaria-launch.sh" "$install_dir/lunaria-exit.sh"
 wget -q --show-progress -O "$install_dir/lunaria-logo.png" "$base_url/extra/lunaria-logo.png"
 
@@ -260,7 +267,8 @@ cat > "$persistent_desktop" <<DESKTOP
 [Desktop Entry]
 Version=1.0
 Type=Application
-Name=Lunaria (Android)
+Name=Lunaria Launcher
+Comment=Android apps: open and install apps, APKPure, Google services
 Exec=$install_dir/lunaria-launch.sh
 Icon=$install_dir/lunaria-logo.png
 Terminal=false
