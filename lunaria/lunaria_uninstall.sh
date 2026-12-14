@@ -6,6 +6,8 @@
 # the installer added to batocera.conf, and the log.
 # Games in /userdata/roms/android and /userdata/roms/ios, and their data in
 # /userdata/saves/android and /userdata/saves/ios, are kept. The BUA Python hook is shared with other add-ons, so it stays.
+# BUA's Android entry used to be BlissOS (DRL Edition); when that is still
+# installed, its own uninstaller removes it too.
 
 APP_NAME="Lunaria"
 
@@ -48,5 +50,15 @@ if [ -f "${batocera_conf}" ]; then
 fi
 
 echo "${APP_NAME} has been removed. Games in /userdata/roms/android and /userdata/roms/ios, and their data in /userdata/saves, were kept."
+
+# BUA's Android entry used to install BlissOS (DRL Edition) as a Ports game.
+# Lunaria replaced it, so uninstalling Android removes that one too, with its
+# own uninstaller (it asks before removing AntiMicroX if something else uses
+# it; --ignore-warning is passed on).
+if [ -d /userdata/system/add-ons/android-bua ] || [ -e /userdata/system/configs/bat-drl/Android ]; then
+    echo "Removing the old Android (BlissOS) add-on..."
+    curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/Android/Install_Android_uninstall.sh \
+        | bash -s -- "$@"
+fi
 
 killall -9 emulationstation

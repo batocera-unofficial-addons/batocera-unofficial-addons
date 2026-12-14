@@ -47,12 +47,11 @@ bua_url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addon
 # Tested release: 2026.12.14-bua plays Shattered Pixel Dungeon with the pad
 # (saves kept, also on Hotkey+Start) and reaches the title screen of Black
 # Clover: Asta Fight on Batocera 44 (x86_64).
-lunaria_repo="KevoBato/lunaria"
 lunaria_version="${LUNARIA_VERSION:-2026.12.14-bua}"
 if [ "$lunaria_version" = "latest" ]; then
-    releases_api="https://api.github.com/repos/$lunaria_repo/releases?per_page=10"
+    releases_api="https://api.github.com/repos/KevoBato/lunaria/releases?per_page=10"
 else
-    releases_api="https://api.github.com/repos/$lunaria_repo/releases/tags/$lunaria_version"
+    releases_api="https://api.github.com/repos/KevoBato/lunaria/releases/tags/$lunaria_version"
 fi
 
 fail() {
@@ -304,4 +303,8 @@ set_conf ios.bezel none
 echo "Lunaria installation complete. Put your Android games (.apk, .xapk, .apks, .apkm, .aab) in $rom_dir"
 echo "and your iOS games (.ipa) in $ios_rom_dir."
 echo "If a game exits right away, check /userdata/system/logs/lunaria.log"
+if [ -d /userdata/system/add-ons/android-bua ] || [ -e /userdata/system/configs/bat-drl/Android ]; then
+    echo "The old Android (BlissOS) is still installed and still works from Ports."
+    echo "Uninstalling Android in BUA removes it along with Lunaria."
+fi
 killall -9 emulationstation

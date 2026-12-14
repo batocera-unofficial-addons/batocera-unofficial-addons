@@ -34,18 +34,6 @@
       "target": null,
       "update_type": "replace_archive"
     },
-    "Android": {
-      "archive_subpath": null,
-      "asset_pattern": null,
-      "executable": false,
-      "notes": [
-        "Initial installer deletes/rebuilds add-on path; updater must replace payload only."
-      ],
-      "source_family": "github_release_download",
-      "status": "classified",
-      "target": null,
-      "update_type": "replace_archive"
-    },
     "Arcade Manager": {
       "archive_subpath": null,
       "asset_pattern": null,
