@@ -845,10 +845,10 @@
   },
   "influxdata/telegraf": {
    "assets_updated_at": null,
-   "id": 455977091,
+   "id": 482316002,
    "prerelease": false,
-   "published_at": "2026-11-23T21:38:24Z",
-   "tag": "v1.40.4"
+   "published_at": "2026-12-14T22:49:41Z",
+   "tag": "v1.41.0"
   },
   "ivan-hc/Chrome-appimage": {
    "assets_updated_at": "2026-12-14T15:26:49Z",
@@ -970,13 +970,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261214095740-x86_64.AppImage": "2026-12-14T12:22:23Z",
-    "firefox-nightly-164.0.r20261214095740-x86_64.AppImage.zsync": "2026-12-14T12:22:24Z"
+    "firefox-nightly-164.0.r20261214215636-x86_64.AppImage": "2026-12-15T00:37:23Z",
+    "firefox-nightly-164.0.r20261214215636-x86_64.AppImage.zsync": "2026-12-15T00:37:24Z"
    },
-   "assets_updated_at": "2026-12-14T12:22:24Z",
-   "id": 481600735,
+   "assets_updated_at": "2026-12-15T00:37:24Z",
+   "id": 482499590,
    "prerelease": false,
-   "published_at": "2026-12-14T12:22:17Z",
+   "published_at": "2026-12-15T00:37:18Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
