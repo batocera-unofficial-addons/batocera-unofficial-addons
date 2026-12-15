@@ -389,7 +389,7 @@
 | `lunaria/generator/lunaria/__init__.py` | 2026-12-14 01:16:16 -0500 |
 | `lunaria/generator/lunaria/lunariaGenerator.py` | 2026-12-14 01:16:16 -0500 |
 | `lunaria/launch/batocera_launch_lunaria/__init__.py` | 2026-12-14 01:16:16 -0500 |
-| `lunaria/lunaria.sh` | 2026-12-14 01:16:16 -0500 |
+| `lunaria/lunaria.sh` | 2026-12-14 14:09:30 -0500 |
 | `lunaria/lunaria_uninstall.sh` | 2026-12-14 01:16:16 -0500 |
 | `lutris/extra/create-lutris-launchers.sh` | 2026-05-04 21:46:58 +0100 |
 | `lutris/lutris.sh` | 2026-12-12 18:57:22 -0500 |
