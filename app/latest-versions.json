@@ -830,11 +830,11 @@
    "tag": "v7.1"
   },
   "crazyriddler/xbased": {
-   "assets_updated_at": "2026-12-15T05:19:01Z",
-   "id": 482715026,
+   "assets_updated_at": "2026-12-16T06:27:58Z",
+   "id": 484357084,
    "prerelease": false,
-   "published_at": "2026-12-15T05:19:02Z",
-   "tag": "v1.3.7"
+   "published_at": "2026-12-16T06:27:59Z",
+   "tag": "v1.3.8"
   },
   "endless-sky/endless-sky": {
    "assets_updated_at": "2026-10-31T18:06:45Z",
@@ -851,10 +851,10 @@
    "tag": "v1.41.0"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-15T20:10:16Z",
-   "id": 483816612,
+   "assets_updated_at": "2026-12-16T12:17:08Z",
+   "id": 484749978,
    "prerelease": false,
-   "published_at": "2026-12-15T20:09:11Z",
+   "published_at": "2026-12-16T12:16:08Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
@@ -962,21 +962,21 @@
    "tag": "5.18.1"
   },
   "srevinsaju/Brave-AppImage": {
-   "assets_updated_at": "2026-12-08T08:24:23Z",
-   "id": 473424868,
+   "assets_updated_at": "2026-12-16T08:25:27Z",
+   "id": 484468733,
    "prerelease": false,
-   "published_at": "2026-12-08T08:24:14Z",
-   "tag": "v1.101.63"
+   "published_at": "2026-12-16T08:25:18Z",
+   "tag": "v1.101.66"
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261215211048-x86_64.AppImage": "2026-12-16T00:32:02Z",
-    "firefox-nightly-164.0.r20261215211048-x86_64.AppImage.zsync": "2026-12-16T00:32:03Z"
+    "firefox-nightly-164.0.r20261216095257-x86_64.AppImage": "2026-12-16T12:15:42Z",
+    "firefox-nightly-164.0.r20261216095257-x86_64.AppImage.zsync": "2026-12-16T12:15:43Z"
    },
-   "assets_updated_at": "2026-12-16T00:32:03Z",
-   "id": 484082277,
+   "assets_updated_at": "2026-12-16T12:15:43Z",
+   "id": 484749336,
    "prerelease": false,
-   "published_at": "2026-12-16T00:31:41Z",
+   "published_at": "2026-12-16T12:15:37Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
