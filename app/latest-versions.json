@@ -398,11 +398,11 @@
    "tag": "release-20250330"
   },
   "PortsMaster/PortMaster-GUI": {
-   "assets_updated_at": "2026-12-14T08:31:47Z",
-   "id": 481308463,
+   "assets_updated_at": "2026-12-16T15:58:39Z",
+   "id": 485067202,
    "prerelease": false,
-   "published_at": "2026-12-14T08:31:49Z",
-   "tag": "2026.12.14-0830"
+   "published_at": "2026-12-16T15:58:41Z",
+   "tag": "2026.12.16-1557"
   },
   "PrismLauncher/PrismLauncher": {
    "assets_updated_at": "2026-11-30T12:50:24Z",
@@ -412,11 +412,11 @@
    "tag": "12.0.0"
   },
   "Pyrdacor/Ambermoon.net": {
-   "assets_updated_at": "2026-12-06T14:15:11Z",
-   "id": 469332066,
+   "assets_updated_at": "2026-12-16T15:45:05Z",
+   "id": 484720878,
    "prerelease": false,
-   "published_at": "2026-12-06T14:39:16Z",
-   "tag": "v1.17.0"
+   "published_at": "2026-12-16T17:13:51Z",
+   "tag": "v1.17.1"
   },
   "QuiverLauncher/quiver-launcher": {
    "assets_updated_at": "2026-12-11T05:41:03Z",
@@ -538,11 +538,11 @@
    "tag": "AppImages"
   },
   "brave/brave-browser": {
-   "assets_updated_at": "2026-12-09T17:46:46Z",
-   "id": 473253654,
+   "assets_updated_at": "2026-12-16T18:13:48Z",
+   "id": 484338218,
    "prerelease": false,
-   "published_at": "2026-12-08T04:54:54Z",
-   "tag": "v1.101.63"
+   "published_at": "2026-12-16T06:05:07Z",
+   "tag": "v1.101.66"
   },
   "brave/brave-browser@v1.100.59": {
    "assets": {
@@ -830,11 +830,11 @@
    "tag": "v7.1"
   },
   "crazyriddler/xbased": {
-   "assets_updated_at": "2026-12-16T06:27:58Z",
-   "id": 484357084,
+   "assets_updated_at": "2026-12-16T18:59:26Z",
+   "id": 485305308,
    "prerelease": false,
-   "published_at": "2026-12-16T06:27:59Z",
-   "tag": "v1.3.8"
+   "published_at": "2026-12-16T18:59:27Z",
+   "tag": "v1.3.9"
   },
   "endless-sky/endless-sky": {
    "assets_updated_at": "2026-10-31T18:06:45Z",
