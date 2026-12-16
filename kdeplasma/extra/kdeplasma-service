@@ -10,10 +10,19 @@ launcher=/userdata/system/add-ons/kdeplasma/kdeplasma-launch.sh
 target=/usr/bin/filemanagerlauncher
 
 is_bound() { awk -v m="$target" '$2==m {f=1} END {exit !f}' /proc/mounts; }
+# Bound to an older copy of this launcher (replaced by an update): F1 would
+# keep running the old one until a reboot. Another desktop's launcher is
+# left alone.
+stale_ours() {
+    awk -v m="$target" '$5==m && $4 ~ /kdeplasma-launch\.sh/ {f=1} END {exit !f}' /proc/self/mountinfo \
+        && ! [ "$target" -ef "$launcher" ]
+}
 
 case "$1" in
     start)
         [ -x "$launcher" ] || { echo "kdeplasma: $launcher is missing"; exit 1; }
+        # lazy: a Plasma session still running the old copy keeps it until it ends
+        stale_ours && umount -l "$target"
         is_bound || mount --bind "$launcher" "$target"
         ;;
     stop)
