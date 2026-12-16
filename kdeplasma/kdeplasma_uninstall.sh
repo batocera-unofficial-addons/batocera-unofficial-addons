@@ -45,12 +45,14 @@ for svc in native_wayland_desktop native-wayland-desktop; do
     fi
 done
 
-# Batocera's tools in Plasma (file actions, tray icons, Batocera Settings)
+# Batocera's tools in Plasma (file actions, tray icons, Batocera Settings):
+# running with Plasma, or as the always-on service of a test version
+pkill -f 'fileactions.py serv[e]' 2>/dev/null
 fa_service="/userdata/system/services/kdeplasma_fileactions"
 if [ -f "$fa_service" ]; then
     bash "$fa_service" stop
     batocera-services disable kdeplasma_fileactions >/dev/null 2>&1
-    rm -f "$fa_service"
+    rm -f "$fa_service" /run/kdeplasma-fileactions.pid
 fi
 rm -rf /run/kdeplasma-fileactions-bin
 

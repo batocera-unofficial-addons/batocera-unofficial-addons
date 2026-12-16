@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Inside Plasma: the Batocera Network tray icon sends its requests with this
 (one argument: base64 of the URI-encoded JSON request), to Batocera's side
-(kdeplasma-fileactions service, netbridge.py).
+(fileactions.py and netbridge.py, running while Plasma runs).
 Written by kdeplasma-fileactions (Batocera side); changes here are replaced.
 """
 import base64
@@ -23,7 +23,7 @@ line = (json.dumps({"net": req.pop("net"), **req}) + "\n").encode()
 try:
     fd = os.open(FIFO, os.O_WRONLY | os.O_NONBLOCK)
 except OSError as e:
-    sys.exit("Batocera's side is not answering (kdeplasma_fileactions service)"
+    sys.exit("Batocera's side is not answering. Log out of Plasma and open it again."
              if e.errno in (errno.ENXIO, errno.ENOENT) else str(e))
 fcntl.fcntl(fd, fcntl.F_SETFL, fcntl.fcntl(fd, fcntl.F_GETFL) & ~os.O_NONBLOCK)
 with os.fdopen(fd, "wb") as f:

@@ -33,7 +33,7 @@ line = (json.dumps({"ask": req.pop("ask"), "id": rid, **req}) + "\n").encode()
 try:
     fd = os.open(FIFO, os.O_WRONLY | os.O_NONBLOCK)
 except OSError as e:
-    fail("Batocera is not answering: the kdeplasma_fileactions service is not running."
+    fail("Batocera's side is not answering. Log out of Plasma and open it again."
          if e.errno in (errno.ENXIO, errno.ENOENT) else str(e))
 fcntl.fcntl(fd, fcntl.F_SETFL, fcntl.fcntl(fd, fcntl.F_GETFL) & ~os.O_NONBLOCK)
 with os.fdopen(fd, "wb") as f:

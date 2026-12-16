@@ -48,7 +48,7 @@ Kirigami.ScrollablePage {
                 contentItem: RowLayout {
                     QQC2.Switch {
                         checked: card.modelData.enabled
-                        enabled: page.working === "" && !(card.modelData.protected && card.modelData.enabled)
+                        enabled: page.working === ""
                         onToggled: page.set(card.modelData.name, checked ? "enable" : "disable")
                     }
                     ColumnLayout {
@@ -59,7 +59,6 @@ Kirigami.ScrollablePage {
                             opacity: 0.7
                             text: (card.modelData.enabled ? "Enabled" : "Disabled")
                                   + (card.modelData.user ? " · add-on" : " · Batocera")
-                                  + (card.modelData.protected ? " · runs these settings pages" : "")
                         }
                     }
                     QQC2.BusyIndicator { visible: page.working === card.modelData.name; running: visible; Layout.preferredHeight: Kirigami.Units.iconSizes.medium }

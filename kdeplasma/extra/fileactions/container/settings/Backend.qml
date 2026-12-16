@@ -1,4 +1,4 @@
-// Talks to Batocera's side (kdeplasma-fileactions service) for the Batocera
+// Talks to Batocera's side (fileactions.py, running while Plasma runs) for the Batocera
 // Settings app. Written by kdeplasma-fileactions; changes here are replaced.
 import QtQuick
 import org.kde.plasma.plasma5support as P5Support

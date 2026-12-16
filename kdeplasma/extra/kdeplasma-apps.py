@@ -9,23 +9,24 @@ which the Plasma container cannot see. So:
       with one entry per F1 app (and its icon). Rebuilt every start, so new
       add-ons appear and removed ones go.
 
-  kdeplasma-apps.py serve <request fifo> <container root>
-      While Plasma runs (on Batocera's side, as root, like F1): a menu entry
-      writes its app's name into the fifo; this starts that app with its
-      window shown inside Plasma (KWin's Wayland and Xwayland). Only apps in
-      F1's list can be started, never an arbitrary command.
+  Starting them: a menu entry runs batocera-app, which asks Batocera's side
+  through the request pipe of fileactions/fileactions.py (running as root
+  while Plasma runs, like F1). That calls start_app() here, which starts the
+  app with its window shown inside Plasma (KWin's Wayland and Xwayland).
+  Only apps in F1's list can be started, never an arbitrary command.
 
-  kdeplasma-apps.py scale apply|restore
+  kdeplasma-apps.py scale apply|restore|set <scale>
       Plasma's display scale (see "Display scale" below): before Plasma
       starts, labwc's screen scale is noted and the saved scale applied;
-      after it exits, labwc's own scale is put back.
+      after it exits, labwc's own scale is put back; "set" changes it now
+      and saves it.
 
 Display scale: KWin runs nested in labwc, and a nested KWin ignores the
 scale set in System Settings > Display: it only follows the scale labwc
-gives its window. So "Display Scale" in the Batocera menu asks this side to
-set labwc's screen scale while Plasma runs, saved in
-/userdata/system/configs/kdeplasma/scale for the next start. EmulationStation
-gets its own scale back when Plasma exits.
+gives its window. So Batocera Settings > Display (also "Display Scale" in
+the Batocera menu) asks this side to set labwc's screen scale while Plasma
+runs, saved in /userdata/system/configs/kdeplasma/scale for the next
+start. EmulationStation gets its own scale back when Plasma exits.
 
 Also adds "EmulationStation" (Return to EmulationStation) to the app menu
 and, once, to the start of the taskbar: it ends the Plasma session straight
@@ -62,7 +63,8 @@ CATEGORY = "batocera.linux"
 LOG = "/userdata/system/logs/kdeplasma-apps.log"
 # Inside the container
 CLIENT = "/usr/local/bin/batocera-app"
-FIFO_IN_CONTAINER = "/host-run/kdeplasma-apps.fifo"
+# The request pipe of fileactions.py, inside the container
+REQUESTS = "/var/lib/batocera-file-actions/requests"
 # "EmulationStation" button: commands inside the container, its menu entry,
 # Batocera's logo as its icon (Breeze's game controller if it is missing),
 # and the files in plasma's home that keep it pinned only once
@@ -90,12 +92,10 @@ BASHRC_END = "# BUA kdeplasma: end"
 HOST_BIN = "/run/kdeplasma-hostbin"
 NO_ROOT_TERMINAL = "/userdata/system/configs/kdeplasma/no-root-terminal"
 # Display scale: the saved choice, labwc's own scales while Plasma runs,
-# the choices offered, and the picker inside the container
+# the choices offered (Batocera Settings > Display), and its menu entry
 SCALE_FILE = "/userdata/system/configs/kdeplasma/scale"
 SCALE_ORIG = "/run/kdeplasma-scale.orig"
 SCALES = ("1", "1.25", "1.5", "1.75", "2", "2.25", "2.5")
-SCALE_TOOL = "/usr/local/bin/batocera-display-scale"
-SCALE_QML = "/usr/local/share/batocera/display-scale.qml"
 SCALE_DESKTOP = "batocera-display-scale.desktop"
 TERMINALS = {"xterm", "uxterm", "urxvt", "rxvt", "lxterminal", "xfce4-terminal",
              "konsole", "gnome-terminal", "alacritty", "kitty", "foot", "st"}
@@ -208,7 +208,7 @@ def make_menu(home, has_konsole):
     with open(os.path.join(apps_dir, SCALE_DESKTOP), "w") as f:
         f.write("[Desktop Entry]\nType=Application\nName=Display Scale\n"
                 "Comment=Make Plasma bigger or smaller (System Settings' scale has no effect here)\n"
-                f"Icon=preferences-desktop-display\nExec={SCALE_TOOL}\n"
+                "Icon=preferences-desktop-display\nExec=/usr/local/bin/batocera-settings display\n"
                 "Terminal=false\nCategories=X-Batocera;Settings;\n"
                 "Keywords=scale;scaling;zoom;size;dpi;display;\n")
     if has_konsole:
@@ -407,8 +407,12 @@ def make_client(root):
     path = root + CLIENT
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
-        f.write("#!/bin/sh\n# Asks Batocera to start one of its F1 apps (kdeplasma-apps.py serve)\n"
-                f'[ -p {FIFO_IN_CONTAINER} ] && printf "%s\\n" "$1" > {FIFO_IN_CONTAINER}\n')
+        f.write("#!/bin/sh\n"
+                "# Asks Batocera to start one of its F1 apps: a request in fileactions.py's\n"
+                "# pipe, which runs start_app() in kdeplasma-apps.py\n"
+                f"pipe={REQUESTS}\n"
+                '[ -p "$pipe" ] || exit 1\n'
+                'printf \'{"app": "%s"}\\n\' "$1" | timeout 5 tee "$pipe" >/dev/null\n')
     os.chmod(path, 0o755)
 
 
@@ -452,69 +456,6 @@ def start_app(desktop, root, log):
                          start_new_session=True, close_fds=True)
     except OSError as e:
         print(f"failed to start {desktop}: {e}", file=log, flush=True)
-
-
-def make_scale_tool(root):
-    """Display Scale's picker (QML, run with Plasma's qml6) and its command,
-    inside the container. The command sends the chosen scale to serve()."""
-    qml = root + SCALE_QML
-    # Readable by plasma: the launcher's umask would make it root's only
-    os.makedirs(os.path.dirname(qml), exist_ok=True)
-    os.chmod(os.path.dirname(qml), 0o755)
-    choices = ", ".join(f'"{v}"' for v in SCALES)
-    with open(qml, "w") as f:
-        f.write(f"""// Display Scale (kdeplasma-apps.py): prints SCALE:<value> on stderr
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-
-ApplicationWindow {{
-    title: "Display Scale"
-    visible: true
-    width: 360
-    height: 460
-    property var choices: [{choices}]
-    property string current: Qt.application.arguments[Qt.application.arguments.length - 1]
-    ColumnLayout {{
-        anchors.fill: parent
-        anchors.margins: 16
-        spacing: 8
-        Label {{
-            Layout.fillWidth: true
-            wrapMode: Text.Wrap
-            text: "How big Plasma looks. It changes straight away and is kept for the next time."
-        }}
-        ButtonGroup {{ id: group }}
-        Repeater {{
-            model: choices
-            RadioButton {{
-                text: Math.round(parseFloat(modelData) * 100) + "%" + (modelData === "1" ? " (no scaling)" : "")
-                checked: modelData === current
-                ButtonGroup.group: group
-                onClicked: console.warn("SCALE:" + modelData)
-            }}
-        }}
-        Item {{ Layout.fillHeight: true }}
-        Button {{
-            Layout.alignment: Qt.AlignRight
-            text: "Close"
-            onClicked: Qt.quit()
-        }}
-    }}
-}}
-""")
-    os.chmod(qml, 0o644)
-    path = root + SCALE_TOOL
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w") as f:
-        f.write("#!/bin/sh\n# Display Scale: asks Batocera to set Plasma's scale (kdeplasma-apps.py serve)\n"
-                f'current=$(cat {SCALE_FILE} 2>/dev/null || echo 1)\n'
-                f'QT_FORCE_STDERR_LOGGING=1 qml6 {SCALE_QML} -- "$current" 2>&1 | while IFS= read -r line; do\n'
-                '    case "$line" in *SCALE:*)\n'
-                f'        [ -p {FIFO_IN_CONTAINER} ] && printf "scale:%s\\n" "${{line##*SCALE:}}" > {FIFO_IN_CONTAINER} ;;\n'
-                "    esac\n"
-                "done\n")
-    os.chmod(path, 0o755)
 
 
 def saved_scale():
@@ -569,13 +510,12 @@ def scale_restore():
         pass
 
 
-def change_scale(value, log):
-    """A scale chosen in Display Scale: applied now, kept for next time."""
+def change_scale(value):
+    """A scale chosen in Batocera Settings: applied now, kept for next time."""
     os.makedirs(os.path.dirname(SCALE_FILE), exist_ok=True)
     with open(SCALE_FILE, "w") as f:
         f.write(value + "\n")
     set_labwc_scale({name: value for name in labwc_outputs()})
-    print(f"display scale: {value}", file=log, flush=True)
 
 
 def make_host_bin():
@@ -588,31 +528,11 @@ def make_host_bin():
     os.chmod(wrapper, 0o755)
 
 
-def serve(fifo, root):
-    make_host_bin()
-    if os.path.exists(fifo):
-        os.unlink(fifo)
-    os.mkfifo(fifo)
-    os.chmod(fifo, 0o622)  # the plasma user may write requests, not read them
-    with open(LOG, "a") as log:
-        while True:
-            with open(fifo) as requests:  # blocks until a menu entry writes
-                for line in requests:
-                    name = line.strip()
-                    if re.fullmatch(r"[A-Za-z0-9._+-]+\.desktop", name):
-                        start_app(name, root, log)
-                    elif name.startswith("scale:") and name[6:] in SCALES:
-                        change_scale(name[6:], log)
-                    elif name:
-                        print(f"refused: bad request {name!r}", file=log, flush=True)
-
-
 if __name__ == "__main__":
     if sys.argv[1] == "menu":
         home = sys.argv[2]
         root = os.path.dirname(os.path.dirname(home.rstrip("/")))
         make_client(root)
-        make_scale_tool(root)
         make_es_commands(root)
         has_konsole = os.path.exists(root + "/usr/bin/konsole")
         # The menu goes in plasma's home: write it as plasma, never as root,
@@ -627,7 +547,10 @@ if __name__ == "__main__":
         make_menu(".", has_konsole)
         make_es_button(".")
         make_konsole(".")
-    elif sys.argv[1] == "serve":
-        serve(sys.argv[2], sys.argv[3])
     elif sys.argv[1] == "scale":
-        scale_apply() if sys.argv[2] == "apply" else scale_restore()
+        if sys.argv[2] == "apply":
+            scale_apply()
+        elif sys.argv[2] == "restore":
+            scale_restore()
+        elif sys.argv[2] == "set" and sys.argv[3] in SCALES:
+            change_scale(sys.argv[3])

@@ -14,7 +14,8 @@ EmulationStation and the other way round:
   conf.set      batocera-settings-set (plasma may write batocera.conf anyway)
   audio.*       batocera-audio
   display.*     batocera-resolution (asks labwc, the real screen); the
-                settings are saved for EmulationStation, which applies them
+                settings are saved for EmulationStation, which applies them.
+                Also Plasma's own scale, applied now (kdeplasma-apps.py)
   services.*    batocera-services
   system.*      hostname, batocera-timezone, batocera-keyboard
   bt.*          batocera-bluetooth and its agent (pairing, scanning)
@@ -34,10 +35,10 @@ KEY_RE = re.compile(r"[A-Za-z0-9_.\-\[\]\"]+")
 ID_RE = re.compile(r"[0-9a-f]{16,32}")
 LABWC = {"WAYLAND_DISPLAY": "wayland-0", "XDG_RUNTIME_DIR": "/var/run"}
 # Services that keep these very pages working
-PROTECTED = {"kdeplasma_fileactions"}
 
 _root = None
 _put = None
+_apps = None  # kdeplasma-apps.py, for Plasma's scale
 
 
 def sh(args, timeout=30, env=None):
@@ -146,10 +147,20 @@ def op_display_state(req):
             "outputs": outputs,
             "output": c.get("global.videooutput", "") or out(["batocera-resolution", "currentOutput"], env=LABWC),
             "rotate": c.get("display.rotate", "0") or "0",
-            "vrr": c.get("display.vrr", "0") == "1"}
+            "vrr": c.get("display.vrr", "0") == "1",
+            "scale": _apps.saved_scale() or "1" if _apps else "1",
+            "scales": list(_apps.SCALES) if _apps else ["1"]}
 
 
 def op_display_set(req):
+    if "scale" in req:
+        value = str(req["scale"])
+        if not _apps or value not in _apps.SCALES:
+            raise ValueError("Unknown scale.")
+        _apps.change_scale(value)
+        st = op_display_state({})
+        st["message"] = "Plasma's scale set."
+        return st
     if "mode" in req:
         m = str(req["mode"])
         if m == "auto":
@@ -157,7 +168,10 @@ def op_display_set(req):
         else:
             setting("es.resolution", m)
     if "output" in req:
-        setting("global.videooutput", str(req["output"]))
+        o = str(req["output"])
+        if o not in out(["batocera-resolution", "listOutputs"], env=LABWC).split():
+            raise ValueError("Unknown screen.")
+        setting("global.videooutput", o)
     if "rotate" in req:
         r = str(req["rotate"])
         if r not in ("0", "1", "2", "3"):
@@ -176,7 +190,6 @@ def op_services_state(req):
         if ";" in line:
             name, flag = line.split(";", 1)
             svcs.append({"name": name, "enabled": flag.strip() == "*",
-                         "protected": name in PROTECTED,
                          "user": os.path.exists(f"/userdata/system/services/{name}")})
     return {"services": svcs}
 
@@ -187,8 +200,6 @@ def op_services_set(req):
         raise ValueError("Unknown service action.")
     if name not in [s["name"] for s in op_services_state({})["services"]]:
         raise ValueError("No such service.")
-    if name in PROTECTED and action in ("disable", "stop"):
-        raise ValueError(f"{name} runs these Batocera pages in Plasma; turn it off from EmulationStation.")
     if action in ("enable", "disable"):
         sh(["batocera-services", action, name])
         # EmulationStation starts an enabled service, and stops a disabled one
@@ -250,8 +261,7 @@ def op_system_set(req):
         tz = str(req["timezone"])
         if tz not in _timezones():
             raise ValueError("Unknown time zone.")
-        sh(["batocera-timezone", "set", tz])
-        setting("system.timezone", tz)
+        sh(["batocera-timezone", "set", tz])  # saves system.timezone
         msg.append("Time zone set.")
     if "layout" in req:
         lay, var = str(req["layout"]), str(req.get("variant", ""))
@@ -391,9 +401,9 @@ OPS = {"conf.get": op_conf_get, "conf.set": op_conf_set,
 
 # ------------------------------------------------------------- plumbing
 
-def setup(root, put):
-    global _root, _put
-    _root, _put = root, put
+def setup(root, put, apps=None):
+    global _root, _put, _apps
+    _root, _put, _apps = root, put, apps
 
 
 def _reply(rid, data):

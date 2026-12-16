@@ -7,7 +7,8 @@ Batocera's file manager (PCManFM, F1 without Plasma) reads right-click
 actions from /usr/share/file-manager/actions: WINE, DOS and OpenGOAL
 toolboxes, PS3/PS4 converters, m3u from a folder, md5 checksums... They run
 Batocera's own tools as root, which Plasma's container (Arch Linux, user
-plasma) does not have. So, while the kdeplasma_fileactions service runs:
+plasma) does not have. So, while Plasma runs (kdeplasma-launch.sh starts
+"fileactions.py serve" with it, as root, and stops it when Plasma exits):
 
   - Into Plasma's container (root-owned, rewritten when missing or changed,
     so rebuilding Plasma (running the installer again) gets them back
@@ -32,18 +33,25 @@ plasma) does not have. So, while the kdeplasma_fileactions service runs:
   - Settings: the Batocera Settings app (Network, Bluetooth, Audio, Display,
     Services, System; each page also in System Settings > Batocera) and the
     Batocera Bluetooth tray icon, through Batocera's own tools and
-    batocera.conf (see settingsbridge.py).
+    batocera.conf (see settingsbridge.py). Display also sets Plasma's scale.
+
+  - F1's apps from Plasma's Batocera menu ({"app": "<name>.desktop"}):
+    started by start_app() in ../kdeplasma-apps.py, only apps in F1's list.
+
+One pipe takes all of these requests: the request's first key says which.
 
 Actions added for the root user (/userdata/system/.local/share/file-manager/actions)
 are included too, unless /userdata/system/configs/kdeplasma/no-root-terminal
 exists: Plasma can write there, and those run as root (as with the
 KDE Plasma add-on's Batocera Terminal).
 
-  fileactions.py serve      the service's main loop
+  fileactions.py serve      the main loop, while Plasma runs
   fileactions.py install    writes the container's files once and exits
+                            (before Plasma starts, so its menus are there)
 """
 import configparser
 import glob
+import importlib.util
 import json
 import mimetypes
 import os
@@ -61,6 +69,11 @@ sys.path.insert(0, HERE)
 import fa_match  # noqa: E402
 import netbridge  # noqa: E402
 import settingsbridge  # noqa: E402
+
+# The KDE Plasma add-on's own helpers (F1's apps, the display scale)
+_spec = importlib.util.spec_from_file_location("kdeplasma_apps", os.path.join(os.path.dirname(HERE), "kdeplasma-apps.py"))
+apps = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(apps)
 
 ROOT = "/userdata/system/add-ons/kdeplasma/rootfs"
 SYSTEM_ACTIONS = "/usr/share/file-manager/actions"
@@ -453,9 +466,10 @@ def run_request(line, actions):
     try:
         req = json.loads(line)
         action_id, files = req["id"], req["files"]
-        assert isinstance(action_id, str) and isinstance(files, list)
-        assert all(isinstance(p, str) for p in files) and 0 < len(files) <= MAX_FILES
-    except (ValueError, KeyError, AssertionError, TypeError):
+        if not (isinstance(action_id, str) and isinstance(files, list)
+                and all(isinstance(p, str) for p in files) and 0 < len(files) <= MAX_FILES):
+            raise ValueError
+    except (ValueError, KeyError, TypeError):
         log(f"refused: bad request {line[:200]!r}")
         return
     action = actions.get(action_id)
@@ -471,7 +485,9 @@ def run_request(line, actions):
                 or not os.path.lexists(p) or "\n" in p:
             complain(f"{action['name']}: only works on files in /userdata (not {p}).")
             return
-        host_files.append(p)
+        # The path as checked, links resolved: the action gets that one,
+        # so a link changed in the meantime cannot point it elsewhere
+        host_files.append(real)
     if fa_match.applies(action, host_files, host_mime_is_a):
         runs = [host_files]
     else:
@@ -521,9 +537,23 @@ def run_all(action, runs):
             return
 
 
+def app_request(line):
+    """{"app": "<name>.desktop"}: one of F1's apps (kdeplasma-apps.py)."""
+    try:
+        name = json.loads(line)["app"]
+        if not (isinstance(name, str) and re.fullmatch(r"[A-Za-z0-9._+-]+\.desktop", name)):
+            raise ValueError
+    except (ValueError, KeyError, TypeError):
+        log(f"refused: bad request {line[:200]!r}")
+        return
+    with open(apps.LOG, "a") as out:
+        apps.start_app(name, ROOT, out)
+
+
 def serve():
     make_host_bin()
-    settingsbridge.setup(ROOT, put)
+    apps.make_host_bin()
+    settingsbridge.setup(ROOT, put, apps)
     actions, fd, keep, fifo, ino = {}, None, None, None, None
     buf = b""
     last_check = 0
@@ -577,6 +607,8 @@ def serve():
                         netbridge.request(text)
                     elif text.lstrip().startswith('{"ask"'):
                         settingsbridge.request(text)
+                    elif text.lstrip().startswith('{"app"'):
+                        app_request(text)
                     else:
                         run_request(text, actions)
                 except Exception as e:  # one bad request must not stop the service
