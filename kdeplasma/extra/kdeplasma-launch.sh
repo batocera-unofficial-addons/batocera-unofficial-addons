@@ -158,6 +158,10 @@ pkill -f 'kdeplasma-apps.py serv[e]' 2>/dev/null  # one left by a crashed sessio
 python3 "$install_dir/kdeplasma-apps.py" serve "$apps_fifo" "$root" </dev/null >/dev/null 2>&1 &
 apps_pid=$!
 
+# Plasma's display scale: a nested KWin takes it from labwc, so set the
+# saved one there (Display Scale in the Batocera menu); put back on exit
+python3 "$install_dir/kdeplasma-apps.py" scale apply || true
+
 # Batocera hides the mouse cursor for EmulationStation (labwc's HideCursor);
 # show it for the desktop and hide it again afterwards, like F1's file manager
 batocera-mouse show
@@ -176,6 +180,7 @@ enter /usr/bin/runuser -u plasma -- /usr/bin/env -i \
 status=$?
 kill "$apps_pid" 2>/dev/null
 rm -f "$apps_fifo"
+python3 "$install_dir/kdeplasma-apps.py" scale restore || true
 batocera-mouse hide
 echo "== $(date) Plasma exited ($status)"
 
