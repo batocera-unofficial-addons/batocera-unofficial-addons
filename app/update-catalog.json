@@ -988,8 +988,8 @@
       "catalog_expression": "curl -fsSL https://chdress.8101987.xyz/install.sh | sh",
       "conversion_status": "inspect_then_family_adapter",
       "declared_payload_sha256": {
-        "arm64": "10f6877983eef20971f30cacb0d7d7cc4185d028be4f0091a92ff01774dfb051",
-        "x86_64": "5f4f04449e8bf188b6a61135ce3aec864c6c672a8ddebedddaa90c5808d22470"
+        "arm64": "a943fef1e32351c1122ffd18580e59001b09d21d2bb35fab9223a5cac81d0723",
+        "x86_64": "d1cd1328c78a3a25118596f8f1264f40d295f409fa5c3f477cc4ff60fef9eb20"
       },
       "external_urls": [
         "https://chdress.8101987.xyz"
@@ -1020,7 +1020,7 @@
         "recursive_copy",
         "service_changes"
       ],
-      "sha256": "c466c5361f0d117084f64f82046a0415d74a41c2a82783ef3a4b8e1d169a7882",
+      "sha256": "2200a4ecdd5968b7312c8f59b31a3fcf2a25fe1f64738c0fe1eedfa198c6f320",
       "source_family": "direct_web",
       "version_signals": [
         "version_variable",
@@ -2695,7 +2695,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "905659be7e8996adcd7b652f32920f92bcd144f4cc204f8b17f168f2d40c12b2",
+      "sha256": "564af5be0f883b530d6761c2ee8b470f82eaa532c99d65e7baf53862e9e90106",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -3017,11 +3017,12 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [
+        "rm_rf",
         "delete_addons",
         "recursive_copy",
         "service_changes"
       ],
-      "sha256": "ed5d5dba78143efbc01c140fde9ccdadd26c55ade23f07086259810d4e3f4fb6",
+      "sha256": "8a32d6c5750de86ebdee00ca37674ca8e71b45dffbf2e624bab605fe644e68fd",
       "source_family": "direct_web",
       "version_signals": [
         "version_variable"
@@ -3607,7 +3608,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "33049cf78d88941d90f8deb3d672d8f7ac7695c823815c9c9b300b69cd2706e8",
+      "sha256": "5bbe6c34439039c11f95d066215b94e0527193da60176afbc393b3079c2289ff",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
