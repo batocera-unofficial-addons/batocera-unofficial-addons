@@ -458,7 +458,9 @@ def make_scale_tool(root):
     """Display Scale's picker (QML, run with Plasma's qml6) and its command,
     inside the container. The command sends the chosen scale to serve()."""
     qml = root + SCALE_QML
+    # Readable by plasma: the launcher's umask would make it root's only
     os.makedirs(os.path.dirname(qml), exist_ok=True)
+    os.chmod(os.path.dirname(qml), 0o755)
     choices = ", ".join(f'"{v}"' for v in SCALES)
     with open(qml, "w") as f:
         f.write(f"""// Display Scale (kdeplasma-apps.py): prints SCALE:<value> on stderr
@@ -507,7 +509,7 @@ ApplicationWindow {{
     with open(path, "w") as f:
         f.write("#!/bin/sh\n# Display Scale: asks Batocera to set Plasma's scale (kdeplasma-apps.py serve)\n"
                 f'current=$(cat {SCALE_FILE} 2>/dev/null || echo 1)\n'
-                f'qml6 {SCALE_QML} "$current" 2>&1 | while IFS= read -r line; do\n'
+                f'QT_FORCE_STDERR_LOGGING=1 qml6 {SCALE_QML} -- "$current" 2>&1 | while IFS= read -r line; do\n'
                 '    case "$line" in *SCALE:*)\n'
                 f'        [ -p {FIFO_IN_CONTAINER} ] && printf "scale:%s\\n" "${{line##*SCALE:}}" > {FIFO_IN_CONTAINER} ;;\n'
                 "    esac\n"
