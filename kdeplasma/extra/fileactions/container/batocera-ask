@@ -1,0 +1,52 @@
+#!/usr/bin/python3
+"""Inside Plasma: asks Batocera's side for a setting or a change, and prints
+its JSON reply (Batocera Settings app, Batocera Bluetooth tray icon).
+One argument: base64 of the URI-encoded JSON request, {"ask": "<op>", ...}.
+Written by kdeplasma-fileactions (Batocera side); changes here are replaced.
+"""
+import base64
+import errno
+import fcntl
+import json
+import os
+import secrets
+import sys
+import time
+import urllib.parse
+
+FIFO = "/var/lib/batocera-file-actions/requests"
+REPLIES = "/var/lib/batocera-file-actions/replies"
+
+
+def fail(msg):
+    print(json.dumps({"ok": False, "message": msg}))
+    sys.exit(0)
+
+
+try:
+    req = json.loads(urllib.parse.unquote(base64.b64decode(sys.argv[1]).decode("ascii")))
+    assert isinstance(req, dict) and isinstance(req.get("ask"), str)
+except Exception:
+    fail("bad request")
+rid = secrets.token_hex(12)
+line = (json.dumps({"ask": req.pop("ask"), "id": rid, **req}) + "\n").encode()
+try:
+    fd = os.open(FIFO, os.O_WRONLY | os.O_NONBLOCK)
+except OSError as e:
+    fail("Batocera's side is not answering. Log out of Plasma and open it again."
+         if e.errno in (errno.ENXIO, errno.ENOENT) else str(e))
+fcntl.fcntl(fd, fcntl.F_SETFL, fcntl.fcntl(fd, fcntl.F_GETFL) & ~os.O_NONBLOCK)
+with os.fdopen(fd, "wb") as f:
+    f.write(line)
+path = f"{REPLIES}/{rid}.json"
+deadline = time.monotonic() + 90
+while time.monotonic() < deadline:
+    try:
+        with open(path) as f:
+            data = f.read()
+        json.loads(data)
+        print(data)
+        sys.exit(0)
+    except (OSError, ValueError):
+        time.sleep(0.1)
+fail("Batocera did not answer in time.")
