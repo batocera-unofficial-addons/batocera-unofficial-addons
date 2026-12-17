@@ -357,11 +357,11 @@
    "tag": "KytyPS5-2026-12-04-d3e3251"
   },
   "Mastermindzh/tidal-hifi": {
-   "assets_updated_at": "2026-11-02T17:58:53Z",
-   "id": 431790855,
+   "assets_updated_at": "2026-12-17T08:51:16Z",
+   "id": 486070043,
    "prerelease": false,
-   "published_at": "2026-11-02T17:58:54Z",
-   "tag": "9.0.1"
+   "published_at": "2026-12-17T08:51:17Z",
+   "tag": "9.1.0"
   },
   "Mastermindzh/tidal-hifi@9.0.1": {
    "assets": {
@@ -538,7 +538,7 @@
    "tag": "AppImages"
   },
   "brave/brave-browser": {
-   "assets_updated_at": "2026-12-16T18:13:48Z",
+   "assets_updated_at": "2026-12-17T08:19:40Z",
    "id": 484338218,
    "prerelease": false,
    "published_at": "2026-12-16T06:05:07Z",
@@ -851,10 +851,10 @@
    "tag": "v1.41.0"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-16T12:17:08Z",
-   "id": 484749978,
+   "assets_updated_at": "2026-12-17T07:03:30Z",
+   "id": 485960479,
    "prerelease": false,
-   "published_at": "2026-12-16T12:16:08Z",
+   "published_at": "2026-12-17T07:02:43Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
