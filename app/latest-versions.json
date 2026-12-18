@@ -538,11 +538,11 @@
    "tag": "AppImages"
   },
   "brave/brave-browser": {
-   "assets_updated_at": "2026-12-17T08:19:40Z",
-   "id": 484338218,
+   "assets_updated_at": "2026-12-18T18:14:40Z",
+   "id": 487529629,
    "prerelease": false,
-   "published_at": "2026-12-16T06:05:07Z",
-   "tag": "v1.101.66"
+   "published_at": "2026-12-18T07:25:15Z",
+   "tag": "v1.101.67"
   },
   "brave/brave-browser@v1.100.59": {
    "assets": {
