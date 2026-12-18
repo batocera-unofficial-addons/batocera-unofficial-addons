@@ -962,21 +962,21 @@
    "tag": "5.18.1"
   },
   "srevinsaju/Brave-AppImage": {
-   "assets_updated_at": "2026-12-16T08:25:27Z",
-   "id": 484468733,
+   "assets_updated_at": "2026-12-18T08:22:13Z",
+   "id": 487583954,
    "prerelease": false,
-   "published_at": "2026-12-16T08:25:18Z",
-   "tag": "v1.101.66"
+   "published_at": "2026-12-18T08:22:04Z",
+   "tag": "v1.101.67"
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261217215134-x86_64.AppImage": "2026-12-18T00:28:48Z",
-    "firefox-nightly-164.0.r20261217215134-x86_64.AppImage.zsync": "2026-12-18T00:28:50Z"
+    "firefox-nightly-164.0.r20261218095847-x86_64.AppImage": "2026-12-18T12:15:47Z",
+    "firefox-nightly-164.0.r20261218095847-x86_64.AppImage.zsync": "2026-12-18T12:15:48Z"
    },
-   "assets_updated_at": "2026-12-18T00:28:50Z",
-   "id": 487217497,
+   "assets_updated_at": "2026-12-18T12:15:48Z",
+   "id": 487845981,
    "prerelease": false,
-   "published_at": "2026-12-18T00:28:42Z",
+   "published_at": "2026-12-18T12:15:40Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
