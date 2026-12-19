@@ -521,6 +521,7 @@
     "sonic-triple-trouble.wsquashfs": "2025-02-11T17:42:35Z",
     "sonictimetwisted.wsquashfs": "2025-11-21T03:24:15Z",
     "sorr.wsquashfs": "2025-11-21T03:31:25Z",
+    "spelunkr-libs.tar.xz": "2026-12-19T07:52:02Z",
     "spelunky.wsquashfs": "2025-04-10T16:50:47Z",
     "steam.AppImage": "2026-04-16T21:21:09Z",
     "steam_part_aa": "2025-02-19T05:31:34Z",
@@ -531,7 +532,7 @@
     "yttv-arm64.tar.xz": "2025-04-21T01:53:25Z",
     "yttv.tar.xz": "2025-04-21T01:53:17Z"
    },
-   "assets_updated_at": "2026-12-03T02:38:44Z",
+   "assets_updated_at": "2026-12-19T07:52:02Z",
    "id": 194275201,
    "prerelease": false,
    "published_at": "2025-01-12T02:54:47Z",
@@ -851,10 +852,10 @@
    "tag": "v1.41.0"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-18T06:24:27Z",
-   "id": 487474671,
+   "assets_updated_at": "2026-12-19T06:06:08Z",
+   "id": 488827699,
    "prerelease": false,
-   "published_at": "2026-12-18T06:23:32Z",
+   "published_at": "2026-12-19T06:05:23Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
