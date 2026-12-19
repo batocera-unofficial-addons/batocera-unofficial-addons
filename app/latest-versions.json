@@ -168,6 +168,10 @@
   "SHRUBNAUT": [
    "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
+  "SPELUNKR": [
+   "Weigh13/spelunkr-pc",
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
   "Secret Maryo Chronicles": [
    "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
@@ -452,6 +456,13 @@
    "prerelease": false,
    "published_at": "2026-11-27T18:08:27Z",
    "tag": "v1.7.2"
+  },
+  "Weigh13/spelunkr-pc": {
+   "assets_updated_at": "2026-12-15T21:56:42Z",
+   "id": 483939147,
+   "prerelease": false,
+   "published_at": "2026-12-15T21:53:05Z",
+   "tag": "v1.1.1"
   },
   "YARC-Official/YARC-Launcher": {
    "assets_updated_at": "2026-04-11T09:05:57Z",
