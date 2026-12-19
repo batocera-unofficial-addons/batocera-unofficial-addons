@@ -870,11 +870,11 @@
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
-   "assets_updated_at": "2026-12-12T21:34:12Z",
-   "id": 479855561,
+   "assets_updated_at": "2026-12-19T21:24:56Z",
+   "id": 489452113,
    "prerelease": false,
-   "published_at": "2026-12-12T21:34:38Z",
-   "tag": "GCM-v4.3"
+   "published_at": "2026-12-19T21:10:36Z",
+   "tag": "GCM-v4.5"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera@GCM-v4.2": {
    "assets": {
@@ -999,11 +999,11 @@
    "tag": "1.5"
   },
   "thenotoriousfox/riverhorse": {
-   "assets_updated_at": "2026-12-04T07:10:57Z",
-   "id": 468804947,
+   "assets_updated_at": "2026-12-19T19:48:08Z",
+   "id": 489394880,
    "prerelease": false,
-   "published_at": "2026-12-04T07:10:20Z",
-   "tag": "v1.5.0"
+   "published_at": "2026-12-19T19:47:17Z",
+   "tag": "v1.5.1"
   },
   "unknownskl/greenlight": {
    "assets_updated_at": "2026-06-05T17:31:10Z",
