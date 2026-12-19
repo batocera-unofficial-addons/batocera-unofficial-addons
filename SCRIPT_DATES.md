@@ -63,7 +63,7 @@
 | `app/batocera-unofficial-addons.sh` | 2026-12-14 01:16:16 -0500 |
 | `app/bua_cli.py` | 2026-10-24 14:00:37 -0400 |
 | `app/bua_installerarm64.py` | 2026-12-08 01:42:20 -0500 |
-| `app/bua_installerx86.py` | 2026-12-12 14:53:50 -0500 |
+| `app/bua_installerx86.py` | 2026-12-19 00:11:57 -0500 |
 | `app/bua_uninstall_helpers.sh` | 2026-12-07 08:41:57 -0500 |
 | `app/dep.sh` | 2025-05-22 17:16:35 +0100 |
 | `app/dep_arm64.sh` | 2025-05-22 17:16:49 +0100 |
@@ -368,10 +368,10 @@
 | `kdeplasma/extra/fileactions/netbridge.py` | 2026-12-13 17:41:24 -0500 |
 | `kdeplasma/extra/fileactions/settingsbridge.py` | 2026-12-15 23:21:02 -0500 |
 | `kdeplasma/extra/kdeplasma-apps.py` | 2026-12-15 23:21:02 -0500 |
-| `kdeplasma/extra/kdeplasma-build.sh` | 2026-12-06 19:53:39 -0500 |
+| `kdeplasma/extra/kdeplasma-build.sh` | 2026-12-18 23:36:12 -0500 |
 | `kdeplasma/extra/kdeplasma-enter.py` | 2026-12-15 23:21:02 -0500 |
 | `kdeplasma/extra/kdeplasma-exit.sh` | 2026-11-20 22:52:07 -0500 |
-| `kdeplasma/extra/kdeplasma-launch.sh` | 2026-12-15 23:21:02 -0500 |
+| `kdeplasma/extra/kdeplasma-launch.sh` | 2026-12-18 23:36:12 -0500 |
 | `kdeplasma/extra/kdeplasma-places.py` | 2026-11-21 11:44:17 -0500 |
 | `kdeplasma/kdeplasma.sh` | 2026-12-15 23:21:02 -0500 |
 | `kdeplasma/kdeplasma_uninstall.sh` | 2026-12-15 23:21:02 -0500 |
