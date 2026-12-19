@@ -983,6 +983,15 @@
       "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/windows/spelunky_uninstall.sh | bash"
     },
     {
+      "name": "SPELUNKR",
+      "description": "Free 24/7 retro cable TV from spelunkr.tv",
+      "categories": [
+        "System Utilities"
+      ],
+      "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/spelunkr/spelunkr.sh | bash",
+      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/spelunkr/spelunkr_uninstall.sh | bash"
+    },
+    {
       "name": "Spotify",
       "description": "Spotify music streaming client.",
       "categories": [
