@@ -798,10 +798,26 @@ def load_fonts():
 
 FONT, FONT_SMALL, FONT_BIG = load_fonts()
 
+# Rounder, more modern faces that ship with Batocera's EmulationStation.
+MODERN_FONT_BOLD = (
+    "/usr/share/emulationstation/themes/es-theme-carbon/art/fonts/Cabin-Bold.ttf",
+    "/usr/share/emulationstation/resources/Rubik-Regular.ttf",
+)
+MODERN_FONT_REGULAR = (
+    "/usr/share/emulationstation/resources/Rubik-Regular.ttf",
+    "/usr/share/emulationstation/themes/es-theme-carbon/art/fonts/Cabin-Regular.ttf",
+)
+
 def load_console_fonts():
     """Fonts for the console-style home and app grids. Unlike load_fonts(),
     these scale with the screen, so tiles look the same at 720p and 4K."""
     def sys_font(size: int, bold: bool = False):
+        for path in (MODERN_FONT_BOLD if bold else MODERN_FONT_REGULAR):
+            if os.path.exists(path):
+                try:
+                    return pygame.font.Font(path, S(size))
+                except Exception:
+                    pass
         return pygame.font.SysFont("DejaVu Sans", S(size), bold=bold)
     return {
         "hero": sys_font(30, bold=True),
@@ -1837,7 +1853,7 @@ def draw_hints_line(surf, hint_text: str, font, color, pos, sep_text: str = " | 
                         # draw keycap
                         pad_x = 6
                         pad_y = 2
-                        txt_img = font.render(tok, True, color)
+                        txt_img = font.render(tok, True, (30, 34, 42))  # dark on the light keycap
                         kw, kh = txt_img.get_width() + pad_x*2, txt_img.get_height() + pad_y*2
                         rect = pygame.Rect(x, y + (font.get_height() - kh)//2, kw, kh)
                         pygame.draw.rect(surf, (240, 243, 248), rect, border_radius=6)
@@ -1930,7 +1946,7 @@ def draw_hints_block_right(surf, hint_text: str, font, color, pos, line_gap: int
                 if kb:
                     tokens = [t.strip() for t in kb.split("+")]
                     for t_i, tok in enumerate(tokens):
-                        txt_img = font.render(tok, True, color)
+                        txt_img = font.render(tok, True, (30, 34, 42))  # dark on the light keycap
                         kw, kh = txt_img.get_width() + 12, txt_img.get_height() + 4
                         if draw:
                             rect = pygame.Rect(rx - (kw + x_local), y_draw + (font.get_height() - kh)//2, kw, kh)
@@ -1991,13 +2007,6 @@ def draw_persistent_hints(surf) -> None:
 # Console-style UI components
 # ------------------------------
 
-# Monogram tile colours. Each app gets one from its name, so it keeps the
-# same colour everywhere.
-MONOGRAM_COLORS = [
-    (64, 116, 214), (136, 92, 214), (206, 92, 138), (214, 118, 62),
-    (40, 156, 136), (92, 148, 58), (190, 150, 36), (52, 138, 186),
-]
-
 # Home tile icons by English category name
 HOME_ICONS = {
     "Games": "games",
@@ -2018,9 +2027,29 @@ def fit_text(text: str, font, max_w: int) -> str:
     return text.rstrip() + "..."
 
 
+def _badge_palette(n: int = 11):
+    """n hues around the colour wheel, ordered so each step jumps 2/11 of the
+    way round. Tiles side by side (index +1) and stacked in a grid 2, 3 or 4
+    wide (index +2/+3/+4) are always at least 65 degrees of hue apart."""
+    import colorsys
+    out = []
+    for k in range(n):
+        hue = ((k * 2) % n) / n
+        r, g, b = colorsys.hsv_to_rgb(hue, 0.58, 0.80)
+        out.append((int(r * 255), int(g * 255), int(b * 255)))
+    return out
+
+
+BADGE_COLORS = _badge_palette()
+
+
 def monogram_color(name: str):
+    # Colour by the app's place in its (sorted) category grid, so neighbours differ.
+    for apps in CATEGORIES.values():
+        if name in apps:
+            return BADGE_COLORS[sorted(apps).index(name) % len(BADGE_COLORS)]
     digest = hashlib.md5(name.encode("utf-8")).hexdigest()
-    return MONOGRAM_COLORS[int(digest, 16) % len(MONOGRAM_COLORS)]
+    return BADGE_COLORS[int(digest, 16) % len(BADGE_COLORS)]
 
 
 def monogram_text(name: str) -> str:
@@ -2039,15 +2068,111 @@ def draw_tile(surf, rect, selected: bool = False, radius: int | None = None, fil
     shadow = pygame.Surface(rect.size, pygame.SRCALPHA)
     pygame.draw.rect(shadow, (0, 0, 0, 110), shadow.get_rect(), border_radius=radius)
     surf.blit(shadow, rect.move(0, S(5)))
-    pygame.draw.rect(surf, fill or (CARD_HI if selected else CARD), rect, border_radius=radius)
+    base = fill or (CARD_HI if selected else CARD)
+    if selected and fill is None:
+        top = tuple(min(255, int(c * 0.6 + a * 0.4)) for c, a in zip(base, accent or ACCENT))
+    else:
+        top = tuple(min(255, int(c * 0.78 + a * 0.22) + 10) for c, a in zip(base, accent or ACCENT))
+    surf.blit(gradient_rect(rect.size, top, base, radius), rect.topleft)
     if selected:
         pygame.draw.rect(surf, accent or ACCENT, rect, width=max(2, S(3)), border_radius=radius)
 
 
+_GRADIENT_CACHE: Dict[tuple, "pygame.Surface"] = {}
+
+
+def gradient_rect(size, top, bottom, radius: int, diagonal: bool = False):
+    """A rounded rectangle filled with a vertical (or diagonal) gradient, cached."""
+    key = (tuple(size), tuple(top), tuple(bottom), radius, diagonal)
+    img = _GRADIENT_CACHE.get(key)
+    if img is None:
+        w, h = max(1, size[0]), max(1, size[1])
+        grad = pygame.Surface((2, 2) if diagonal else (1, 2), pygame.SRCALPHA)
+        if diagonal:
+            mid = tuple((a + b) // 2 for a, b in zip(top, bottom))
+            grad.set_at((0, 0), (*top, 255)); grad.set_at((1, 0), (*mid, 255))
+            grad.set_at((0, 1), (*mid, 255)); grad.set_at((1, 1), (*bottom, 255))
+        else:
+            grad.set_at((0, 0), (*top, 255)); grad.set_at((0, 1), (*bottom, 255))
+        img = pygame.transform.smoothscale(grad, (w, h))
+        mask = pygame.Surface((w, h), pygame.SRCALPHA)
+        pygame.draw.rect(mask, (255, 255, 255, 255), mask.get_rect(), border_radius=radius)
+        img.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MIN)
+        if len(_GRADIENT_CACHE) > 256:
+            _GRADIENT_CACHE.clear()
+        _GRADIENT_CACHE[key] = img
+    return img
+
+
+# Icon shown on an app's badge, by its first category
+CATEGORY_BADGE_ICONS = {
+    "Games": "games",
+    "Windows Freeware": "windows",
+    "Game Utilities": "toolbox",
+    "System Utilities": "monitor",
+    "Developer Tools": "code",
+    "Docker Menu": "docker",
+}
+
+
+def app_badge_icon(name: str) -> str:
+    for cat, apps in CATEGORIES.items():
+        if name in apps and cat in CATEGORY_BADGE_ICONS:
+            return CATEGORY_BADGE_ICONS[cat]
+    return "star"
+
+
+_GLOSS_CACHE: Dict[tuple, "pygame.Surface"] = {}
+
+
+def badge_gloss(size, radius: int):
+    """A white sheen that fades smoothly from the top edge to nothing, cached."""
+    key = (tuple(size), radius)
+    img = _GLOSS_CACHE.get(key)
+    if img is None:
+        w, h = max(1, size[0]), max(1, size[1])
+        grad = pygame.Surface((1, 3), pygame.SRCALPHA)
+        grad.set_at((0, 0), (255, 255, 255, 48))
+        grad.set_at((0, 1), (255, 255, 255, 10))
+        grad.set_at((0, 2), (255, 255, 255, 0))
+        img = pygame.transform.smoothscale(grad, (w, h))
+        mask = pygame.Surface((w, h), pygame.SRCALPHA)
+        pygame.draw.rect(mask, (255, 255, 255, 255), mask.get_rect(), border_radius=radius)
+        img.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MIN)
+        if len(_GLOSS_CACHE) > 64:
+            _GLOSS_CACHE.clear()
+        _GLOSS_CACHE[key] = img
+    return img
+
+
 def draw_monogram(surf, rect, name: str, font):
-    pygame.draw.rect(surf, monogram_color(name), rect, border_radius=max(4, rect.w // 5))
-    img = font.render(monogram_text(name), True, (255, 255, 255))
-    surf.blit(img, img.get_rect(center=rect.center))
+    """An app with no logo yet: a glossy gradient badge with its two letters
+    large in the middle and a small category icon in the corner."""
+    color = monogram_color(name)
+    light = tuple(min(255, int(c + (255 - c) * 0.30)) for c in color)
+    dark = tuple(int(c * 0.55) for c in color)
+    radius = max(4, rect.w // 5)
+    surf.blit(gradient_rect(rect.size, light, dark, radius, diagonal=True), rect.topleft)
+    surf.blit(badge_gloss(rect.size, radius), rect.topleft)
+    letters = monogram_text(name).upper()
+    img = font.render(letters, True, (255, 255, 255))
+    max_w = int(rect.w * 0.70)
+    if img.get_width() > max_w:
+        img = pygame.transform.smoothscale(
+            img, (max_w, max(1, int(img.get_height() * max_w / img.get_width()))))
+    center = (rect.centerx, rect.centery + rect.h // 20)
+    shadow = pygame.transform.smoothscale(font.render(letters, True, (0, 0, 0)), img.get_size())
+    shadow.set_alpha(70)
+    off = max(1, rect.h // 40)
+    surf.blit(shadow, shadow.get_rect(center=(center[0], center[1] + off)))
+    surf.blit(img, img.get_rect(center=center))
+    if rect.h >= S(56):
+        icon_size = max(S(12), int(rect.h * 0.20))
+        inset = max(S(6), rect.h // 9)
+        icon_color = tuple(int(c * 0.25 + 255 * 0.75) for c in color)
+        draw_icon(surf, app_badge_icon(name),
+                  (rect.left + inset + icon_size // 2, rect.top + inset + icon_size // 2),
+                  icon_size, icon_color)
 
 
 # ------------------------------
