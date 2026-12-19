@@ -86,6 +86,29 @@ chmod 0700 "$rundir"
 # Not started by systemd here, so Plasma has to start its services itself
 as_plasma sh -c 'mkdir -p .config; grep -q systemdBoot .config/startkderc 2>/dev/null || printf "[General]\nsystemdBoot=false\n" > .config/startkderc'
 
+# The on-screen keyboard (plasma-keyboard) for handhelds like the Legion Go
+# and Steam Deck: selected once, so it opens when a text box is tapped on a
+# touchscreen (Plasma's default) and from its taskbar icon. Picking another
+# one, or None, in System Settings > Keyboard > Virtual Keyboard is kept.
+# (Firefox-based Flatpaks run through X11, see below: there it opens from
+# the taskbar icon only.)
+if [ -f "$root/usr/share/applications/org.kde.plasma.keyboard.desktop" ]; then
+    as_plasma python3 -c '
+import os
+f = ".config/kwinrc"
+os.makedirs(".config", exist_ok=True)
+text = open(f).read() if os.path.exists(f) else ""
+lines = text.splitlines()
+if not any(l.startswith("InputMethod=") for l in lines):
+    entry = "InputMethod=/usr/share/applications/org.kde.plasma.keyboard.desktop"
+    if "[Wayland]" in lines:
+        lines.insert(lines.index("[Wayland]") + 1, entry)
+    else:
+        lines += (["", "[Wayland]"] if lines else ["[Wayland]"]) + [entry]
+    open(f, "w").write("\n".join(lines) + "\n")
+'
+fi
+
 # No lock screen and no screen dimming or switching off: this is a TV box,
 # and Batocera handles the screen. The plasma user has no password, so if
 # the screen does lock, Enter (empty password) unlocks it; the lock screen
