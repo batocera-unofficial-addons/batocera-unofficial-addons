@@ -2695,7 +2695,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "e9362201d956275a98be7f2680f9ed0aaf03a4c11441aa90fc8bcc698cf3174e",
+      "sha256": "f4e67402ddb3428ba9e1a471b61f15780ae1000efc894f8d126975111ad4092d",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -3608,7 +3608,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "389d5c97c16fc47696304ec98ecf4a385e6d522585c3a67c98823bb5b26848f2",
+      "sha256": "c2ba462ed60521f358ca065c55afdd444bccc89516886c829e54dd43b3b1afa8",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
@@ -5062,6 +5062,66 @@
       "source_family": "github_release_download",
       "version_signals": [
         "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "spelunkr"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/Weigh13/spelunkr-pc/releases/latest",
+        "https://github.com/Weigh13/spelunkr-pc",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/spelunkr-libs.tar.xz"
+      ],
+      "app": "SPELUNKR",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "github_release_id",
+      "catalog_expression": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/spelunkr/spelunkr.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/Weigh13/spelunkr-pc/releases/latest",
+        "https://github.com/Weigh13/spelunkr-pc"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "Weigh13",
+      "github_repo": "spelunkr-pc",
+      "install_root": "/userdata/system/add-ons/spelunkr",
+      "installer_path": "spelunkr/spelunkr.sh",
+      "installer_url": "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/spelunkr/spelunkr.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "partial_register_only",
+      "reinstall_safety": {
+        "paths": [
+          "$APP_DIR$/spelunkr",
+          "$APP_DIR$/assets",
+          "$APP_DIR$/bundled-libs",
+          "$APP_DIR$/lib"
+        ],
+        "verdict": "unknown"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "recursive_copy",
+        "move_replace"
+      ],
+      "sha256": "584dd51b57ae716ae66e2d34f92192314a848da4b3535ec7ed49b8bf2e1f58a6",
+      "source_family": "github_release_api",
+      "version_signals": [
+        "browser_download_url",
+        "version_variable",
+        "json_parser",
+        "html_scrape"
       ]
     },
     {
@@ -6855,17 +6915,17 @@
       "already_registration_capable": 3,
       "custom_required": 5,
       "family_adapter_candidate": 61,
-      "high_confidence_auto_candidate": 26,
+      "high_confidence_auto_candidate": 27,
       "inspect_then_family_adapter": 39,
       "variant_or_child_handling": 13
     },
     "fetch_status": {
-      "ok": 146,
+      "ok": 147,
       "unresolved": 1
     },
     "registration_status": {
       "not_supported": 139,
-      "partial_register_only": 4,
+      "partial_register_only": 5,
       "supported": 3,
       "unknown": 1
     },
@@ -6875,12 +6935,12 @@
       "direct_web": 22,
       "flathub": 8,
       "github_raw": 1,
-      "github_release_api": 26,
+      "github_release_api": 27,
       "github_release_download": 55,
       "nested_bua": 13,
       "other_api": 1,
       "unknown": 5
     }
   },
-  "total_apps": 147
+  "total_apps": 148
 }
