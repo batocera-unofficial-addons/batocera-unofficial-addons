@@ -516,6 +516,7 @@
     "eggnoggplus.zip": "2025-11-25T02:24:25Z",
     "flash.tar.xz": "2025-02-23T19:49:24Z",
     "flatpak-aarch64.tar.gz": "2026-12-03T02:38:38Z",
+    "fluxer-portal.tar.gz": "2026-12-20T04:24:03Z",
     "funkin-linux-64bit.zip": "2025-04-03T01:46:35Z",
     "gparted.AppImage": "2025-12-11T02:15:14Z",
     "greenlight.tar.xz": "2025-04-15T20:48:38Z",
@@ -543,7 +544,7 @@
     "yttv-arm64.tar.xz": "2025-04-21T01:53:25Z",
     "yttv.tar.xz": "2025-04-21T01:53:17Z"
    },
-   "assets_updated_at": "2026-12-19T07:52:02Z",
+   "assets_updated_at": "2026-12-20T04:24:03Z",
    "id": 194275201,
    "prerelease": false,
    "published_at": "2025-01-12T02:54:47Z",
@@ -863,10 +864,10 @@
    "tag": "v1.41.0"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-19T06:06:08Z",
-   "id": 488827699,
+   "assets_updated_at": "2026-12-20T06:04:36Z",
+   "id": 489753329,
    "prerelease": false,
-   "published_at": "2026-12-19T06:05:23Z",
+   "published_at": "2026-12-20T06:03:44Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
