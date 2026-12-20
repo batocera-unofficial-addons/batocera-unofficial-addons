@@ -492,6 +492,9 @@
 | `shadps4plus/shadps4plus_uninstall.sh` | 2026-12-07 09:45:19 -0500 |
 | `soar/soar.sh` | 2026-11-26 16:35:27 +0000 |
 | `soar/soar_uninstall.sh` | 2026-12-07 08:41:57 -0500 |
+| `spelunkr/extra/build-libs.sh` | 2026-12-19 13:23:38 -0500 |
+| `spelunkr/spelunkr.sh` | 2026-12-19 13:23:38 -0500 |
+| `spelunkr/spelunkr_uninstall.sh` | 2026-12-19 13:23:38 -0500 |
 | `spotify/spotify.sh` | 2026-12-12 18:57:30 -0500 |
 | `spotify/spotify_uninstall.sh` | 2026-12-07 07:05:04 -0500 |
 | `steam/extra/create-steam-launchers.sh` | 2026-02-23 14:58:19 +0100 |
