@@ -451,11 +451,11 @@
    "tag": "v2026.12.1"
   },
   "Vencord/Vesktop": {
-   "assets_updated_at": "2026-11-27T18:06:43Z",
-   "id": 460917465,
+   "assets_updated_at": "2026-12-21T16:02:16Z",
+   "id": 490642194,
    "prerelease": false,
-   "published_at": "2026-11-27T18:08:27Z",
-   "tag": "v1.7.2"
+   "published_at": "2026-12-21T16:03:10Z",
+   "tag": "v1.7.3"
   },
   "Weigh13/spelunkr-pc": {
    "assets_updated_at": "2026-12-15T21:56:42Z",
@@ -551,7 +551,7 @@
    "tag": "AppImages"
   },
   "brave/brave-browser": {
-   "assets_updated_at": "2026-12-18T18:14:40Z",
+   "assets_updated_at": "2026-12-21T14:42:04Z",
    "id": 487529629,
    "prerelease": false,
    "published_at": "2026-12-18T07:25:15Z",
@@ -954,11 +954,11 @@
    "tag": "11.5.0"
   },
   "pkgforge/soar": {
-   "assets_updated_at": "2026-11-15T07:53:47Z",
-   "id": 445892635,
+   "assets_updated_at": "2026-12-21T15:07:45Z",
+   "id": 491387785,
    "prerelease": false,
-   "published_at": "2026-11-15T07:49:06Z",
-   "tag": "v0.14.2"
+   "published_at": "2026-12-21T15:02:14Z",
+   "tag": "v0.15.0"
   },
   "raspberrypi/rpi-imager": {
    "assets_updated_at": "2026-12-14T14:00:10Z",
@@ -983,13 +983,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261220205213-x86_64.AppImage": "2026-12-21T00:34:45Z",
-    "firefox-nightly-164.0.r20261220205213-x86_64.AppImage.zsync": "2026-12-21T00:34:46Z"
+    "firefox-nightly-164.0.r20261221095020-x86_64.AppImage": "2026-12-21T12:17:00Z",
+    "firefox-nightly-164.0.r20261221095020-x86_64.AppImage.zsync": "2026-12-21T12:17:02Z"
    },
-   "assets_updated_at": "2026-12-21T00:34:46Z",
-   "id": 490546200,
+   "assets_updated_at": "2026-12-21T12:17:02Z",
+   "id": 491162176,
    "prerelease": false,
-   "published_at": "2026-12-21T00:34:38Z",
+   "published_at": "2026-12-21T12:16:50Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
