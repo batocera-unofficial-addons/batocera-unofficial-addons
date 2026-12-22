@@ -551,11 +551,11 @@
    "tag": "AppImages"
   },
   "brave/brave-browser": {
-   "assets_updated_at": "2026-12-21T14:42:04Z",
-   "id": 487529629,
+   "assets_updated_at": "2026-12-22T17:57:31Z",
+   "id": 492164099,
    "prerelease": false,
-   "published_at": "2026-12-18T07:25:15Z",
-   "tag": "v1.101.67"
+   "published_at": "2026-12-22T02:38:11Z",
+   "tag": "v1.101.68"
   },
   "brave/brave-browser@v1.100.59": {
    "assets": {
@@ -843,11 +843,11 @@
    "tag": "v7.1"
   },
   "crazyriddler/xbased": {
-   "assets_updated_at": "2026-12-21T20:45:41Z",
-   "id": 491834624,
+   "assets_updated_at": "2026-12-22T20:44:34Z",
+   "id": 493508787,
    "prerelease": false,
-   "published_at": "2026-12-21T20:45:42Z",
-   "tag": "v1.4.5"
+   "published_at": "2026-12-22T20:44:36Z",
+   "tag": "v1.4.6"
   },
   "endless-sky/endless-sky": {
    "assets_updated_at": "2026-10-31T18:06:45Z",
