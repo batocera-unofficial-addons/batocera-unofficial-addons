@@ -843,11 +843,11 @@
    "tag": "v7.1"
   },
   "crazyriddler/xbased": {
-   "assets_updated_at": "2026-12-22T20:44:34Z",
-   "id": 493508787,
+   "assets_updated_at": "2026-12-23T08:56:47Z",
+   "id": 494280789,
    "prerelease": false,
-   "published_at": "2026-12-22T20:44:36Z",
-   "tag": "v1.4.6"
+   "published_at": "2026-12-23T08:56:48Z",
+   "tag": "v1.4.7"
   },
   "endless-sky/endless-sky": {
    "assets_updated_at": "2026-10-31T18:06:45Z",
@@ -864,10 +864,10 @@
    "tag": "v1.41.0"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-22T07:30:41Z",
-   "id": 492413886,
+   "assets_updated_at": "2026-12-23T07:04:37Z",
+   "id": 494153761,
    "prerelease": false,
-   "published_at": "2026-12-22T07:29:26Z",
+   "published_at": "2026-12-23T07:03:41Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
