@@ -89,7 +89,7 @@ chmod +x "$PORT_SCRIPT"
 curl -fsSL "$BUA_RAW/extra/Emuendo.sh.keys" -o "$KEYS_PATH" || echo "Could not download the controller file (Hotkey + Start to close)."
 curl -fsSL "$BUA_RAW/extra/emuendo-logo.png" -o "$IMAGE" || echo "Could not download the logo."
 
-# Ports list entry (replaces an older one).
+# Ports list entry (replaces an older one). The picture is set as image and thumbnail: themes use one or the other.
 if [ ! -f "$GAMELIST" ]; then
     echo '<?xml version="1.0" encoding="UTF-8"?><gameList></gameList>' > "$GAMELIST"
 fi
@@ -99,6 +99,7 @@ xmlstarlet ed -d "/gameList/game[path='./Emuendo.sh']" \
   -s "/gameList/game[last()]" -t elem -n "name" -v "Emuendo" \
   -s "/gameList/game[last()]" -t elem -n "desc" -v "Private online play for the Switch games you own, with friends and family: Mario Kart 8 Deluxe, Super Smash Bros. Ultimate and Splatoon 2 on Ryujinx. Opens the Emuendo setup: request an invite or enter your invite code." \
   -s "/gameList/game[last()]" -t elem -n "image" -v "./images/emuendo-logo.png" \
+  -s "/gameList/game[last()]" -t elem -n "thumbnail" -v "./images/emuendo-logo.png" \
   "$GAMELIST" > "$GAMELIST.tmp" && mv "$GAMELIST.tmp" "$GAMELIST"
 
 curl -s http://127.0.0.1:1234/reloadgames >/dev/null
