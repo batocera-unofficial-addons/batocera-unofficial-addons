@@ -102,4 +102,5 @@ xmlstarlet ed -d "/gameList/game[path='./Emuendo.sh']" \
   "$GAMELIST" > "$GAMELIST.tmp" && mv "$GAMELIST.tmp" "$GAMELIST"
 
 curl -s http://127.0.0.1:1234/reloadgames >/dev/null
-dialog --title "$APPNAME" --msgbox "Emuendo is in Ports.\n\nOpen Ports > Emuendo to request an invite or enter your invite code, then set up online play. Use the controller; Hotkey + Start closes it." 11 60
+echo "Emuendo is in Ports. Open Ports > Emuendo to request an invite or enter your invite code, then set up online play."
+echo "Use the controller; the Exit button or Hotkey + Start closes it."
