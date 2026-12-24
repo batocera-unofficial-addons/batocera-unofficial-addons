@@ -983,13 +983,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261223093633-x86_64.AppImage": "2026-12-23T12:16:05Z",
-    "firefox-nightly-164.0.r20261223093633-x86_64.AppImage.zsync": "2026-12-23T12:16:06Z"
+    "firefox-nightly-164.0.r20261223212655-x86_64.AppImage": "2026-12-24T00:29:13Z",
+    "firefox-nightly-164.0.r20261223212655-x86_64.AppImage.zsync": "2026-12-24T00:29:14Z"
    },
-   "assets_updated_at": "2026-12-23T12:16:06Z",
-   "id": 494533105,
+   "assets_updated_at": "2026-12-24T00:29:14Z",
+   "id": 495425901,
    "prerelease": false,
-   "published_at": "2026-12-23T12:15:59Z",
+   "published_at": "2026-12-24T00:29:04Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
