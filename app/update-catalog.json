@@ -2695,7 +2695,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "7612965dba3eb1abd803a493bb79666de4f81361cbbe70d60d50797ff8e0295b",
+      "sha256": "f7d82774c75190328fbf9b91241e7fd53817707e8e84d106670b995e8d879cc2",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -3605,7 +3605,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "bf545c6992b0ba1818cfbb91193e05e5b00a66dfb34987b94679c819e3a21b0f",
+      "sha256": "ae5f5cd100ddab5b3e91d12ccf0432f4f0ccd83d7ed6cc6c3fccdc50b9e1a25f",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
@@ -6405,8 +6405,10 @@
       "registration_adapter": "converted/integration-packages/x11vnc/091-X11VNC.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
-        "paths": [],
-        "verdict": "keeps_settings"
+        "paths": [
+          "/userdata/system/add-ons/.wayvnc-install"
+        ],
+        "verdict": "may_reset"
       },
       "rolling_release_candidate": false,
       "safety_flags": [
@@ -6420,7 +6422,7 @@
     {
       "adapter_files": [],
       "addon_dirs": [
-        "wayvnc.tar.gz"
+        "wayvnc"
       ],
       "all_urls": [
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/wayvnc/extra",
@@ -6451,22 +6453,26 @@
       "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
-        "paths": [],
-        "verdict": "keeps_settings"
+        "paths": [
+          "/userdata/system/add-ons/.wayvnc-install"
+        ],
+        "verdict": "may_reset"
       },
       "rolling_release_candidate": false,
       "safety_flags": [
+        "rm_rf",
         "delete_addons",
+        "move_replace",
         "service_changes"
       ],
-      "sha256": "b340bba7bd5e6f8ea6f290ccedc7f9e7017e7c21a83e8b2cdf9000062bbcf37c",
+      "sha256": "03dafb79514229cd938feb3e6254625bd061bfdd9fee7b03e19b70fe7de333d4",
       "source_family": "nested_bua",
       "version_signals": []
     },
     {
       "adapter_files": [],
       "addon_dirs": [
-        "wayvnc.tar.gz"
+        "wayvnc"
       ],
       "all_urls": [
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/wayvnc/extra",
@@ -6498,15 +6504,19 @@
       "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
-        "paths": [],
-        "verdict": "keeps_settings"
+        "paths": [
+          "/userdata/system/add-ons/.wayvnc-install"
+        ],
+        "verdict": "may_reset"
       },
       "rolling_release_candidate": false,
       "safety_flags": [
+        "rm_rf",
         "delete_addons",
+        "move_replace",
         "service_changes"
       ],
-      "sha256": "75de64fa01d1a381d12a2713bfe4f63eb9673066f7c6389ea3562ca76e1466e3",
+      "sha256": "9b8e3674b1343283b0b4b0ed51f52694b3f674fb1ffc58de3b2c4c18867956be",
       "source_family": "nested_bua",
       "version_signals": []
     },
