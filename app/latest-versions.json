@@ -423,11 +423,11 @@
    "tag": "v1.17.1"
   },
   "QuiverLauncher/quiver-launcher": {
-   "assets_updated_at": "2026-12-11T05:41:03Z",
-   "id": 477725181,
+   "assets_updated_at": "2026-12-24T09:39:44Z",
+   "id": 495902126,
    "prerelease": false,
-   "published_at": "2026-12-11T05:41:32Z",
-   "tag": "v4.3.0"
+   "published_at": "2026-12-24T09:45:54Z",
+   "tag": "v4.4.0"
   },
   "SunshineStream/Sunshine": {
    "assets_updated_at": "2026-09-15T02:06:05Z",
@@ -864,10 +864,10 @@
    "tag": "v1.41.0"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-23T07:04:37Z",
-   "id": 494153761,
+   "assets_updated_at": "2026-12-24T07:13:07Z",
+   "id": 495754545,
    "prerelease": false,
-   "published_at": "2026-12-23T07:03:41Z",
+   "published_at": "2026-12-24T07:11:45Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
