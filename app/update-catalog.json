@@ -988,8 +988,8 @@
       "catalog_expression": "curl -fsSL https://chdress.8101987.xyz/install.sh | sh",
       "conversion_status": "inspect_then_family_adapter",
       "declared_payload_sha256": {
-        "arm64": "71a2a11f904ca3f84d88a93b3765cf6d1adeace9795702228794524d49c5a96b",
-        "x86_64": "ac7a4da00a1acf3ae5f24afafefcf438db32cb552b890dddbf223e07b55d2f4d"
+        "arm64": "61fe38703448cbfb09480e896b2b8e13fb8149a7d6062736e3ad7fcb41b5ec8b",
+        "x86_64": "e066b2905480f5e40b90eb09edcaa537aa487eb0422288e0e25e69ed17d5c782"
       },
       "external_urls": [
         "https://chdress.8101987.xyz"
@@ -1020,7 +1020,7 @@
         "recursive_copy",
         "service_changes"
       ],
-      "sha256": "7da6d2124445e906173668309695337fabe608812dc580cbdb5c7fd884728017",
+      "sha256": "40ea7f582da3d11ee2b4de96b775550e5870950c6bbb534c5c3fe14ca470425c",
       "source_family": "direct_web",
       "version_signals": [
         "version_variable",
@@ -2695,7 +2695,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "f4e67402ddb3428ba9e1a471b61f15780ae1000efc894f8d126975111ad4092d",
+      "sha256": "7612965dba3eb1abd803a493bb79666de4f81361cbbe70d60d50797ff8e0295b",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -3134,15 +3134,13 @@
         "http://127.0.0.1:1234/reloadgames",
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/lutris/extra/icon.png",
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/lutris/extra/logo.jpg",
-        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/",
-        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/lutris_part_aa",
-        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/lutris_part_ab",
-        "https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/refs/heads/main/lutris/extra/Lutris.sh.keys"
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/lutris.AppImage",
+        "https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/main/lutris/extra"
       ],
       "app": "Lutris",
       "candidate_app_version_strategy": "existing_version_variable",
       "candidate_update_identity_strategy": "release_tag_or_asset_identity",
-      "catalog_expression": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/lutris/lutris.sh | bash",
+      "catalog_expression": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/lutris/lutris2.sh | bash",
       "conversion_status": "family_adapter_candidate",
       "declared_payload_sha256": {},
       "external_urls": [
@@ -3153,13 +3151,11 @@
       "github_owner": "batocera-unofficial-addons",
       "github_repo": "batocera-unofficial-addons",
       "install_root": "/userdata/system/add-ons/lutris",
-      "installer_path": "lutris/lutris.sh",
-      "installer_url": "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/lutris/lutris.sh",
+      "installer_path": "lutris/lutris2.sh",
+      "installer_url": "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/lutris/lutris2.sh",
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
-      "referenced_scripts": [
-        "lutris/extra/Lutris.sh"
-      ],
+      "referenced_scripts": [],
       "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
@@ -3168,10 +3164,11 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [
+        "rm_rf",
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "b5a23a4fae3c631b0dabd6836fb1b6da99de3a9d4efec75ecca9c07fd501f1bd",
+      "sha256": "b6d1d918ccb46f3d58e1a6293c18c0a94e274a8f31cc04e05c54f00d6b78a609",
       "source_family": "github_release_download",
       "version_signals": [
         "version_variable"
@@ -3608,7 +3605,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "c2ba462ed60521f358ca065c55afdd444bccc89516886c829e54dd43b3b1afa8",
+      "sha256": "bf545c6992b0ba1818cfbb91193e05e5b00a66dfb34987b94679c819e3a21b0f",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
