@@ -921,29 +921,29 @@
   },
   "nzp-team/nzportable@nightly": {
    "assets": {
-    "build-version.txt": "2026-12-17T14:08:40Z",
-    "nzportable-3ds.zip": "2026-12-17T14:08:45Z",
-    "nzportable-linux32.zip": "2026-12-17T14:08:46Z",
-    "nzportable-linux64.zip": "2026-12-17T14:08:47Z",
-    "nzportable-linuxarm64.zip": "2026-12-17T14:08:45Z",
-    "nzportable-linuxarmhf.zip": "2026-12-17T14:08:46Z",
-    "nzportable-nspire.zip": "2026-12-17T14:08:42Z",
-    "nzportable-ps2.zip": "2026-12-17T14:08:47Z",
-    "nzportable-ps3.zip": "2026-12-17T14:08:46Z",
-    "nzportable-ps4.zip": "2026-12-17T14:08:49Z",
-    "nzportable-psp.zip": "2026-12-17T14:08:45Z",
-    "nzportable-switch.zip": "2026-12-17T14:08:46Z",
-    "nzportable-vita.zip": "2026-12-17T14:08:47Z",
-    "nzportable-web.zip": "2026-12-17T14:08:45Z",
-    "nzportable-win32.zip": "2026-12-17T14:08:46Z",
-    "nzportable-win64.zip": "2026-12-17T14:08:58Z",
-    "nzportable-xbox.zip": "2026-12-17T14:08:46Z",
-    "nzportable-xbox360.zip": "2026-12-17T14:08:48Z"
+    "build-version.txt": "2026-12-24T14:46:43Z",
+    "nzportable-3ds.zip": "2026-12-24T14:47:03Z",
+    "nzportable-linux32.zip": "2026-12-24T14:46:50Z",
+    "nzportable-linux64.zip": "2026-12-24T14:46:50Z",
+    "nzportable-linuxarm64.zip": "2026-12-24T14:47:09Z",
+    "nzportable-linuxarmhf.zip": "2026-12-24T14:47:01Z",
+    "nzportable-nspire.zip": "2026-12-24T14:46:46Z",
+    "nzportable-ps2.zip": "2026-12-24T14:47:19Z",
+    "nzportable-ps3.zip": "2026-12-24T14:46:51Z",
+    "nzportable-ps4.zip": "2026-12-24T14:47:14Z",
+    "nzportable-psp.zip": "2026-12-24T14:47:03Z",
+    "nzportable-switch.zip": "2026-12-24T14:47:16Z",
+    "nzportable-vita.zip": "2026-12-24T14:46:50Z",
+    "nzportable-web.zip": "2026-12-24T14:46:50Z",
+    "nzportable-win32.zip": "2026-12-24T14:46:51Z",
+    "nzportable-win64.zip": "2026-12-24T14:46:51Z",
+    "nzportable-xbox.zip": "2026-12-24T14:46:51Z",
+    "nzportable-xbox360.zip": "2026-12-24T14:46:51Z"
    },
-   "assets_updated_at": "2026-12-17T14:08:58Z",
-   "id": 486473954,
+   "assets_updated_at": "2026-12-24T14:47:19Z",
+   "id": 496240889,
    "prerelease": false,
-   "published_at": "2026-12-17T14:08:59Z",
+   "published_at": "2026-12-24T14:47:20Z",
    "tag": "nightly"
   },
   "peazip/PeaZip": {
@@ -983,13 +983,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261223212655-x86_64.AppImage": "2026-12-24T00:29:13Z",
-    "firefox-nightly-164.0.r20261223212655-x86_64.AppImage.zsync": "2026-12-24T00:29:14Z"
+    "firefox-nightly-164.0.r20261224093746-x86_64.AppImage": "2026-12-24T12:16:41Z",
+    "firefox-nightly-164.0.r20261224093746-x86_64.AppImage.zsync": "2026-12-24T12:16:42Z"
    },
-   "assets_updated_at": "2026-12-24T00:29:14Z",
-   "id": 495425901,
+   "assets_updated_at": "2026-12-24T12:16:42Z",
+   "id": 496073005,
    "prerelease": false,
-   "published_at": "2026-12-24T00:29:04Z",
+   "published_at": "2026-12-24T12:16:20Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
