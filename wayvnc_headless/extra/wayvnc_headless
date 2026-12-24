@@ -6,8 +6,10 @@ SWAY_LOG="/tmp/sway_headless.log"
 # PID of the headless sway this service started. Only that sway is ever
 # stopped, so a desktop sway session on the same machine keeps running.
 SWAY_PID_FILE="/tmp/wayvnc_headless_sway.pid"
-WAYVNC_BIN="/usr/bin/wayvnc"
+WAYVNC_BIN="/userdata/system/add-ons/wayvnc/bin/wayvnc"
 RUN_CMD="$WAYVNC_BIN 0.0.0.0"
+# Also matches a WayVNC started by an older version, from /usr/bin
+RUN_MATCH="bin/wayvnc 0\.0\.0\.0"
 export XDG_RUNTIME_DIR=/run/user/0
 mkdir -p "$XDG_RUNTIME_DIR"
 chmod 700 "$XDG_RUNTIME_DIR"
@@ -41,16 +43,16 @@ list_sockets() {
 
 case "$1" in
     start)
-        # Wait until wayvnc is installed and executable
-        while [ ! -x "$WAYVNC_BIN" ]; do
-            echo "$(date) Waiting for $WAYVNC_BIN to appear..." >> "$LOG_FILE"
-            sleep 1
-        done
+        # Don't wait for it: Batocera would wait too
+        if [ ! -x "$WAYVNC_BIN" ]; then
+            echo "$(date) $WAYVNC_BIN is missing. Reinstall it from BUA." | tee -a "$LOG_FILE"
+            exit 1
+        fi
 
         [ -f "$STOP_FILE" ] && rm "$STOP_FILE"
 
         # Already running (or the normal WayVNC service holds port 5900)
-        if pgrep -f "$RUN_CMD" > /dev/null; then
+        if pgrep -f "$RUN_MATCH" > /dev/null; then
             echo "$(date) wayvnc is already running, not starting another." | tee -a "$LOG_FILE"
             exit 0
         fi
@@ -101,11 +103,11 @@ case "$1" in
     stop)
         echo "$(date) Stopping wayvnc headless..." | tee -a "$LOG_FILE"
         touch "$STOP_FILE"
-        pkill -f "$RUN_CMD"
+        pkill -f "$RUN_MATCH"
         stop_our_sway
         ;;
     status)
-        if pgrep -f "$RUN_CMD" > /dev/null; then
+        if pgrep -f "$RUN_MATCH" > /dev/null; then
             echo "wayvnc headless is running."
         else
             echo "wayvnc headless is not running."

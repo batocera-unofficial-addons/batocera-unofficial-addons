@@ -5,7 +5,6 @@ REPO_BASE="https://github.com/batocera-unofficial-addons/batocera-unofficial-add
 SERVICE_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/wayvnc_headless/extra/wayvnc_headless"
 ADDONS_DIR="/userdata/system/add-ons"
 SERVICES_DIR="/userdata/system/services"
-TAR_NAME="wayvnc.tar.gz"
 SERVICE_NAME="wayvnc_headless"
 PORT="5900"
 
@@ -41,39 +40,54 @@ case "$ARCH" in
 esac
 echo "Architecture: $ARCH"
 
+fail() {
+    rm -rf "$TMP_DIR"
+    dialog --title "WayVNC Headless" --msgbox "$1" 9 65
+    exit 1
+}
+
 # === STEP 3: Create destination directories ===
 echo "Creating addon and service directories..."
-mkdir -p "$ADDONS_DIR"
-mkdir -p "$SERVICES_DIR"
+mkdir -p "$ADDONS_DIR" "$SERVICES_DIR" /userdata/system/logs
+TMP_DIR="$ADDONS_DIR/.wayvnc-install"
+rm -rf "$TMP_DIR"
+mkdir -p "$TMP_DIR"
 
-# === STEP 4: Download .tar.gz file ===
-echo "Downloading $TAR_NAME..."
-curl -L "$TAR_URL" -o "$ADDONS_DIR/$TAR_NAME"
+# === STEP 4: Download WayVNC and the service script ===
+echo "Downloading WayVNC..."
+curl -fL "$TAR_URL" -o "$TMP_DIR/wayvnc.tar.gz" || fail "Failed to download WayVNC."
+curl -fL "$SERVICE_URL" -o "$TMP_DIR/service" || fail "Failed to download the WayVNC service script."
 
-# === STEP 5: Extract the .tar.gz ===
-echo "Extracting $TAR_NAME to $ADDONS_DIR..."
-tar -xzf "$ADDONS_DIR/$TAR_NAME" -C "$ADDONS_DIR"
+# === STEP 5: Extract it and check that it runs here ===
+# A Batocera update can drop a library it needs. Find out now, before an
+# installed WayVNC is replaced, instead of in a service that never starts.
+echo "Extracting WayVNC..."
+tar -xzf "$TMP_DIR/wayvnc.tar.gz" -C "$TMP_DIR" || fail "Failed to extract WayVNC."
+chmod +x "$TMP_DIR/wayvnc/bin/wayvnc" "$TMP_DIR/wayvnc/bin/wayvncctl" "$TMP_DIR/service"
+if ! output=$(LD_LIBRARY_PATH="$TMP_DIR/wayvnc/lib" "$TMP_DIR/wayvnc/bin/wayvnc" --version 2>&1); then
+    echo "$output"
+    fail "WayVNC doesn't run on this version of Batocera, so it was not installed.\n\n$(echo "$output" | head -n 1)"
+fi
+echo "$output"
 
-# === STEP 6: Set executable permissions for binary ===
-echo "Setting executable permissions..."
-chmod +x "$ADDONS_DIR/wayvnc/bin/wayvnc"
-chmod +x "$ADDONS_DIR/wayvnc/bin/wayvncctl"
+# === STEP 6: Stop the old service ===
+# Older service scripts could wait forever in "start"
+if [ -f "$SERVICES_DIR/$SERVICE_NAME" ]; then
+    echo "Stopping the installed service..."
+    batocera-services stop "$SERVICE_NAME" &>/dev/null
+    pkill -f "$SERVICES_DIR/$SERVICE_NAME start"
+fi
 
-# === STEP 7: Remove .tar.gz ===
-echo "Cleaning up $TAR_NAME..."
-rm "$ADDONS_DIR/$TAR_NAME"
+# === STEP 7: Move the new files into place ===
+mkdir -p "$ADDONS_DIR/wayvnc"
+rm -rf "$ADDONS_DIR/wayvnc/bin" "$ADDONS_DIR/wayvnc/lib"
+mv "$TMP_DIR/wayvnc"/* "$ADDONS_DIR/wayvnc/" || fail "Failed to install WayVNC."
+mv -f "$TMP_DIR/service" "$SERVICES_DIR/$SERVICE_NAME" || fail "Failed to install the WayVNC service."
+rm -rf "$TMP_DIR"
 
-# === STEP 8: Download the service script ===
-echo "Downloading service script..."
-curl -L "$SERVICE_URL" -o "$SERVICES_DIR/$SERVICE_NAME"
-
-# === STEP 9: Make the service script executable ===
-echo "Making service script executable..."
-chmod +x "$SERVICES_DIR/$SERVICE_NAME"
-
-# === STEP 10: Enable and start the service ===
+# === STEP 8: Enable and start the service ===
 batocera-services enable wayvnc_headless &
 batocera-services start wayvnc_headless &>/dev/null &
 
-# === STEP 11: Show completion message ===
+# === STEP 9: Show completion message ===
 dialog --msgbox "WayVNC headless add-on and service installed successfully!\n\nYou can connect via VNC on port $PORT." 8 55
