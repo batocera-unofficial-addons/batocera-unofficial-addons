@@ -26,7 +26,9 @@ if ! curl -fsSL "$INSTALLER_URL" -o "$TMP"; then
     exit 1
 fi
 
-bash "$TMP"
+# GFN_FROM_BUA: BUA removes it (its Uninstall), so the add-on makes no
+# Uninstaller shortcut of its own, and its own updates keep it that way
+GFN_FROM_BUA=1 bash "$TMP"
 rc=$?
 rm -f "$TMP"
 if [ $rc -ne 0 ] || [ ! -f /userdata/system/add-ons/gfn/uninstall.sh ]; then
@@ -34,4 +36,4 @@ if [ $rc -ne 0 ] || [ ! -f /userdata/system/add-ons/gfn/uninstall.sh ]; then
     exit 1
 fi
 
-echo "GeForce NOW is installed: it's in the carousel as its own system, and in F1 > Applications."
+echo "GeForce NOW is installed: it's in the carousel as its own system, and in F1 > Applications (GeForce NOW and GeForce NOW Settings). Uninstall it from BUA."
