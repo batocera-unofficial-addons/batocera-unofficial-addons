@@ -126,8 +126,8 @@ The templates are a starting point and don't cover every rule here. None of
 them includes an uninstaller. `template.sh`, `linux_template.sh` and
 `github_desktop.sh` download straight over the installed file: download to a
 temporary file and move it into place instead (section 4).
-`flatpak-template.sh` adds a second Ports entry when it is run again, so delete
-the old entry first (section 4).
+`flatpak-template.sh` adds a second Ports entry when it is run again, so check
+for an existing entry first (section 4).
 
 ### Menu entry
 
@@ -235,17 +235,19 @@ name included, in one piece. Don't join it from parts (`"$base_url/myapp.zip"`):
 the Updater's catalog reads URLs from the script's text to know which file to
 check.
 
-Add the Ports entry by deleting your old one first, never by writing the file
-from scratch:
+Add the Ports entry only if it isn't there yet, and never write the file from
+scratch. Don't delete and re-add the entry: EmulationStation keeps the user's
+favorite, play count and custom name or logo in it.
 
 ```bash
 [ -f "$GAME_LIST" ] || printf '<?xml version="1.0"?>\n<gameList/>\n' > "$GAME_LIST"
-xmlstarlet ed -d "/gameList/game[path='./MyApp.sh']" \
-  -s "/gameList" -t elem -n "game" -v "" \
-  -s "/gameList/game[last()]" -t elem -n "path" -v "./MyApp.sh" \
-  -s "/gameList/game[last()]" -t elem -n "name" -v "MyApp" \
-  -s "/gameList/game[last()]" -t elem -n "image" -v "./images/myapp-logo.png" \
-  "$GAME_LIST" > "$GAME_LIST.tmp" && mv "$GAME_LIST.tmp" "$GAME_LIST"
+if ! xmlstarlet sel -t -v "/gameList/game[path='./MyApp.sh']/path" "$GAME_LIST" 2>/dev/null | grep -q .; then
+    xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+      -s "/gameList/game[last()]" -t elem -n "path" -v "./MyApp.sh" \
+      -s "/gameList/game[last()]" -t elem -n "name" -v "MyApp" \
+      -s "/gameList/game[last()]" -t elem -n "image" -v "./images/myapp-logo.png" \
+      "$GAME_LIST" > "$GAME_LIST.tmp" && mv "$GAME_LIST.tmp" "$GAME_LIST"
+fi
 ```
 
 Boot lines go in `custom.sh`. It works on Batocera 43 and later too, where BUA
