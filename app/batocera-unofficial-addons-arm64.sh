@@ -118,6 +118,7 @@ apps=(
     ["FIREFOX"]="curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/firefox/firefox-arm64.sh | bash"
     ["DESKTOP"]="curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/desktop/desktop.sh | bash"
     ["GREENLIGHT"]="curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/greenlight/greenlight_arm64.sh | bash"
+    ["GEFORCE-NOW"]="curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/gfn/gfn.sh | bash"
     ["AMAZON-LUNA"]="curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/amazonluna/amazonluna-arm64.sh | bash"
     ["SOAR"]="curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/soar/soar.sh | bash"
     ["WAYVNC"]="curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/wayvnc/wayvnc.sh | bash"
@@ -144,6 +145,7 @@ descriptions=(
     ["FIREFOX"]="Mozilla Firefox browser."
     ["DESKTOP"]="Adds desktop mode to Batocera access it via Ports."
     ["GREENLIGHT"]="Client for xCloud and Xbox streaming."
+    ["GEFORCE-NOW"]="NVIDIA GeForce NOW as its own controller-friendly app and system."
     ["AMAZON-LUNA"]="Amazon Luna game streaming client."
     ["SOAR"]="Soar package manager integrated with BUA"
     ["WAYVNC"]="WayVNC for remote access"
@@ -156,7 +158,7 @@ descriptions=(
 declare -A categories
 categories=(
     ["Games"]="MINECRAFT SUPERMARIOX SUPERTUXKART CELESTE64"
-    ["Game Utilities"]="PORTMASTER CHIAKI GREENLIGHT AMAZON-LUNA"
+    ["Game Utilities"]="PORTMASTER CHIAKI GREENLIGHT GEFORCE-NOW AMAZON-LUNA"
     ["System Utilities"]="TAILSCALE TELEGRAF VESKTOP IPTVNATOR FREETUBE F1 FIREFOX DESKTOP"
     ["Developer Tools"]="CONTY DOCKER SOAR WAYVNC WAYVNC-HEADLESS DARK-MODE"
 )
