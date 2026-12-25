@@ -397,8 +397,8 @@
 | `lunaria/lunaria_uninstall.sh` | 2026-12-14 01:16:16 -0500 |
 | `lutris/extra/create-lutris-launchers.sh` | 2026-05-04 21:46:58 +0100 |
 | `lutris/lutris.sh` | 2026-12-12 18:57:22 -0500 |
-| `lutris/lutris2.sh` | 2026-11-26 16:35:27 +0000 |
-| `lutris/lutris2_uninstall.sh` | 2026-12-07 09:27:07 -0500 |
+| `lutris/lutris2.sh` | 2026-12-24 17:38:19 +0000 |
+| `lutris/lutris2_uninstall.sh` | 2026-12-24 17:38:19 +0000 |
 | `lutris/lutris_uninstall.sh` | 2026-12-07 07:05:04 -0500 |
 | `minecraft/bedrock.sh` | 2026-12-12 18:57:30 -0500 |
 | `minecraft/bedrock_uninstall.sh` | 2026-12-07 07:05:04 -0500 |
@@ -542,9 +542,10 @@
 | `vlc/vlc_uninstall.sh` | 2026-12-07 09:45:19 -0500 |
 | `warzone2100/warzone2100.sh` | 2026-12-12 18:57:30 -0500 |
 | `warzone2100/warzone2100_uninstall.sh` | 2026-10-24 09:09:58 -0400 |
-| `wayvnc/wayvnc.sh` | 2026-11-26 16:35:27 +0000 |
+| `wayvnc/extra/build-x86_64.sh` | 2026-12-24 18:01:37 +0000 |
+| `wayvnc/wayvnc.sh` | 2026-12-24 18:01:37 +0000 |
 | `wayvnc/wayvnc_uninstall.sh` | 2026-11-28 02:27:04 +0000 |
-| `wayvnc_headless/wayvnc_headless.sh` | 2026-11-28 02:27:04 +0000 |
+| `wayvnc_headless/wayvnc_headless.sh` | 2026-12-24 18:01:37 +0000 |
 | `wayvnc_headless/wayvnc_headless_uninstall.sh` | 2026-11-28 02:27:04 +0000 |
 | `windows/am2r.sh` | 2026-11-28 02:27:04 +0000 |
 | `windows/am2r_uninstall.sh` | 2026-11-28 02:27:04 +0000 |
