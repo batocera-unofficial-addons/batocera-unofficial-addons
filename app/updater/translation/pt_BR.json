@@ -20,10 +20,6 @@
   "updater_latest_version": "Mais recente {version}",
   "updater_version": "Versão {version}",
   "updater_installed_version": "Instalada {version}",
-  "switch_component_out_of_date": "{name} desatualizado",
-  "switch_component_unavailable": "{name}: fonte indisponível ({reason})",
-  "switch_component_not_installed": "{name} não instalado",
-  "switch_other_components_current": "Os outros emuladores estão atualizados",
   "updater_untracked": "Versão não rastreada",
   "updater_update_reinstall": "Atualizar reinstalando",
   "updater_method_reinstall": "atualiza reinstalando",
@@ -39,5 +35,7 @@
   "updater_installed_nothing": "{app} terminou sem erros, mas nada foi instalado em {folder}.",
   "updater_installed_nothing_hint": "Verifique o log de instalação e tente instalar novamente.",
   "updater_wrong_arch": "Compilado para outro processador",
-  "updater_wrong_arch_detail": "{file} é para {arch}; reinstalar instala a versão deste aparelho"
+  "updater_wrong_arch_detail": "{file} é para {arch}; reinstalar instala a versão deste aparelho",
+  "updater_check_failed": "Não foi possível verificar atualizações",
+  "updater_check_failed_detail": "Tente novamente mais tarde"
 }

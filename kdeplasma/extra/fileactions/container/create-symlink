@@ -1,0 +1,32 @@
+#!/bin/bash
+# Written by kdeplasma-fileactions (Batocera side); changes here are replaced.
+# Right-click > "Create Symlink In…": asks for a folder, then makes a symbolic
+# link there to each selected file or folder (same name; " (link)", " (link 2)"...
+# if that name is taken).
+[ $# -gt 0 ] || exit 0
+start=$(dirname -- "$1")
+# Qt sends console output to the system journal when it is not a terminal:
+# force it to stderr, where the chosen folder is read from
+dest=$(QT_FORCE_STDERR_LOGGING=1 qml6 -a widget /usr/local/lib/batocera-file-actions/pick-folder.qml -- "$start" 2>&1 >/dev/null \
+       | sed -n 's/^.*PICKED://p' | tail -n 1)
+[ -n "$dest" ] || exit 0          # cancelled
+if [ ! -d "$dest" ]; then
+    notify-send -i dialog-error "Create symlink" "Not a folder: $dest"; exit 1
+fi
+made=0; failed=""
+for src in "$@"; do
+    src=$(realpath -s -- "$src")
+    name=$(basename -- "$src")
+    link="$dest/$name"; n=1
+    while [ -e "$link" ] || [ -L "$link" ]; do
+        if [ $n -eq 1 ]; then link="$dest/$name (link)"; else link="$dest/$name (link $n)"; fi
+        n=$((n+1))
+    done
+    if ln -s -- "$src" "$link" 2>/dev/null; then made=$((made+1)); else failed="$failed\n$name"; fi
+done
+if [ -n "$failed" ]; then
+    notify-send -i dialog-error "Create symlink" "Could not make a link in $dest for:$(printf "$failed")"
+else
+    [ $made -eq 1 ] && what="1 link" || what="$made links"
+    notify-send -i emblem-symbolic-link "Create symlink" "$what made in $dest"
+fi

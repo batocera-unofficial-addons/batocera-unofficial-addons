@@ -75,7 +75,7 @@ fi
 echo "Installing KDE Plasma (about 750 MB to download)..."
 inroot pacman -Syu --noconfirm --needed \
     plasma-desktop kwin plasma-workspace breeze breeze-gtk kde-gtk-config \
-    plasma-pa plasma-nm powerdevil kscreen systemsettings \
+    plasma-pa plasma-nm powerdevil kscreen systemsettings plasma-keyboard \
     konsole dolphin kate ark spectacle gwenview \
     unrar 7zip zip unzip fuse2 \
     openssh \

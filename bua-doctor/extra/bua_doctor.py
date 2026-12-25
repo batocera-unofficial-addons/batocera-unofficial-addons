@@ -741,8 +741,8 @@ def check_es_configs() -> list[Finding]:
             wanted |= {e.get("name", "") for e in ET.parse(P(f"{ES_USER}/{f}")).iter("emulator")}
         except ET.ParseError:
             pass
-    # Systems that launch through their own command (e.g. foclabroc's Switch:
-    # python /userdata/system/switch/launch/run.py) start their emulators
+    # Systems that launch through their own command (an es_systems <command>
+    # that runs the add-on's own script) start their emulators
     # themselves; Batocera's launcher is never asked, so never judge those.
     own_launcher = set()
     for f in files:

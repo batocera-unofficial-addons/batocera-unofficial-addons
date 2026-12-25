@@ -86,6 +86,29 @@ chmod 0700 "$rundir"
 # Not started by systemd here, so Plasma has to start its services itself
 as_plasma sh -c 'mkdir -p .config; grep -q systemdBoot .config/startkderc 2>/dev/null || printf "[General]\nsystemdBoot=false\n" > .config/startkderc'
 
+# The on-screen keyboard (plasma-keyboard) for handhelds like the Legion Go
+# and Steam Deck: selected once, so it opens when a text box is tapped on a
+# touchscreen (Plasma's default) and from its taskbar icon. Picking another
+# one, or None, in System Settings > Keyboard > Virtual Keyboard is kept.
+# (Firefox-based Flatpaks run through X11, see below: there it opens from
+# the taskbar icon only.)
+if [ -f "$root/usr/share/applications/org.kde.plasma.keyboard.desktop" ]; then
+    as_plasma python3 -c '
+import os
+f = ".config/kwinrc"
+os.makedirs(".config", exist_ok=True)
+text = open(f).read() if os.path.exists(f) else ""
+lines = text.splitlines()
+if not any(l.startswith("InputMethod=") for l in lines):
+    entry = "InputMethod=/usr/share/applications/org.kde.plasma.keyboard.desktop"
+    if "[Wayland]" in lines:
+        lines.insert(lines.index("[Wayland]") + 1, entry)
+    else:
+        lines += (["", "[Wayland]"] if lines else ["[Wayland]"]) + [entry]
+    open(f, "w").write("\n".join(lines) + "\n")
+'
+fi
+
 # No lock screen and no screen dimming or switching off: this is a TV box,
 # and Batocera handles the screen. The plasma user has no password, so if
 # the screen does lock, Enter (empty password) unlocks it; the lock screen
@@ -151,12 +174,24 @@ python3 "$install_dir/kdeplasma-places.py" "$home" || true
 # F1 > Applications as a "Batocera" folder in Plasma's app menu
 python3 "$install_dir/kdeplasma-apps.py" menu "$home" || true
 
-# While Plasma runs, start those apps on Batocera's side when their menu
-# entries ask, with their windows shown inside Plasma
-apps_fifo=/run/kdeplasma-apps.fifo
-pkill -f 'kdeplasma-apps.py serv[e]' 2>/dev/null  # one left by a crashed session
-python3 "$install_dir/kdeplasma-apps.py" serve "$apps_fifo" "$root" </dev/null >/dev/null 2>&1 &
-apps_pid=$!
+# Batocera's side while Plasma runs (fileactions/fileactions.py, as root):
+# answers Plasma's requests through one pipe, so F1's apps from the
+# Batocera menu, Dolphin's Batocera actions, the network and Bluetooth tray
+# icons and Batocera Settings work. Its files in Plasma (Dolphin entries,
+# tray icons, the Settings app) are written first, so they are there at login.
+fileactions="$install_dir/fileactions/fileactions.py"
+pkill -f 'fileactions.py serv[e]' 2>/dev/null       # one left by a crashed session
+pkill -f 'kdeplasma-apps.py serv[e]' 2>/dev/null    # an older version's
+rm -f /run/kdeplasma-apps.fifo
+if [ -f "$fileactions" ]; then
+    python3 "$fileactions" install >/dev/null || true
+    python3 "$fileactions" serve </dev/null >>/userdata/system/logs/kdeplasma-fileactions.log 2>&1 &
+    fileactions_pid=$!
+fi
+
+# Plasma's display scale: a nested KWin takes it from labwc, so set the
+# saved one there (Batocera Settings > Display); put back on exit
+python3 "$install_dir/kdeplasma-apps.py" scale apply || true
 
 # Batocera hides the mouse cursor for EmulationStation (labwc's HideCursor);
 # show it for the desktop and hide it again afterwards, like F1's file manager
@@ -174,8 +209,8 @@ enter /usr/bin/runuser -u plasma -- /usr/bin/env -i \
     PULSE_SERVER=unix:/host-run/pulse/native \
     /usr/bin/dbus-run-session /usr/bin/startplasma-wayland
 status=$?
-kill "$apps_pid" 2>/dev/null
-rm -f "$apps_fifo"
+[ -n "$fileactions_pid" ] && kill "$fileactions_pid" 2>/dev/null
+python3 "$install_dir/kdeplasma-apps.py" scale restore || true
 batocera-mouse hide
 echo "== $(date) Plasma exited ($status)"
 

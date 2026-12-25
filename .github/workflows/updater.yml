@@ -65,7 +65,8 @@ jobs:
         run: sudo env "PATH=$PATH" bash .github/updater/tests/run_tests.sh
 
   catalog:
-    if: github.event_name != 'pull_request'
+    # Only in BUA: it pushes with secrets.PUSH_TOKEN, which forks don't have
+    if: github.event_name != 'pull_request' && github.repository == 'batocera-unofficial-addons/batocera-unofficial-addons'
     runs-on: ubuntu-latest
     permissions:
       contents: write  # needed so the bot can push

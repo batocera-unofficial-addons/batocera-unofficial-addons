@@ -105,12 +105,13 @@ bind("/sys", "/sys", readonly=True, recursive=True)
 run("mount", "-t", "proc", "proc", in_root("/proc"))
 
 # Batocera's /run as /host-run, but only the sockets Plasma talks to:
-# labwc (Wayland), PipeWire/PulseAudio (sound) and the request pipe for
-# Batocera's apps (kdeplasma-apps.py). Not D-Bus, udev or other root services.
+# labwc (Wayland) and PipeWire/PulseAudio (sound). Not D-Bus, udev or other
+# root services. (Requests to Batocera's side go through fileactions.py's
+# pipe, in the container itself.)
 host_run = in_root("/host-run")
 os.makedirs(host_run, exist_ok=True)
 run("mount", "-t", "tmpfs", "-o", "mode=0755,nosuid,nodev,noexec", "kdeplasma-run", host_run)
-for name in ("wayland-0", "pipewire-0", "pulse/native", "kdeplasma-apps.fifo"):
+for name in ("wayland-0", "pipewire-0", "pulse/native"):
     bind("/run/" + name, "/host-run/" + name)
 if os.path.isdir(in_root("/host-run/pulse")):
     os.chmod(in_root("/host-run/pulse"), 0o711)

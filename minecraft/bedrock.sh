@@ -94,7 +94,7 @@ script_name="MinecraftBedrock.sh"
 
 curl -L -o "/userdata/roms/ports/images/$entry_name-logo.png" "$logo_url"
 
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+xmlstarlet ed -d "/gameList/game[path='./$script_name']" -s "/gameList" -t elem -n "game" -v "" \
   -s "/gameList/game[last()]" -t elem -n "path" -v "./$script_name" \
   -s "/gameList/game[last()]" -t elem -n "name" -v "$entry_name" \
   -s "/gameList/game[last()]" -t elem -n "image" -v "./images/$entry_name-logo.png" \

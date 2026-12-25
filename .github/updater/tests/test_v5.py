@@ -102,6 +102,91 @@ check("API identity vs latest-versions identity, same version: up to date", st.g
 g["get_registered_version_metadata"] = lambda a: {"app_version": "v1.2", "update_identity": "latest-release:7:aaa"}
 st = g["_get_release_version_status"]("Celeste 64")
 check("same kind, re-uploaded release: update", st.get("status") == "update_available", str(st)[:200])
+
+# BUA_CHECK_FAILED_V1: the add-on's own check failed and the backup check
+# gave another kind of version: "couldn't check", never an update.
+g["get_registered_version_metadata"] = lambda a: {"app_version": "v1.3.0.2", "update_identity": "github-web:v1.3.0.2:aaa"}
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True, "adapter_error": "timed out",
+    "registration": {"app_version": "payload@2026-12-01", "update_identity": "installer:bbb"}}
+st = g["_get_release_version_status"]("Assault Cube")
+check("own check failed, backup check's version: couldn't check, not an update",
+      st.get("status") == "unknown" and st.get("check_failed") and not st.get("needs_update"), str(st)[:200])
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True,
+    "registration": {"app_version": "payload@2026-12-01", "update_identity": "installer:bbb"}}
+st = g["_get_release_version_status"]("Assault Cube")
+check("no own check (backup check is the check): a different version is an update",
+      st.get("status") == "update_available", str(st)[:200])
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True, "adapter_error": "timed out",
+    "registration": {"app_version": "v1.3.0.3", "update_identity": "github-release:9:ccc"}}
+st = g["_get_release_version_status"]("Assault Cube")
+check("own check failed but versions can be ordered: newer version is still an update",
+      st.get("status") == "update_available", str(st)[:200])
+# Recorded by the backup check (own check failed at install), own check works now
+recorded = {}
+g["get_registered_version_metadata"] = lambda a: {"app_version": "payload@2026-12-01", "update_identity": "payload:ddd"}
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True, "lines": ["x"],
+    "registration": {"app_version": "v1.3.0.2", "update_identity": "github-web:v1.3.0.2:aaa"}}
+real_generic, real_apply = g["get_generic_catalog_registration_snapshot"], g["apply_install_registration"]
+g["apply_install_registration"] = lambda a, lines, registration_source="installer": recorded.update(app=a, src=registration_source) or True
+g["get_generic_catalog_registration_snapshot"] = lambda a: {"supported": True, "registration": {"update_identity": "payload:ddd"}}
+st = g["_get_release_version_status"]("Assault Cube")
+check("recorded by the backup check, installer unchanged: up to date, own version recorded",
+      st.get("status") == "current" and recorded.get("src") == "registration_adapter", str(st)[:200] + str(recorded))
+g["get_generic_catalog_registration_snapshot"] = lambda a: {"supported": True, "registration": {"update_identity": "payload:eee"}}
+recorded.clear()
+st = g["_get_release_version_status"]("Assault Cube")
+check("recorded by the backup check, installer now installs something else: update",
+      st.get("status") == "update_available" and not recorded, str(st)[:200])
+# Recorded by a check BUA no longer uses (EGGNOGG+'s itch.io check); now
+# the download is the check. Unchanged since the install: up to date.
+real_state = g["get_package_state"]
+g["get_registered_version_metadata"] = lambda a: {"app_version": "rolling", "update_identity": "itch-eggnogg:111"}
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True,
+    "payload_last_modified": "Tue, 25 Nov 2025 02:24:25 GMT",
+    "registration": {"app_version": "payload@2025-11-25", "update_identity": "payload:fff"}}
+for installed, want, label in (("2026-06-01 12:00:00", "current", "file older than the install: up to date, recorded"),
+                               ("2025-11-01 12:00:00", "update_available", "file newer than the install: update")):
+    recorded.clear()
+    g["get_package_state"] = lambda a, t=installed: {"installed_at": t}
+    st = g["_get_release_version_status"]("EGGNOGG+")
+    check("old check's version, " + label, st.get("status") == want
+          and bool(recorded) == (want == "current"), str(st)[:200] + str(recorded))
+# Nothing to download (Amazon Luna on x86): the installer's date decides
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True,
+    "installer_date": "2026-11-26 16:35:27 +0000",
+    "registration": {"app_version": "installer@2026-11-26", "update_identity": "installer:999"}}
+for installed, want, label in (("2026-12-01 12:00:00", "current", "installer older than the install: up to date"),
+                               ("2026-11-01 12:00:00", "update_available", "installer newer than the install: update")):
+    recorded.clear()
+    g["get_package_state"] = lambda a, t=installed: {"installed_at": t}
+    st = g["_get_release_version_status"]("Amazon Luna")
+    check("old check's version, " + label, st.get("status") == want, str(st)[:200])
+# Untracked (no version recorded), but BUA's history says when it was installed
+g["get_registered_version_metadata"] = lambda a: {}
+g["get_package_state"] = lambda a: {}
+real_last = g["get_last_install_date"]
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True,
+    "payload_last_modified": "Tue, 25 Nov 2025 02:24:25 GMT",
+    "registration": {"app_version": "payload@2025-11-25", "update_identity": "payload:fff"}}
+for installed, want, label in (("2026-06-01 12:00:00", "current", "installed after the file: up to date, recorded"),
+                               ("2025-11-01 12:00:00", "update_available", "installed before the file: update"),
+                               (None, "update_available", "no install date: update")):
+    recorded.clear()
+    g["get_last_install_date"] = lambda a, t=installed: t
+    st = g["_get_release_version_status"]("Desktop")
+    check("untracked, " + label, st.get("status") == want and bool(recorded) == (want == "current"),
+          str(st)[:200] + str(recorded))
+g["get_last_install_date"] = real_last
+g["get_registered_version_metadata"] = lambda a: {"app_version": "rolling", "update_identity": "itch-eggnogg:111"}
+g["get_package_state"] = lambda a: {"installed_at": "2026-06-01 12:00:00"}
+g["get_catalog_registration_snapshot"] = lambda a, use_cache=True: {"supported": True, "adapter_error": "timed out",
+    "payload_last_modified": "Tue, 25 Nov 2025 02:24:25 GMT",
+    "registration": {"app_version": "payload@2025-11-25", "update_identity": "payload:fff"}}
+recorded.clear()
+st = g["_get_release_version_status"]("EGGNOGG+")
+check("own check failed: the download's date never stands in for it", st.get("check_failed") and not recorded, str(st)[:200])
+g["get_package_state"] = real_state
+g["get_generic_catalog_registration_snapshot"], g["apply_install_registration"] = real_generic, real_apply
 g.update(real)
 
 # No GitHub API calls and no saved installer copies in the code that runs
@@ -120,22 +205,6 @@ g["get_global_manifest_entry"] = lambda a: {}
 check("no verdict in the catalog: unknown (the Updater asks first)",
       g["get_reinstall_safety"]("Sunshine")["verdict"] == "unknown")
 g["get_global_manifest_entry"] = real_entry
-
-# 4. Switch: a saved hash is used only while the server still says the same.
-sys.path.insert(0, os.path.join(UPDATER, "catalog"))
-import switch_component_binding as scb
-downloads = []
-def fake_download(url, path):
-    downloads.append(url); open(path, "wb").write(b"payload")
-cache = {}
-scb.describe_remote_asset("https://x/a", False, cache, download=fake_download, fingerprint=lambda u: "10|Mon")
-scb.describe_remote_asset("https://x/a", False, cache, download=fake_download, fingerprint=lambda u: "10|Mon")
-check("Switch: same size and upload time, hash reused", len(downloads) == 1)
-scb.describe_remote_asset("https://x/a", False, cache, download=fake_download, fingerprint=lambda u: "12|Tue")
-check("Switch: re-uploaded file, downloaded and hashed again", len(downloads) == 2)
-scb.describe_remote_asset("https://x/b", False, cache, download=fake_download, fingerprint=lambda u: None)
-scb.describe_remote_asset("https://x/b", False, cache, download=fake_download, fingerprint=lambda u: None)
-check("Switch: server doesn't say, nothing reused or saved", len(downloads) == 4 and "https://x/b" not in cache)
 
 # 3. Incomplete installs.
 sun_entry = g["get_global_manifest_entry"]("Sunshine") or {}
@@ -398,7 +467,7 @@ check("NVIDIA Clocker helper: newest commit from the branch feed, no API call",
       out == ["rolling", f"github-branch:nicolai-6:batocera-nvidia-clocker:main:{sha}"]
       and not any("api.github.com" in u for u in seen), str(out))
 
-# 7. Helper files and the Switch integration are downloaded only when used.
+# 7. Helper files are downloaded only when used.
 exec(compile(open(OVERLAY).read(), "overlay", "exec"), g)
 g["run_hooks"] = lambda *a, **k: None
 use(CATALOG, LATEST)
@@ -413,21 +482,6 @@ check("helpers not there until needed, then downloaded with the adapter",
 text = open(path).read()
 check("adapter still names its helpers by the old package path (rewritten when it runs)",
       "/userdata/system/add-ons/bua/updater/catalog/" in text)
-
-integ_dir = os.path.join(g["UPDATER_DIR"], "integrations")
-g["SWITCH_DIR"] = os.path.join(work, "no-switch")
-g["repair_optional_integrations"]()
-time.sleep(0.5)
-check("no Switch: integration not downloaded", not os.path.isdir(integ_dir))
-ran = []
-real_subprocess = g["subprocess"]
-g["subprocess"] = type("S", (), {"run": staticmethod(
-    lambda cmd, **k: ran.append(cmd) or type("R", (), {"returncode": 0})())})
-g["_repair_switch_integration"]()
-g["subprocess"] = real_subprocess
-check("Switch: integration downloaded and run",
-      sorted(os.listdir(integ_dir)) == sorted(os.path.basename(f) for f in g["INTEGRATION_FILES"])
-      and len(ran) == 1 and ran[0][-1].endswith("apply_switch_nextendo.py"), f"{ran}")
 
 # 8. A program a direct update replaced, built for another processor (BUA_WRONG_ARCH_INSTALL_V1).
 recipes = json.load(open(os.path.join(UPDATER, "catalog/global/app-update-recipes.json")))["apps"]

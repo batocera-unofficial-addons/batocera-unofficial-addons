@@ -20,10 +20,6 @@
   "updater_latest_version": "Latest {version}",
   "updater_version": "Version {version}",
   "updater_installed_version": "Installed {version}",
-  "switch_component_out_of_date": "{name} out of date",
-  "switch_component_unavailable": "{name} source unavailable ({reason})",
-  "switch_component_not_installed": "{name} not installed",
-  "switch_other_components_current": "Other emulators up to date",
   "updater_untracked": "Version not tracked",
   "updater_update_reinstall": "Update by reinstalling",
   "updater_method_reinstall": "updates by reinstalling",
@@ -39,5 +35,7 @@
   "updater_installed_nothing": "{app} finished without errors, but nothing was installed in {folder}.",
   "updater_installed_nothing_hint": "Check the install log, then try installing it again.",
   "updater_wrong_arch": "Built for another processor",
-  "updater_wrong_arch_detail": "{file} is for {arch}; reinstalling installs this machine's build"
+  "updater_wrong_arch_detail": "{file} is for {arch}; reinstalling installs this machine's build",
+  "updater_check_failed": "Couldn't check for updates",
+  "updater_check_failed_detail": "Try again later"
 }

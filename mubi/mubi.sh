@@ -58,7 +58,7 @@ curl -L -o "$KEYS_PATH" "$KEYS_URL"
 
 # Step 6: Add Netflix entry to gamelist.xml
 echo "Updating gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+xmlstarlet ed -d "/gameList/game[path='./Mubi.sh']" -s "/gameList" -t elem -n "game" -v "" \
   -s "/gameList/game[last()]" -t elem -n "path" -v "./Mubi.sh" \
   -s "/gameList/game[last()]" -t elem -n "name" -v "$APPNAME" \
   -s "/gameList/game[last()]" -t elem -n "image" -v "./images/mubi-logo.jpg" \

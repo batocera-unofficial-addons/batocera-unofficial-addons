@@ -48,7 +48,7 @@ steam_file="/userdata/system/add-ons/steam/steam"
 
 # Always replace — ensures new version is downloaded cleanly
 rm -f "$steam_file"
-wget -q --show-progress -O "$steam_file" "$appimage_url/steam.AppImage"
+wget -q --show-progress -O "$steam_file" "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/steam.AppImage"
 
 if [ $? -ne 0 ]; then
     dialog --title "Steam" --msgbox "Failed to download Steam." 8 60

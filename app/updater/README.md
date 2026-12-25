@@ -15,13 +15,11 @@ what boxes run, the next time BUA starts.
 - Files the Updater needs only sometimes are downloaded when used: an
   add-on's registration adapter (`converted/`) and the helper files it uses
   (`catalog/*_identity.py`, `catalog/global/integration-configs/`) after an
-  install or during a scan, and the Switch/Citron Nextendo integration
-  (`integrations/`) at start on boxes with Switch installed.
+  install or during a scan.
 - If the Updater can't be downloaded, the Updater menu says it can't check
   for updates right now, and tries again the next time it's opened.
 - Nothing is kept on the box apart from what installs record
-  (`bua_packages.json`) and the Switch check's hashes, which are reused
-  only while the server reports the same file.
+  (`bua_packages.json`).
 
 ## Update data
 
@@ -43,13 +41,11 @@ right now; it never falls back to an older copy.
 - `bua_updater_overlay.py`: the Updater screen, version and installer
   checks, update methods, install hooks.
 - `files.json`: what BUA downloads at start.
-- `catalog/`: Switch verification (`switch_component_binding.py`,
-  `switch_identity.py`), helpers registration adapters call
-  (`*_identity.py`), update recipes and blocked sources (`global/`).
+- `catalog/`: helpers registration adapters call (`*_identity.py`), update
+  recipes and blocked sources (`global/`).
 - `converted/`: registration adapters. Each one only reports an add-on's
   version (run with `BUA_REGISTRATION_ONLY=1`); installs always run the
   add-on's own installer.
-- `integrations/`: the optional Switch/Citron Nextendo integration.
 - `tools/check_binary_arch.py`: refuses a downloaded program built for
   another processor before a direct update replaces anything.
 - `translation/`: the Updater's strings in all 8 languages.

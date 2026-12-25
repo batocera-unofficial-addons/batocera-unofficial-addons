@@ -31,8 +31,8 @@ fi
 # Step 2: Download Lutris Parts
 echo "Downloading Lutris parts..."
 mkdir -p /userdata/system/add-ons/lutris
-wget -q --show-progress -O /userdata/system/add-ons/lutris/lutris_part_aa "$appimage_url/lutris_part_aa"
-wget -q --show-progress -O /userdata/system/add-ons/lutris/lutris_part_bb "$appimage_url/lutris_part_ab"
+wget -q --show-progress -O /userdata/system/add-ons/lutris/lutris_part_aa "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/lutris_part_aa"
+wget -q --show-progress -O /userdata/system/add-ons/lutris/lutris_part_bb "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/lutris_part_ab"
 
 if [ $? -ne 0 ]; then
     dialog --title "Lutris" --msgbox "Failed to download Lutris parts." 8 60

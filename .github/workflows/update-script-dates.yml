@@ -11,6 +11,8 @@ permissions:
 
 jobs:
   update-script-dates:
+    # Only in BUA: it pushes with secrets.PUSH_TOKEN, which forks don't have
+    if: github.repository == 'batocera-unofficial-addons/batocera-unofficial-addons'
     runs-on: ubuntu-latest
 
     steps:

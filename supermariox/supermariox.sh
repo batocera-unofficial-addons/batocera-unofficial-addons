@@ -75,7 +75,7 @@ LOGO_URL="https://cdn2.steamgriddb.com/logo_thumb/754b8fde508be74748bb02907c2409
 GAME_LIST="/userdata/roms/ports/gamelist.xml"
 curl -L -o "$LOGO_PATH" "$LOGO_URL"
 echo "Adding logo to SuperMarioX entry in gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+xmlstarlet ed -d "/gameList/game[path='./SuperMarioX.sh']" -s "/gameList" -t elem -n "game" -v "" \
   -s "/gameList/game[last()]" -t elem -n "path" -v "./SuperMarioX.sh" \
   -s "/gameList/game[last()]" -t elem -n "name" -v "Super Mario Bros X" \
   -s "/gameList/game[last()]" -t elem -n "image" -v "./images/supermariox-logo.png" \

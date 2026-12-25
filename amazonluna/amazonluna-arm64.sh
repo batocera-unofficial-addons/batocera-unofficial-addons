@@ -113,7 +113,7 @@ curl http://127.0.0.1:1234/reloadgames
 echo "Downloading Amazon Luna logo..."
 curl -L -o /userdata/roms/ports/images/amazonluna.png https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/amazonluna/extra/amazonluna.png
 echo "Adding logo to Amazon Luna entry in gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+xmlstarlet ed -d "/gameList/game[path='./AmazonLuna.sh']" -s "/gameList" -t elem -n "game" -v "" \
   -s "/gameList/game[last()]" -t elem -n "path" -v "./AmazonLuna.sh" \
   -s "/gameList/game[last()]" -t elem -n "name" -v "Amazon Luna" \
   -s "/gameList/game[last()]" -t elem -n "image" -v "./images/amazonluna.png" \

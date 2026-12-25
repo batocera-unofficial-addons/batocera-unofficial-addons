@@ -20,10 +20,6 @@
   "updater_latest_version": "Последняя: {version}",
   "updater_version": "Версия: {version}",
   "updater_installed_version": "Установлена: {version}",
-  "switch_component_out_of_date": "{name}: устарел",
-  "switch_component_unavailable": "{name}: источник недоступен ({reason})",
-  "switch_component_not_installed": "{name}: не установлен",
-  "switch_other_components_current": "Остальные эмуляторы актуальны",
   "updater_untracked": "Версия не отслеживается",
   "updater_update_reinstall": "Обновить переустановкой",
   "updater_method_reinstall": "обновляется переустановкой",
@@ -39,5 +35,7 @@
   "updater_installed_nothing": "{app} завершился без ошибок, но в {folder} ничего не установлено.",
   "updater_installed_nothing_hint": "Проверьте журнал установки и попробуйте установить ещё раз.",
   "updater_wrong_arch": "Собрано для другого процессора",
-  "updater_wrong_arch_detail": "{file} собран для {arch}; переустановка установит сборку для этого устройства"
+  "updater_wrong_arch_detail": "{file} собран для {arch}; переустановка установит сборку для этого устройства",
+  "updater_check_failed": "Не удалось проверить обновления",
+  "updater_check_failed_detail": "Повторите попытку позже"
 }

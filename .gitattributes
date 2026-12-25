@@ -1,2 +1,3 @@
 *.sh text eol=lf
 quiverlauncher/extra/* text eol=lf
+windowsgametools/extra/*.py text eol=lf

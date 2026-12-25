@@ -1,12 +1,16 @@
 #!/bin/bash
 # Uninstaller for F1, installed by f1.sh.
-# Removes the Ports launcher, its logo and gamelist entry, the add-on folder
-# (/userdata/system/add-ons/f1) and the /usr/bin/antimicrox link BUA's
-# symlink service made to it.
-# AntiMicroX and its Nav_Redist2 controller profile in
-# /userdata/system/configs/bat-drl came with F1, but other DRL Edition
-# add-ons (Winconfig, Android) install and use the same files. They are
+# Removes the Ports launcher, its controller mapping, logo and gamelist entry.
+#
+# Older versions of F1 also installed AntiMicroX from DRL Edition: the add-on
+# folder (/userdata/system/add-ons/f1), the /usr/bin/antimicrox link BUA's
+# symlink service made to it, and AntiMicroX with its Nav_Redist2 controller
+# profile in /userdata/system/configs/bat-drl. Other DRL Edition add-ons
+# (Android, Freej2me) install and use the same files there, so those are
 # removed only when nothing else still uses them; otherwise they are kept.
+#
+# --old-files-only: remove only what older versions installed and keep F1.
+# f1.sh runs this when it updates an older install.
 
 APP_NAME="F1"
 PORTS_DIR="/userdata/roms/ports"
@@ -61,21 +65,24 @@ remove_shared() {
 }
 
 main() {
-    echo "Removing ${APP_NAME}..."
+    local old_only=""
+    [ "$1" = "--old-files-only" ] && old_only=1
+    [ -n "${old_only}" ] || echo "Removing ${APP_NAME}..."
 
     # Read before anything is removed.
     local antimicrox_users="" profile_users=""
     [ -d "${ANTIMICROX_DIR}" ] && antimicrox_users="$(users_of "antimicrox" | sort -u)"
     [ -f "${ANTIMICROX_PROFILE}" ] && profile_users="$(users_of "Nav_Redist2" | sort -u)"
 
-    # ES keeps a played game's stats in memory and writes them back to
-    # gamelist.xml on the next reload, which brings back the entry removed
-    # below. Removing the game through ES first, while its launcher still
-    # exists, drops it from memory.
-    curl -s -X POST "http://127.0.0.1:1234/removegames/ports" \
-        -d "<gameList><game><path>${PORT_SCRIPT}</path></game></gameList>" >/dev/null 2>&1
-
-    rm -f "${PORT_SCRIPT}" "${PORT_SCRIPT}.keys" "${LOGO_PATH}"
+    if [ -z "${old_only}" ]; then
+        # ES keeps a played game's stats in memory and writes them back to
+        # gamelist.xml on the next reload, which brings back the entry removed
+        # below. Removing the game through ES first, while its launcher still
+        # exists, drops it from memory.
+        curl -s -X POST "http://127.0.0.1:1234/removegames/ports" \
+            -d "<gameList><game><path>${PORT_SCRIPT}</path></game></gameList>" >/dev/null 2>&1
+        rm -f "${PORT_SCRIPT}" "${PORT_SCRIPT}.keys" "${LOGO_PATH}"
+    fi
 
     rm -rf "${ADDON_DIR:?}"
     # BUA's symlink service links the files in the add-on's bin folder into
@@ -97,6 +104,7 @@ main() {
     rmdir "${BAT_DRL}" 2>/dev/null
 
     rm -rf "${TEMP_DIR:?}"
+    [ -n "${old_only}" ] && return 0
 
     if [ -f "${GAME_LIST}" ]; then
         xmlstarlet ed -d "/gameList/game[path='./${APP_NAME}.sh']" "${GAME_LIST}" > "${GAME_LIST}.tmp" \

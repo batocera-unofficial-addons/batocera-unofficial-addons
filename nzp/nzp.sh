@@ -17,12 +17,12 @@ case "$arch" in
     x86_64)
         echo "    Architecture: x86_64 detected"
         DOWNLOAD_URL="https://github.com/nzp-team/nzportable/releases/download/nightly/nzportable-linux64.zip"
-        BINARY_NAME="nzportable64-sdl"
+        BINARY_NAME="nzportable64"
         ;;
     aarch64|armv8*|arm64)
         echo "    Architecture: ARM64/aarch64 detected"
         DOWNLOAD_URL="https://github.com/nzp-team/nzportable/releases/download/nightly/nzportable-linuxarm64.zip"
-        BINARY_NAME="nzportablearm64-sdl"
+        BINARY_NAME="nzportablearm64"
         ;;
     *)
         dialog --title "NZP" --msgbox "[!] Error: Unsupported architecture: $arch\n    Supported architectures: x86_64, ARM64/aarch64" 8 60
@@ -57,7 +57,10 @@ unzip -o "${TEMP_ZIP}"
 # Clean up
 rm -f "${TEMP_ZIP}"
 
-# Make binary executable
+# Make binary executable (older nightlies named it with "-sdl")
+if [ ! -f "${INSTALL_DIR}/${BINARY_NAME}" ] && [ -f "${INSTALL_DIR}/${BINARY_NAME}-sdl" ]; then
+    BINARY_NAME="${BINARY_NAME}-sdl"
+fi
 chmod +x "${INSTALL_DIR}/${BINARY_NAME}"
 
 # Create launcher script
@@ -82,7 +85,7 @@ curl -L -o "${PORTS_DIR}/images/nzp-logo.png" \
 # Add entry to gamelist.xml
 echo "[*] Adding entry to gamelist.xml..."
 if [ -f /userdata/roms/ports/gamelist.xml ]; then
-    xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+    xmlstarlet ed -d "/gameList/game[path='./Nazi Zombies Portable.sh']" -s "/gameList" -t elem -n "game" -v "" \
       -s "/gameList/game[last()]" -t elem -n "path" -v "./Nazi Zombies Portable.sh" \
       -s "/gameList/game[last()]" -t elem -n "name" -v "Nazi Zombies Portable" \
       -s "/gameList/game[last()]" -t elem -n "image" -v "./images/nzp-logo.png" \

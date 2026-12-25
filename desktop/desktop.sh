@@ -145,10 +145,10 @@ mkdir -p "$install_dir" /userdata/roms/ports
 
 case "$arch" in
     x86_64)
-        url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/${APPNAME}.AppImage"
+        url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/Desktop.AppImage"
         ;;
     aarch64)
-        url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/${APPNAME}-arm64.AppImage"
+        url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/Desktop-arm64.AppImage"
         ;;
     *) echo "Unsupported architecture: $arch. Exiting." && exit 1 ;;
 esac
