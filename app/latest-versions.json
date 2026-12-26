@@ -423,11 +423,11 @@
    "tag": "v1.17.1"
   },
   "QuiverLauncher/quiver-launcher": {
-   "assets_updated_at": "2026-12-24T09:39:44Z",
-   "id": 495902126,
+   "assets_updated_at": "2026-12-25T23:39:21Z",
+   "id": 497835306,
    "prerelease": false,
-   "published_at": "2026-12-24T09:45:54Z",
-   "tag": "v4.4.0"
+   "published_at": "2026-12-25T23:45:28Z",
+   "tag": "v4.4.1"
   },
   "SunshineStream/Sunshine": {
    "assets_updated_at": "2026-09-15T02:06:05Z",
@@ -983,13 +983,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261225093654-x86_64.AppImage": "2026-12-25T12:16:10Z",
-    "firefox-nightly-164.0.r20261225093654-x86_64.AppImage.zsync": "2026-12-25T12:16:12Z"
+    "firefox-nightly-164.0.r20261225213827-x86_64.AppImage": "2026-12-26T00:29:30Z",
+    "firefox-nightly-164.0.r20261225213827-x86_64.AppImage.zsync": "2026-12-26T00:29:31Z"
    },
-   "assets_updated_at": "2026-12-25T12:16:12Z",
-   "id": 497291941,
+   "assets_updated_at": "2026-12-26T00:29:31Z",
+   "id": 497870293,
    "prerelease": false,
-   "published_at": "2026-12-25T12:15:49Z",
+   "published_at": "2026-12-26T00:29:10Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
