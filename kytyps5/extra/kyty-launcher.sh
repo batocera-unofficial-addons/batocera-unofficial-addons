@@ -9,5 +9,8 @@ install_dir="/userdata/system/add-ons/kytyps5"
 export QT_QPA_PLATFORM=xcb
 unset WAYLAND_DISPLAY
 
+#fix for some xbox wireless controllers
+export SDL_JOYSTICK_HIDAPI_XBOX=0
+
 cd "$install_dir" || exit 1
 exec "$install_dir/kyty_launcher" > /userdata/system/logs/kyty-launcher.log 2>&1

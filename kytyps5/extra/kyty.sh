@@ -10,6 +10,9 @@ export QT_QPA_PLATFORM=xcb
 unset WAYLAND_DISPLAY
 export SDL_VIDEODRIVER=x11
 
+#fix for some xbox wireless controllers
+export SDL_JOYSTICK_HIDAPI_XBOX=0
+
 cd "$install_dir" || exit 1
 
 # A game can be a folder; Kyty wants its eboot.bin

@@ -48,7 +48,6 @@ DEFAULTS = {
     "console_language": "1",
     "vulkan_validation_enabled": "false",
     "shader_validation_enabled": "false",
-    "shader_optimization_type": "Performance",
     "shader_log_direction": "Silent",
     "shader_log_folder": "_Shaders",
     "command_buffer_dump_enabled": "false",
