@@ -449,6 +449,8 @@ def start_app(desktop, root, log):
     # that always asks labwc, first on the PATH, keeps that working while the
     # app's window still opens inside Plasma.
     env["PATH"] = HOST_BIN + ":" + env.get("PATH", "/usr/bin:/bin:/usr/sbin:/sbin")
+    if desktop == "view-eslog.desktop":
+        env["GDK_BACKEND"] = "x11"  # its tabs (yad --plug) need X11; on Wayland each is a window
     print(f"starting {desktop}: {args}", file=log, flush=True)
     try:
         subprocess.Popen(args, env=env, cwd=env.get("HOME", "/userdata/system"),
