@@ -125,8 +125,8 @@ mkdir -p "$DATA_DIR"
 PYTHONPATH="$APP_DIR" python3 -c 'from xenia_manager import content; content.prepare_inbox()' \
     || mkdir -p "$INBOX_DIR/updates" "$INBOX_DIR/dlc"
 
-# BUA installed it: BUA updates and uninstalls it. Xenia Manager then leaves
-# its own uninstaller out of F1 and its menu, and sends updates to BUA's Updater.
+# BUA installed it: BUA updates and uninstalls it. Xenia Manager then hides
+# its own uninstaller and sends updates to BUA's Updater.
 echo bua > "$DATA_DIR/installed-by"
 rm -f "$DATA_DIR/installed-by-bua"
 
