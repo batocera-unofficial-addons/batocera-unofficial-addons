@@ -7,6 +7,7 @@ github.com/openarcadeloader/openarcadeloader), which is made for the RGS build.
 """
 from __future__ import annotations
 
+import errno
 import json
 import shutil
 import xml.etree.ElementTree as ET
@@ -105,8 +106,37 @@ def custom_bezel(get, system: str, name: str) -> Path | None:
     return None
 
 
+# Data folders of older dumps, which the loader renames when it starts a game
+_OLD_DATA_DIRS = ('OpenParrot', 'TeknoParrot')
+
+
+def _make_movable(game_dir: Path) -> None:
+    """A folder that comes from a .squashfs can't be renamed through its writable
+    layer (EXDEV), and the loader stops there. Replaces the old data folders with
+    copies in that layer, which can be."""
+    for name in _OLD_DATA_DIRS:
+        old, copy = game_dir / name, game_dir / f'.{name}.bua'
+        if copy.is_dir():   # an earlier start was cut short
+            if old.is_dir():
+                shutil.rmtree(copy)
+            else:
+                copy.rename(old)
+        if not old.is_dir() or old.is_symlink():
+            continue
+        try:
+            old.rename(copy)
+        except OSError as e:
+            if e.errno != errno.EXDEV:
+                continue
+            shutil.copytree(old, copy, symlinks=True)
+            shutil.rmtree(old)
+        copy.rename(old)
+
+
 def game_command(get, system: str, name: str, rom, guns) -> list[str]:
     """<rom>: a game's .windowsloader / .linuxloader file, or its mounted image."""
+    rom = Path(rom)
+    _make_movable(rom if rom.is_dir() else rom.parent)
     CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     layer = CONFIG_DIR / 'es-options.yaml'
     layer.write_text(json.dumps(_options(get, guns), indent=2) + '\n')   # JSON is YAML
