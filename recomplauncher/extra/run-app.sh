@@ -16,10 +16,15 @@ tag_file="/tmp/recomp-app.tag"
 
 # Every process the recomp starts inherits this tag. Proton and Wine start the
 # game outside the process group below, so the tag is how stop-app.sh finds
-# them, and how this script knows the game is really gone.
+# them, and how this script knows the game is really gone. Not conmon: it keeps
+# a Distrobox box running, long after the game that started the box has closed.
 tag="recomp-$$-$(date +%s)"
 tagged() {
-    grep -qlxz "RECOMP_APP_RUN=$tag" /proc/[0-9]*/environ 2>/dev/null
+    local p
+    for p in $(grep -lxz "RECOMP_APP_RUN=$tag" /proc/[0-9]*/environ 2>/dev/null | cut -d/ -f3); do
+        [ "$(cat "/proc/$p/comm" 2>/dev/null)" = "conmon" ] || return 0
+    done
+    return 1
 }
 
 echo "$tag" > "$tag_file"

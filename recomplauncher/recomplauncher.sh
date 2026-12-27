@@ -9,8 +9,6 @@ APP_NAME="RecompLauncher"
 REPO="elripalda/RecompLauncher"
 BUA_RAW="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main"
 SRC="${RECOMP_SRC:-${BUA_RAW}/recomplauncher/extra}"   # RECOMP_SRC: another source, for testing
-# RecompLauncher's own icon, from its repo at a fixed commit
-LOGO_URL="https://raw.githubusercontent.com/${REPO}/f05126c0409ac5d2b930c8984fde9320cbac28c7/src-tauri/icons/128x128%402x.png"
 
 APP_DIR="/userdata/system/add-ons/recomplauncher"
 APP_IMAGE="${APP_DIR}/recomplauncher.AppImage"
@@ -46,7 +44,7 @@ mkdir -p "${APP_DIR}/tools" "${CONF_DIR}" "${ES_CONFIG_DIR}" "${ROMS_DIR}/images
 tmp="$(mktemp -d "${APP_DIR}/.install.XXXXXX")" || fail "Could not write to ${APP_DIR}."
 trap 'rm -rf "${tmp}"' EXIT
 for f in Launcher env.sh run-app.sh stop-app.sh wine recomp_sync.py recomp_settings.py \
-         RecompLauncher.sh.keys es_systems_recomp.cfg es_features_recomp.cfg; do
+         RecompLauncher.sh.keys es_systems_recomp.cfg es_features_recomp.cfg recomplauncher-logo.png; do
     curl -fsSL --retry 3 -o "${tmp}/${f}" "${SRC}/${f}" || fail "Could not download ${f}. Check the network and try again."
 done
 python3 -c 'import ast,sys; [ast.parse(open(p,encoding="utf-8").read()) for p in sys.argv[1:]]' \
@@ -70,24 +68,19 @@ else
     if [ -n "${sum}" ] && [ "$(sha256sum "${tmp}/app" | cut -d' ' -f1)" != "${sum}" ]; then
         fail "The ${APP_NAME} download doesn't match its checksum. Try again."
     fi
-    mv -f "${tmp}/app" "${APP_IMAGE}"
+    mv -f "${tmp}/app" "${APP_IMAGE}" || fail "Could not write to ${APP_DIR}."
 fi
 chmod 755 "${APP_IMAGE}"
 
-# Tell BUA's Updater which release was installed (only defined when BUA runs
-# this installer with its updater package)
-if declare -F bua_register >/dev/null 2>&1; then
-    bua_register "${tag}" "github_release" "${REPO%%/*}" "${REPO#*/}" "custom" "" "" "" "${tag}"
-fi
-
 # Step 4: Put the scripts in place
 for f in Launcher env.sh run-app.sh stop-app.sh recomp_sync.py recomp_settings.py; do
-    mv -f "${tmp}/${f}" "${APP_DIR}/${f}"
+    mv -f "${tmp}/${f}" "${APP_DIR}/${f}" || fail "Could not write to ${APP_DIR}."
     chmod 755 "${APP_DIR}/${f}"
 done
-mv -f "${tmp}/wine" "${APP_DIR}/tools/wine"
+mv -f "${tmp}/wine" "${APP_DIR}/tools/wine" || fail "Could not write to ${APP_DIR}."
 chmod 755 "${APP_DIR}/tools/wine"
-curl -fsSL -o "${APP_DIR}/icon.png" "${LOGO_URL}" || rm -f "${APP_DIR}/icon.png"
+cp -f "${tmp}/recomplauncher-logo.png" "${ROMS_DIR}/images/recomplauncher-logo.png"
+mv -f "${tmp}/recomplauncher-logo.png" "${APP_DIR}/icon.png"
 
 # Step 5: The Recomp system
 echo "Adding the Recomp system to EmulationStation..."
@@ -104,7 +97,6 @@ exec ${APP_DIR}/Launcher --bigpicture
 EOF
 chmod 755 "${ROMS_DIR}/RecompLauncher.sh"
 cp -f "${tmp}/RecompLauncher.sh.keys" "${ROMS_DIR}/RecompLauncher.sh.keys"
-[ -f "${APP_DIR}/icon.png" ] && cp -f "${APP_DIR}/icon.png" "${ROMS_DIR}/images/recomplauncher-logo.png"
 [ -s "${GAME_LIST}" ] || printf '<?xml version="1.0"?>\n<gameList>\n</gameList>\n' > "${GAME_LIST}"
 # Only if it's missing: ES keeps favourites, play counts and edits in the entry
 if ! xmlstarlet sel -t -v "/gameList/game[path='./RecompLauncher.sh']/path" "${GAME_LIST}" 2>/dev/null | grep -q .; then
@@ -151,9 +143,16 @@ python3 ${APP_DIR}/recomp_sync.py --boot >> /userdata/system/logs/recomplauncher
 EOF
 chmod 755 "${CONF_DIR}/"*
 cp -f "${CONF_DIR}/"*.desktop /usr/share/applications/
-touch "${CUSTOM_SH}"
-grep -qF "${CONF_DIR}/restore.sh" "${CUSTOM_SH}" || echo "bash \"${CONF_DIR}/restore.sh\" &" >> "${CUSTOM_SH}"
+LINE="bash \"${CONF_DIR}/restore.sh\" &"
+[ -f "${CUSTOM_SH}" ] || echo "#!/bin/bash" > "${CUSTOM_SH}"
+grep -qxF "${LINE}" "${CUSTOM_SH}" || echo "${LINE}" >> "${CUSTOM_SH}"
 chmod +x "${CUSTOM_SH}"
+
+# Tell BUA's Updater which release was installed (only defined when BUA runs
+# this installer with its updater package)
+if declare -F bua_register >/dev/null 2>&1; then
+    bua_register "${tag}" "github_release" "${REPO%%/*}" "${REPO#*/}" "custom" "" "" "" "${tag}"
+fi
 
 dialog --title "${APP_NAME} Installed" --msgbox \
 "${APP_NAME} is in the new Recomp system, and in F1 > Applications.\n\nRecomps you install get their own entry in Recomp. To also list them in the console they came from (PlayStation, N64...), open F1 > Applications > Recomp Settings.\n\nHotkey + Start closes ${APP_NAME} or a running recomp.\n\nEmulationStation restarts now." \

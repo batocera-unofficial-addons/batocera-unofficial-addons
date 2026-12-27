@@ -2,3 +2,4 @@
 quiverlauncher/extra/* text eol=lf
 windowsgametools/extra/*.py text eol=lf
 recomplauncher/extra/* text eol=lf
+recomplauncher/extra/*.png binary

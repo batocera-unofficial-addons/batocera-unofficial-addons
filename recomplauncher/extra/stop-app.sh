@@ -12,10 +12,14 @@ tag=$(cat "$tag_file" 2>/dev/null)
 [ -n "$pgid$tag" ] || exit 0
 
 # Processes carrying the run's tag (RECOMP_APP_RUN, set by run-app.sh): with
-# Proton or Wine the game runs outside RecompLauncher's process group
+# Proton or Wine the game runs outside RecompLauncher's process group. Not
+# conmon: it keeps a Distrobox box running, which other programs may be using.
 tagged_pids() {
+    local p
     [ -n "$tag" ] || return 0
-    grep -lxz "RECOMP_APP_RUN=$tag" /proc/[0-9]*/environ 2>/dev/null | cut -d/ -f3
+    for p in $(grep -lxz "RECOMP_APP_RUN=$tag" /proc/[0-9]*/environ 2>/dev/null | cut -d/ -f3); do
+        [ "$(cat "/proc/$p/comm" 2>/dev/null)" = "conmon" ] || echo "$p"
+    done
 }
 
 group_alive() {
