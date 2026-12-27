@@ -1,0 +1,53 @@
+#!/bin/bash
+# Written by kdeplasma-fileactions (Batocera side); changes here are replaced.
+# Right-click > "Create Hard Link In…": asks for a folder, then makes a hard
+# link there to each selected file (same name; " (link)", " (link 2)"... if that
+# name is taken). It takes no extra space, and the file stays until its last
+# link is deleted. A folder cannot be hard linked itself: it is made again
+# there, with every file in it hard linked. Never copies: hard links only work
+# within one drive, so on another one it says so.
+[ $# -gt 0 ] || exit 0
+title="Create hard link"
+start=$(dirname -- "$1")
+# Qt sends console output to the system journal when it is not a terminal:
+# force it to stderr, where the chosen folder is read from
+dest=$(QT_FORCE_STDERR_LOGGING=1 qml6 -a widget /usr/local/lib/batocera-file-actions/pick-folder.qml -- "$start" 2>&1 >/dev/null \
+       | sed -n 's/^.*PICKED://p' | tail -n 1)
+[ -n "$dest" ] || exit 0          # cancelled
+if [ ! -d "$dest" ]; then
+    notify-send -i dialog-error "$title" "Not a folder: $dest"; exit 1
+fi
+dest=$(realpath -- "$dest")
+made=0; failed=""
+for src in "$@"; do
+    name=$(basename -- "$src")
+    src=$(realpath -- "$src")     # a symlink: link to the file it points to
+    link="${dest%/}/$name"; n=1
+    while [ -e "$link" ] || [ -L "$link" ]; do
+        if [ $n -eq 1 ]; then link="${dest%/}/$name (link)"; else link="${dest%/}/$name (link $n)"; fi
+        n=$((n+1))
+    done
+    if [ -d "$src" ]; then
+        case "$dest/" in
+            "${src%/}"/*) failed="$failed"$'\n'"$name: that folder is inside it"; continue ;;
+        esac
+        # Half a folder is no use: take back what was made (only new names,
+        # the files themselves stay)
+        error=$(LC_ALL=C cp -al -- "$src" "$link" 2>&1) || { rm -rf -- "$link"; false; }
+    else
+        error=$(LC_ALL=C ln -- "$src" "$link" 2>&1)
+    fi
+    if [ $? -eq 0 ]; then made=$((made+1)); continue; fi
+    case "$error" in
+        *"cross-device"*) why="it is on another drive, and hard links only work within one" ;;
+        *"not permitted"*|*"not supported"*) why="not allowed here (exFAT and FAT drives have no hard links)" ;;
+        *) why=$(printf '%s\n' "$error" | head -n 1 | sed 's/^.*: //') ;;
+    esac
+    failed="$failed"$'\n'"$name: $why"
+done
+if [ -n "$failed" ]; then
+    notify-send -i dialog-error "$title" "Could not make a hard link in $dest for:$failed"
+else
+    [ $made -eq 1 ] && what="1 hard link" || what="$made hard links"
+    notify-send -i edit-link "$title" "$what made in $dest"
+fi

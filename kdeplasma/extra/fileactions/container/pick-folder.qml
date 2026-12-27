@@ -5,7 +5,7 @@ import QtQuick.Dialogs
 
 FolderDialog {
     id: dialog
-    title: "Create symlink in which folder?"
+    title: "Create hard link in which folder?"
     currentFolder: {
         const args = Qt.application.arguments
         const start = args.length > 0 ? args[args.length - 1] : ""

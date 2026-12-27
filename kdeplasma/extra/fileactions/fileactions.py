@@ -17,8 +17,8 @@ plasma) does not have. So, while Plasma runs (kdeplasma-launch.sh starts
           one Dolphin entry per action, always shown in a "Batocera" submenu
       /usr/local/bin/batocera-file-action
           what the entries run: writes the request into the pipe below
-      /usr/local/share/kio/servicemenus/batocera-create-symlink.desktop
-          "Create Symlink In..." (Plasma's side only, as the plasma user)
+      /usr/local/share/kio/servicemenus/batocera-create-hardlink.desktop
+          "Create Hard Link In..." (Plasma's side only, as the plasma user)
 
   - Here, as root: reads requests from <container>/var/lib/batocera-file-actions/requests
     and runs the action, with its windows (yad) shown inside Plasma. Only
@@ -186,17 +186,17 @@ def service_menu(a):
     return "\n".join(lines)
 
 
-SYMLINK_MENU = """[Desktop Entry]
+HARDLINK_MENU = """[Desktop Entry]
 Type=Service
 # Written by kdeplasma-fileactions
 MimeType=all/all;
-Actions=createSymlink
+Actions=createHardlink
 X-KDE-Priority=TopLevel
 
-[Desktop Action createSymlink]
-Name=Create Symlink In…
-Icon=emblem-symbolic-link
-Exec=%s/create-symlink %%F
+[Desktop Action createHardlink]
+Name=Create Hard Link In…
+Icon=edit-link
+Exec=%s/create-hardlink %%F
 """ % LIB
 
 def put(path, data, mode=0o644):
@@ -235,14 +235,19 @@ def install(actions):
         return False
     changed = False
     src = os.path.join(HERE, "container")
-    for name, mode in (("create-symlink", 0o755), ("pick-folder.qml", 0o644)):
+    for name, mode in (("create-hardlink", 0o755), ("pick-folder.qml", 0o644)):
         with open(os.path.join(src, name), "rb") as f:
             changed |= put(f"{LIB}/{name}", f.read(), mode)
     with open(os.path.join(src, "batocera-file-action"), "rb") as f:
         changed |= put(CLIENT, f.read(), 0o755)
     changed |= netbridge.install(put, src)
     changed |= install_settings(src)
-    changed |= put(f"{MENUS}/batocera-create-symlink.desktop", SYMLINK_MENU)
+    changed |= put(f"{MENUS}/batocera-create-hardlink.desktop", HARDLINK_MENU)
+    # "Create Symlink In...", which this replaces
+    for old in (f"{MENUS}/batocera-create-symlink.desktop", f"{LIB}/create-symlink"):
+        if os.path.lexists(ROOT + old):
+            os.unlink(ROOT + old)
+            changed = True
     wanted = set()
     for a in actions.values():
         name = f"{MENU_PREFIX}{a['id']}.desktop"

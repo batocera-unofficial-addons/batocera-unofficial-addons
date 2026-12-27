@@ -57,7 +57,7 @@ fa_files="
     container/batocera-settings
     container/btplasmoid/main.qml
     container/btplasmoid/metadata.json
-    container/create-symlink
+    container/create-hardlink
     container/network-tray-setup
     container/pick-folder.qml
     container/plasmoid/main.qml
