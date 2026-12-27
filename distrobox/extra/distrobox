@@ -29,6 +29,8 @@ export DBX_CONTAINER_MANAGER=podman
 # Distrobox runs Podman through sudo when it is root. Batocera is always root
 # and has no sudo.
 export DBX_SUDO_PROGRAM=env
+# Its menu entries for boxes would start it without the settings above
+export DBX_CONTAINER_GENERATE_ENTRY="${DBX_CONTAINER_GENERATE_ENTRY:-false}"
 
 # Podman looks for this only in the home folder or /etc
 policy="${HOME}/.config/containers/policy.json"

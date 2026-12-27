@@ -19,6 +19,12 @@ main() {
     if [ -x "${APP_DIR}/bin/distrobox" ]; then
         "${APP_DIR}/bin/distrobox" podman stop --all --time 5 >/dev/null 2>&1
         "${APP_DIR}/bin/distrobox" podman umount --all >/dev/null 2>&1
+        # Podman tidies up a stopped box in the background; cut short, a kept box
+        # doesn't start again until a reboot
+        for _ in {1..20}; do
+            pgrep -f -- "${APP_DIR}/tools/" >/dev/null || break
+            sleep 0.5
+        done
     fi
     bua_stop "${APP_DIR}/tools/"
 
@@ -35,7 +41,13 @@ main() {
 
     [ "$(readlink /usr/bin/distrobox)" = "${APP_DIR}/bin/distrobox" ] && rm -f /usr/bin/distrobox
     cmp -s "${POLICY}" "${APP_DIR}/conf/policy.json" && rm -f "${POLICY}"
-    rm -rf "${APP_DIR:?}/bin" "${APP_DIR:?}/tools" "${APP_DIR:?}/conf" /run/bua-distrobox
+    rm -rf "${APP_DIR:?}/bin" "${APP_DIR:?}/conf"
+    if [ -d "${APP_DIR}/storage" ]; then
+        # Kept boxes start with the distrobox-* scripts in here
+        find "${APP_DIR}/tools" -type f ! -name 'distrobox-*' -delete 2>/dev/null
+    else
+        rm -rf "${APP_DIR:?}/tools"
+    fi
     bua_remove_empty_dirs "${POLICY%/*}" "${APP_DIR}"
 
     echo "Distrobox uninstalled."
@@ -48,7 +60,9 @@ remove_storage() {
         echo "A box is still in use, so the boxes were left in ${APP_DIR}/storage. Reboot and uninstall again to delete them."
         return
     fi
-    rm -rf "${APP_DIR:?}/storage"
+    # /run/bua-distrobox only together with the boxes: kept ones need it to start
+    # again before the next reboot. The icons are for the boxes' menu entries.
+    rm -rf "${APP_DIR:?}/storage" /run/bua-distrobox /userdata/system/.local/share/icons/distrobox
 }
 
 main "$@"

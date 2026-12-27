@@ -57,8 +57,8 @@ curl -fL --progress-bar -o "${tmp}/podman.tar.gz" "${PODMAN_URL}" || fail "Could
 echo "${PODMAN_SHA256}  ${tmp}/podman.tar.gz" | sha256sum -c --status || fail "The Podman download doesn't match its checksum. Try again."
 curl -fsSL --retry 3 -o "${tmp}/wrapper" "${SRC}/distrobox" || fail "Could not download ${APP_NAME}'s launcher."
 bash -n "${tmp}/wrapper" || fail "The downloaded launcher is damaged. Try again."
-{ mkdir "${tmp}/d" "${tmp}/p" && tar -xzf "${tmp}/distrobox.tar.gz" -C "${tmp}/d" \
-    && tar -xzf "${tmp}/podman.tar.gz" -C "${tmp}/p" --strip-components=1; } || fail "Could not unpack the downloads. Check the free space."
+{ mkdir "${tmp}/d" "${tmp}/p" && tar --no-same-owner -xzf "${tmp}/distrobox.tar.gz" -C "${tmp}/d" \
+    && tar --no-same-owner -xzf "${tmp}/podman.tar.gz" -C "${tmp}/p" --strip-components=1; } || fail "Could not unpack the downloads. Check the free space."
 [ -f "${tmp}/d/distrobox" ] && [ -f "${tmp}/p/usr/local/bin/podman" ] || fail "The downloads don't hold the expected files."
 
 # Step 2: Put it in place. bin/ holds only the command: BUA links that folder
