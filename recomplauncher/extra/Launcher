@@ -1,0 +1,18 @@
+#!/bin/bash
+# Starts RecompLauncher, and keeps EmulationStation's lists in step with the
+# recomps installed in it. Arguments go to RecompLauncher (the Recomp system's
+# entry uses --bigpicture, its full-screen view for a controller).
+
+. /userdata/system/add-ons/recomplauncher/env.sh
+echo "$(date): Starting RecompLauncher"
+
+python3 "${app_dir}/recomp_sync.py" --watch &
+watch_pid=$!
+
+"$app_image" "$@"
+echo "RecompLauncher exited ($?)."
+
+# Final pass for anything installed or removed just before it closed
+kill "$watch_pid" 2>/dev/null
+wait "$watch_pid" 2>/dev/null
+python3 "${app_dir}/recomp_sync.py"
