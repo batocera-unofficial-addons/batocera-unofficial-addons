@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Recomp Settings: choose whether recomps installed in RecompLauncher are also
-added to the console they came from. Opened from F1 > Applications; works with a
-controller, keyboard, mouse or touch, and follows the BUA app's theme.
+added to the console they came from. Opened from F1 > Applications, where a
+controller may not reach it, so everything needed to leave is on screen (Exit).
+Follows the BUA app's theme.
 
 Testing: RECOMP_SHOT=<file.png> draws one frame and exits, RECOMP_SIZE=1080x1920
 sets its size, RECOMP_KEYS=down,accept presses buttons first.
@@ -9,6 +10,7 @@ sets its size, RECOMP_KEYS=down,accept presses buttons first.
 from __future__ import annotations
 
 import colorsys
+import math
 import os
 import sys
 import threading
@@ -63,9 +65,13 @@ class App:
         self.scale = max(0.6, min(self.w / 1280, self.h / 720) if self.w >= self.h else self.w / 800)
         f = lambda n, b=False: pygame.font.SysFont("DejaVu Sans", self.s(n), bold=b)  # noqa: E731
         self.fonts = {"hero": f(28, True), "title": f(19, True), "body": f(16), "small": f(14)}
-        self.sel = self.scroll = 0
+        self.sel, self.scroll = 0, 0.0   # scroll: in rows, and parts of one while dragging
+        self.top, self.row_h, self.shown = 0, 1, 1.0   # the list, as last drawn
+        self.drag = None   # finger or mouse button down: [where, scroll then, row under it, moved]
         self.busy, self.message = False, ""
         self.rects: list = []
+        self.exit_rect = pygame.Rect(0, 0, 0, 0)
+        self.closing = False
         self.conf = core.settings()
         self.systems: dict = {}
         self.counts: dict = {}
@@ -122,6 +128,7 @@ class App:
         """False closes the app."""
         rows = self.rows()
         if act == "back":
+            self.closing = True   # while it's working: closes as soon as that's done
             return self.busy
         if act in ("up", "down"):
             self.sel = (self.sel + (1 if act == "down" else -1)) % len(rows)
@@ -143,6 +150,28 @@ class App:
             self.work(self.apply, "Updating...")
         return True
 
+    # -------------------------------------------------------------- finger or mouse on the list
+
+    def touch(self, e) -> str:
+        """Drags the list. Returns "accept" for a tap on a row, which it selects."""
+        if e.type == pygame.MOUSEBUTTONDOWN:
+            row = next((i for r, i in self.rects if r.collidepoint(e.pos)), None)
+            self.drag = [e.pos[1], self.scroll, row, False] if 0 <= e.pos[1] - self.top < self.shown * self.row_h else None
+        elif self.drag and e.type == pygame.MOUSEMOTION:
+            moved = self.drag[0] - e.pos[1]
+            if self.drag[3] or abs(moved) > self.s(12):
+                self.drag[3] = True
+                self.scroll = max(0.0, min(len(self.rows()) - self.shown, self.drag[1] + moved / self.row_h))
+                # The selected row stays in view, as draw() needs it
+                self.sel = max(math.ceil(self.scroll), min(self.sel, math.floor(self.scroll + self.shown - 1)))
+        elif self.drag and e.type == pygame.MOUSEBUTTONUP:
+            row, moved = self.drag[2:]
+            self.drag = None
+            if row is not None and not moved:
+                self.sel = row
+                return "accept"
+        return ""
+
     # -------------------------------------------------------------- drawing
 
     def text(self, s, font, color, pos, width=0) -> None:
@@ -159,16 +188,23 @@ class App:
             t = y / self.h
             pygame.draw.rect(scr, tuple(int(a + (b - a) * t) for a, b in zip(C["BG_TOP"], C["BG"])), (0, y, self.w, 4))
         left, width = S(40), self.w - S(80)
-        self.text("Recomp Settings", "hero", C["FG"], (left, S(24)), width)
-        self.text("RecompLauncher games in EmulationStation", "small", C["MUTED"], (left, S(62)), width)
+        self.exit_rect = b = pygame.Rect(left + width - S(120), S(24), S(120), S(52))
+        pygame.draw.rect(scr, C["CARD_HI"], b, border_radius=S(12))
+        pygame.draw.rect(scr, ACCENT, b, width=max(2, S(2)), border_radius=S(12))
+        tw, th = self.fonts["title"].size("Exit")
+        self.text("Exit", "title", C["FG"], (b.centerx - tw // 2, b.centery - th // 2))
+        self.text("Recomp Settings", "hero", C["FG"], (left, S(24)), width - S(140))
+        self.text("RecompLauncher games in EmulationStation", "small", C["MUTED"], (left, S(62)), width - S(140))
         top, foot = S(96), self.h - S(52)
         rows, rh = self.rows(), S(66)
-        shown = max(1, (foot - top - S(8)) // rh)
+        shown = max(1.0, (foot - top) / rh)
+        self.top, self.row_h, self.shown = top, rh, shown
         self.scroll = max(min(self.scroll, self.sel), self.sel - shown + 1, 0)
+        scr.set_clip((0, top, self.w, foot - top))
         self.rects = []
-        for i in range(self.scroll, min(len(rows), self.scroll + shown)):
+        for i in range(int(self.scroll), min(len(rows), math.ceil(self.scroll + shown))):
             _kind, name, sub, on, usable = rows[i]
-            r = pygame.Rect(left, top + (i - self.scroll) * rh, width, rh - S(10))
+            r = pygame.Rect(left, top + round((i - self.scroll) * rh), width, rh - S(10))
             self.rects.append((r, i))
             sel = i == self.sel
             pygame.draw.rect(scr, C["CARD_HI"] if sel else C["CARD"], r, border_radius=S(12))
@@ -184,16 +220,17 @@ class App:
                 pygame.draw.rect(scr, ACCENT if lit else C["TRACK"], t, border_radius=t.h // 2)
                 pygame.draw.circle(scr, (255, 255, 255) if usable else C["MUTED"],
                                    (t.right - t.h // 2 if lit else t.x + t.h // 2, t.centery), t.h // 2 - S(4))
+        scr.set_clip(None)
         if len(rows) > shown:
-            bar = pygame.Rect(self.w - S(24), top, S(5), shown * rh - S(10))
+            bar = pygame.Rect(self.w - S(24), top, S(5), foot - top - S(10))
             pygame.draw.rect(scr, C["LINE"], bar, border_radius=S(3))
-            knob = pygame.Rect(bar.x, bar.y + bar.h * self.scroll // len(rows), bar.w, bar.h * shown // len(rows))
+            knob = pygame.Rect(bar.x, bar.y + int(bar.h * self.scroll / len(rows)), bar.w, int(bar.h * shown / len(rows)))
             pygame.draw.rect(scr, C["TRACK"], knob, border_radius=S(3))
         pygame.draw.rect(scr, C["FOOTER"], (0, foot, self.w, self.h - foot))
         hint = "A / Enter: change     B / Esc: close"
         hw = self.fonts["small"].size(hint)[0]
         self.text(hint, "small", C["MUTED"], (self.w - S(40) - hw, foot + S(16)))
-        msg = self.message + ("." * (int(time.time() * 2) % 3) if self.busy and self.message else "")
+        msg = ("Closing when this is done" if self.closing else self.message) + ("." * (int(time.time() * 2) % 3) if self.busy and (self.closing or self.message) else "")
         self.text(msg, "small", ACCENT, (left, foot + S(16)), max(S(60), width - hw - S(20)))
 
     # -------------------------------------------------------------- loop
@@ -252,14 +289,17 @@ class App:
                     find_pads()
                 elif e.type == pygame.MOUSEWHEEL:
                     acts.append("up" if e.y > 0 else "down")
-                elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
-                    for r, i in self.rects:
-                        if r.collidepoint(e.pos):
-                            self.sel = i
-                            acts.append("accept")
+                elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1 and self.exit_rect.collidepoint(e.pos):
+                    acts.append("back")
+                elif e.type == pygame.MOUSEMOTION or \
+                        e.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP) and e.button == 1:
+                    if self.touch(e):
+                        self.press("accept")   # now: a later event may move the selection
             if held in ("up", "down", "pgup", "pgdn") and time.time() > since:
                 acts.append(held)
                 since = time.time() + 0.09
+            if self.closing and not self.busy:
+                acts.append("back")
             for a in acts:
                 if not self.press(a):
                     pygame.quit()
