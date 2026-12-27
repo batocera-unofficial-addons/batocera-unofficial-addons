@@ -5,7 +5,7 @@
 # installed it (Xbox 360 games set to use Netplay go back to the default).
 # Kept: your games, saves, Xenia itself, save backups
 # (/userdata/saves/xenia-manager) and the drop folder
-# (/userdata/xbox360-content). Profiles and settings
+# (/userdata/updates_dlc/xbox360-content, never emptied). Profiles and settings
 # (/userdata/system/configs/xenia-manager) are deleted only if you say Yes.
 
 BUA_RAW="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main"
@@ -17,7 +17,7 @@ APP_DIR="/userdata/system/xenia-manager"
 DATA_DIR="/userdata/system/configs/xenia-manager"
 APPS_DIR="/userdata/system/.local/share/applications"
 ES_DIR="/userdata/system/configs/emulationstation"
-INBOX_DIR="/userdata/xbox360-content"
+INBOX_DIR="/userdata/updates_dlc/xbox360-content"
 XM="${APP_DIR}/bin/xenia-manager"
 
 # remove a link only if it points into Xenia Manager's program folder
@@ -68,8 +68,10 @@ main() {
     rm -rf "${APP_DIR:?}" "${APP_DIR}.old"
     rm -f "${DATA_DIR}/installed-by" "${DATA_DIR}/installed-by-bua"
     rm -f /userdata/system/logs/xenia-manager*.log /userdata/system/logs/xenia-manager*.log.[0-9]
+    # the drop folder's own README and empty folders; your files there are kept
+    bua_remove_empty_dirs "${INBOX_DIR}/updates" "${INBOX_DIR}/dlc"
     [ "$(ls -A "${INBOX_DIR}" 2>/dev/null)" = "README.txt" ] && rm -f "${INBOX_DIR}/README.txt"
-    bua_remove_empty_dirs "${INBOX_DIR}" "${DATA_DIR}"
+    bua_remove_empty_dirs "${INBOX_DIR}" "$(dirname "${INBOX_DIR}")" "${DATA_DIR}"
     # the Python user folder the Netplay link needed, if nothing else uses it
     for d in /userdata/system/.local/lib/python3*/site-packages; do
         [ -d "${d}" ] && bua_remove_empty_dirs "${d}" "${d%/site-packages}"
@@ -84,7 +86,7 @@ main() {
     echo "Xenia Manager uninstalled."
     bua_kept "Xenia Manager profiles and settings" "${DATA_DIR}"
     bua_kept "Xenia Manager save backups" /userdata/saves/xenia-manager
-    bua_kept "DLC and title updates waiting in the drop folder" "${INBOX_DIR}"
+    bua_kept "Title updates and DLC in the drop folder" "${INBOX_DIR}"
 
     if [ "${es_changed}" = true ]; then
         killall -9 emulationstation

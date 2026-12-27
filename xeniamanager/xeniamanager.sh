@@ -20,7 +20,7 @@ OWNER="rmach89"
 REPO="xenia-manager-es"
 APP_DIR="/userdata/system/xenia-manager"
 DATA_DIR="/userdata/system/configs/xenia-manager"
-INBOX_DIR="/userdata/xbox360-content"
+INBOX_DIR="/userdata/updates_dlc/xbox360-content"
 VERSION_FILE="${APP_DIR}/bua-version.json"
 SERVICE="/userdata/system/services/xenia_manager"
 PORTS_DIR="/userdata/roms/ports"
@@ -119,16 +119,11 @@ if ! mv "$new" "$APP_DIR"; then
 fi
 rm -rf "${APP_DIR}.old"
 
-mkdir -p "$DATA_DIR" "$INBOX_DIR"
-if [ ! -f "$INBOX_DIR/README.txt" ]; then
-    cat > "$INBOX_DIR/README.txt" <<'EOF'
-Xenia Manager drop folder
--------------------------
-Copy Xbox 360 DLC and title update packages here (any sub-folder is fine).
-Then open Xenia Manager > "Install from drop folder", or a game's
-"Title updates" / "DLC" page. Installed files are moved into Xenia.
-EOF
-fi
+mkdir -p "$DATA_DIR"
+# The drop folder (updates/, dlc/ and its README). Xenia Manager never moves
+# files out of it: installing hard-links them into Xenia, or copies them.
+PYTHONPATH="$APP_DIR" python3 -c 'from xenia_manager import content; content.prepare_inbox()' \
+    || mkdir -p "$INBOX_DIR/updates" "$INBOX_DIR/dlc"
 
 # BUA installed it: BUA updates and uninstalls it. Xenia Manager then leaves
 # its own uninstaller out of F1 and its menu, and sends updates to BUA's Updater.
@@ -159,5 +154,5 @@ xm_bua_register "$release_tag" || true
 echo
 echo "$APPNAME $release_tag installed."
 echo "  Open it: Ports > Xenia Manager, or F1 > Applications > Xenia Manager."
-echo "  Drop DLC and title updates in $INBOX_DIR."
+echo "  Drop title updates in $INBOX_DIR/updates and DLC in $INBOX_DIR/dlc."
 echo "  Updates: BUA's Updater. Uninstall: from BUA."
