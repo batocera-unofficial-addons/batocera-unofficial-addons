@@ -1,0 +1,44 @@
+#!/bin/bash
+# distrobox command for Batocera: gives Distrobox its own Podman and settings,
+# then runs it. Nothing runs in the background until a box is used.
+# `distrobox podman ...` runs that Podman, for looking after images.
+
+app_dir="/userdata/system/add-ons/distrobox"
+
+# Containers need cgroups, which Batocera doesn't mount (BUA's Docker add-on
+# does). Only when nothing is there; gone again after a reboot.
+grep -q ' /sys/fs/cgroup ' /proc/mounts || mount -t cgroup2 none /sys/fs/cgroup
+
+# Started from an AppImage, its library settings would reach the box too and
+# break the programs in it. Drop everything pointing into an AppImage's mount.
+while IFS= read -r -d '' var; do
+    name="${var%%=*}"
+    case "${name}" in PATH|PWD|OLDPWD|_) continue ;; esac
+    [[ "${var#*=}" == *"/.mount_"* && "${name}" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] && unset "${name}"
+done < /proc/self/environ
+PATH="$(tr ':' '\n' <<< "${PATH}" | grep -v '/\.mount_' | paste -sd:)"
+
+export PATH="${app_dir}/tools:${PATH}"
+export USER="${USER:-root}" SHELL="${SHELL:-/bin/bash}"
+[ -n "${HOME}" ] && [ "${HOME}" != "/" ] || export HOME=/userdata/system
+export CONTAINERS_CONF="${app_dir}/conf/containers.conf"
+export CONTAINERS_STORAGE_CONF="${app_dir}/conf/storage.conf"
+export CONTAINERS_REGISTRIES_CONF="${app_dir}/conf/registries.conf"
+export PODMAN_IGNORE_CGROUPSV1_WARNING=1
+export DBX_CONTAINER_MANAGER=podman
+# Distrobox runs Podman through sudo when it is root. Batocera is always root
+# and has no sudo.
+export DBX_SUDO_PROGRAM=env
+
+# Podman looks for this only in the home folder or /etc
+policy="${HOME}/.config/containers/policy.json"
+if [ ! -e "${policy}" ] && [ ! -e /etc/containers/policy.json ]; then
+    mkdir -p "${policy%/*}"
+    cp "${app_dir}/conf/policy.json" "${policy}"
+fi
+
+if [ "$1" = "podman" ]; then
+    shift
+    exec "${app_dir}/tools/podman" "$@"
+fi
+exec "${app_dir}/tools/distrobox" "$@"
