@@ -780,11 +780,11 @@
    "tag": "v1.100.59"
   },
   "c0re100/qBittorrent-Enhanced-Edition": {
-   "assets_updated_at": "2026-11-28T19:48:04Z",
-   "id": 461765175,
+   "assets_updated_at": "2026-12-27T17:04:25Z",
+   "id": 499743733,
    "prerelease": false,
-   "published_at": "2026-11-28T18:23:57Z",
-   "tag": "release-5.3.1.10"
+   "published_at": "2026-12-27T16:15:37Z",
+   "tag": "release-5.3.2.10"
   },
   "chiaki-ng/chiaki-ng": {
    "assets_updated_at": "2026-11-03T08:58:50Z",
