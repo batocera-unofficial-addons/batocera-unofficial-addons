@@ -106,14 +106,16 @@ chmod 755 "${ROMS_DIR}/RecompLauncher.sh"
 cp -f "${tmp}/RecompLauncher.sh.keys" "${ROMS_DIR}/RecompLauncher.sh.keys"
 [ -f "${APP_DIR}/icon.png" ] && cp -f "${APP_DIR}/icon.png" "${ROMS_DIR}/images/recomplauncher-logo.png"
 [ -s "${GAME_LIST}" ] || printf '<?xml version="1.0"?>\n<gameList>\n</gameList>\n' > "${GAME_LIST}"
-xmlstarlet ed -d "/gameList/game[path='./RecompLauncher.sh']" \
-    -s "/gameList" -t elem -n "game" -v "" \
-    -s "/gameList/game[last()]" -t elem -n "path" -v "./RecompLauncher.sh" \
-    -s "/gameList/game[last()]" -t elem -n "name" -v "${APP_NAME}" \
-    -s "/gameList/game[last()]" -t elem -n "desc" -v "Find, install, update and play PC recomps of console games. You need your own copy of each game." \
-    -s "/gameList/game[last()]" -t elem -n "image" -v "./images/recomplauncher-logo.png" \
-    "${GAME_LIST}" > "${GAME_LIST}.tmp" && mv -f "${GAME_LIST}.tmp" "${GAME_LIST}"
-rm -f "${GAME_LIST}.tmp"
+# Only if it's missing: ES keeps favourites, play counts and edits in the entry
+if ! xmlstarlet sel -t -v "/gameList/game[path='./RecompLauncher.sh']/path" "${GAME_LIST}" 2>/dev/null | grep -q .; then
+    xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+        -s "/gameList/game[last()]" -t elem -n "path" -v "./RecompLauncher.sh" \
+        -s "/gameList/game[last()]" -t elem -n "name" -v "${APP_NAME}" \
+        -s "/gameList/game[last()]" -t elem -n "desc" -v "Find, install, update and play PC recomps of console games. You need your own copy of each game." \
+        -s "/gameList/game[last()]" -t elem -n "image" -v "./images/recomplauncher-logo.png" \
+        "${GAME_LIST}" > "${GAME_LIST}.tmp" && mv -f "${GAME_LIST}.tmp" "${GAME_LIST}"
+    rm -f "${GAME_LIST}.tmp"
+fi
 
 # Launchers for recomps already in the library (reinstall)
 python3 "${APP_DIR}/recomp_sync.py"
