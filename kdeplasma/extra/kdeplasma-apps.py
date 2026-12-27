@@ -100,6 +100,42 @@ SCALE_DESKTOP = "batocera-display-scale.desktop"
 TERMINALS = {"xterm", "uxterm", "urxvt", "rxvt", "lxterminal", "xfce4-terminal",
              "konsole", "gnome-terminal", "alacritty", "kitty", "foot", "st"}
 
+# KDE finds a window's icon through a .desktop file named after the window's
+# ID (Wayland app_id), directly in an applications folder. F1's shortcuts are
+# named differently (cemu-config.desktop, window ID "cemu"), so those windows
+# showed the Wayland "W". {window ID: F1 desktop file}, for hidden entries.
+WINDOW_IDS = {
+    "cemu": "cemu-config", "info.cemu.Cemu": "cemu-config",
+    "org.azahar_emu.Azahar": "azahar-config", "dolphin-emu": "dolphin-config",
+    "duckstation-qt": "duckstation-config", "batocera-config-flycast": "flycast-config",
+    "net.kuribo64.melonDS": "melonds-config", "pcsx2-qt": "pcsx2-config",
+    "pcsx2x6-qt": "pcsx2x6-config", "PPSSPP": "ppsspp-config",
+    "com.libretro.RetroArch": "retroarch-config", "rpcs3": "rpcs3-config",
+    "scummvm": "scummvm-config", "net.shadps4.qtlauncher": "shadps4-config",
+    "sm2-emu": "sm2-emu-config", "batocera-config-sm2-emu": "sm2-emu-config",
+    "Vita3K": "vita3k-config", "xenia_edge": "xenia-edge-config",
+    "yad": "view-eslog", "logi-wheel": "logi-wheel-config",
+    "geforce-now": "gfn-geforce-now", "amazon-luna": "luna-amazon-luna",
+    "xbox-cloud-gaming": "xcloud-xbox-cloud-gaming", "org.xodusgaming.nexus": "xboxpc",
+    "org.localsend.localsend_app": "LocalSend", "quiver-launcher": "QuiverLauncher",
+    "net.lutris.Lutris": "Lutris", "io.github.thenotoriousfox.Riverhorse": "Riverhorse",
+    "xenia-manager": "xenia-manager", "BUA": "BUA", "SBUA": "SBUA",
+}
+WINDOW_MARK = "X-Batocera-Window=true"
+# Logi Wheel gives its window no ID at all: a KWin rule supplies one
+KWIN_RULES = ".config/kwinrulesrc"
+KWIN_RULE = """[General]
+count=1
+rules=logi-wheel-icon
+
+[logi-wheel-icon]
+Description=Logi Wheel: use its shortcut's icon
+desktopfile=logi-wheel
+desktopfilerule=2
+title=Logi Wheel
+titlematch=1
+"""
+
 
 def opens_root_terminal(desktop, entry):
     """True for a terminal (a root shell, as these apps run as root)."""
@@ -170,6 +206,34 @@ def find_icon(icon):
     return None
 
 
+def make_window_entries(home, icons):
+    """Hidden entries named after window IDs, so windows get their app's icon.
+    icons: {F1 desktop file name without .desktop: (name, icon)}"""
+    apps_dir = os.path.join(home, ".local/share/applications")
+    for path in glob.glob(os.path.join(apps_dir, "*.desktop")):
+        try:
+            with open(path, encoding="utf-8", errors="replace") as f:
+                ours = WINDOW_MARK in f.read()
+        except OSError:  # a broken link, a folder...: not ours
+            continue
+        if ours:
+            os.unlink(path)
+    for window_id, app_id in WINDOW_IDS.items():
+        path = os.path.join(apps_dir, window_id + ".desktop")
+        if app_id not in icons or os.path.lexists(path):
+            continue
+        name, icon = icons[app_id]
+        with open(path, "w") as f:
+            f.write(f"[Desktop Entry]\nType=Application\nName={name}\n"
+                    f"Icon={icon}\nExec={CLIENT} {app_id}.desktop\n"
+                    "Terminal=false\nNoDisplay=true\n"
+                    f"StartupWMClass={window_id}\n{WINDOW_MARK}\n")
+    rules = os.path.join(home, KWIN_RULES)
+    if "logi-wheel-config" in icons and not os.path.lexists(rules):
+        with open(rules, "w") as f:  # never over the user's own rules
+            f.write(KWIN_RULE)
+
+
 def make_menu(home, has_konsole):
     apps_dir = os.path.join(home, ".local/share/applications/batocera")
     icons_dir = os.path.join(home, ".local/share/icons/batocera-apps")
@@ -179,6 +243,7 @@ def make_menu(home, has_konsole):
     terminal = os.path.join(home, ".local/share/applications", TERM_DESKTOP)
     if os.path.exists(terminal):
         os.unlink(terminal)  # rebuilt below if xterm is still allowed
+    window_icons = {}
     for desktop, entry in f1_apps().items():
         app_id = desktop[:-len(".desktop")]
         icon = entry.get("Icon", "application-x-executable")
@@ -187,6 +252,7 @@ def make_menu(home, has_konsole):
             ext = os.path.splitext(icon_file)[1]
             shutil.copyfile(icon_file, os.path.join(icons_dir, app_id + ext))
             icon = f"/home/plasma/.local/share/icons/batocera-apps/{app_id}{ext}"
+        window_icons[app_id] = (nice_name(entry.get("Name", app_id)), icon)
         if desktop == TERM_APP:
             # Batocera Terminal: on its own, so it can be pinned to the taskbar
             with open(terminal, "w") as f:
@@ -211,6 +277,7 @@ def make_menu(home, has_konsole):
                 "Icon=preferences-desktop-display\nExec=/usr/local/bin/batocera-settings display\n"
                 "Terminal=false\nCategories=X-Batocera;Settings;\n"
                 "Keywords=scale;scaling;zoom;size;dpi;display;\n")
+    make_window_entries(home, window_icons)
     if has_konsole:
         # Konsole with its "Batocera (root)" profile, for those who prefer it
         with open(os.path.join(apps_dir, KONSOLE_DESKTOP), "w") as f:
