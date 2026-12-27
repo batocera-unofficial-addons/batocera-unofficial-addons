@@ -55,8 +55,10 @@ fi
 echo "Downloading Podman..."
 curl -fL --progress-bar -o "${tmp}/podman.tar.gz" "${PODMAN_URL}" || fail "Could not download Podman."
 echo "${PODMAN_SHA256}  ${tmp}/podman.tar.gz" | sha256sum -c --status || fail "The Podman download doesn't match its checksum. Try again."
-curl -fsSL --retry 3 -o "${tmp}/wrapper" "${SRC}/distrobox" || fail "Could not download ${APP_NAME}'s launcher."
-bash -n "${tmp}/wrapper" || fail "The downloaded launcher is damaged. Try again."
+for f in distrobox crun-wrapper; do
+    curl -fsSL --retry 3 -o "${tmp}/${f}" "${SRC}/${f}" || fail "Could not download ${APP_NAME}'s ${f} script."
+    bash -n "${tmp}/${f}" || fail "The downloaded ${f} script is damaged. Try again."
+done
 { mkdir "${tmp}/d" "${tmp}/p" && tar --no-same-owner -xzf "${tmp}/distrobox.tar.gz" -C "${tmp}/d" \
     && tar --no-same-owner -xzf "${tmp}/podman.tar.gz" -C "${tmp}/p" --strip-components=1; } || fail "Could not unpack the downloads. Check the free space."
 [ -f "${tmp}/d/distrobox" ] && [ -f "${tmp}/p/usr/local/bin/podman" ] || fail "The downloads don't hold the expected files."
@@ -69,7 +71,8 @@ for f in "${tmp}/d/distrobox" "${tmp}"/p/usr/local/bin/{podman,crun,pasta} \
     chmod a+x "$f" && mv -f "$f" "${APP_DIR}/tools/" || fail "Could not install $(basename "$f")."
 done
 mv -f "${tmp}/p/etc/containers/seccomp.json" "${APP_DIR}/conf/seccomp.json"
-chmod a+x "${tmp}/wrapper" && mv -f "${tmp}/wrapper" "${APP_DIR}/bin/distrobox"
+chmod a+x "${tmp}/distrobox" "${tmp}/crun-wrapper" && mv -f "${tmp}/crun-wrapper" "${APP_DIR}/tools/crun-wrapper" \
+    && mv -f "${tmp}/distrobox" "${APP_DIR}/bin/distrobox" || fail "Could not write to ${APP_DIR}."
 
 cat > "${APP_DIR}/conf/containers.conf" <<EOF
 [containers]
@@ -84,7 +87,7 @@ runtime = "crun"
 helper_binaries_dir = ["${APP_DIR}/tools"]
 conmon_path = ["${APP_DIR}/tools/conmon"]
 [engine.runtimes]
-crun = ["${APP_DIR}/tools/crun"]
+crun = ["${APP_DIR}/tools/crun-wrapper"]
 EOF
 cat > "${APP_DIR}/conf/storage.conf" <<EOF
 [storage]
