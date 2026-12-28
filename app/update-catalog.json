@@ -2695,7 +2695,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "f7d82774c75190328fbf9b91241e7fd53817707e8e84d106670b995e8d879cc2",
+      "sha256": "5bb74b00203307f62cf5ab95c585cf099822bdef147fe1a628131ad1b2212510",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -3605,7 +3605,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "ae5f5cd100ddab5b3e91d12ccf0432f4f0ccd83d7ed6cc6c3fccdc50b9e1a25f",
+      "sha256": "e00df27f0f248fcf1e286e6af308df43e9e93c572453087798a63bbdd801b452",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
@@ -3737,6 +3737,66 @@
       "source_family": "github_release_download",
       "version_signals": [
         "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "openarcadeloader"
+      ],
+      "all_urls": [
+        "https://api.github.com/repos/$REPO/releases/latest",
+        "https://github.com/$REPO",
+        "https://github.com/aderumier",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/app",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/openarcadeloader",
+        "https://github.com/openarcadeloader/openarcadeloader",
+        "https://raw.githubusercontent.com/$REPO/$release_tag/tools/batocera/launcher-openarcadeloader.yaml"
+      ],
+      "app": "Open Arcade Loader",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "github_release_or_asset_id",
+      "catalog_expression": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/openarcadeloader/openarcadeloader.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://api.github.com/repos/$REPO/releases/latest",
+        "https://github.com/$REPO",
+        "https://github.com/aderumier",
+        "https://github.com/openarcadeloader/openarcadeloader",
+        "https://raw.githubusercontent.com/$REPO/$release_tag/tools/batocera/launcher-openarcadeloader.yaml"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "repos",
+      "github_repo": "$REPO",
+      "install_root": null,
+      "installer_path": "openarcadeloader/openarcadeloader.sh",
+      "installer_url": "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/openarcadeloader/openarcadeloader.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "partial_register_only",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": true,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "extract_archive",
+        "recursive_copy",
+        "move_replace"
+      ],
+      "sha256": "201791c34a18853c9d966c456af44d8b9f0de127078a70bcb88f52fdb626c05a",
+      "source_family": "github_release_download",
+      "version_signals": [
+        "browser_download_url",
+        "version_variable",
+        "release_variable",
+        "json_parser"
       ]
     },
     {
@@ -6921,18 +6981,18 @@
     "conversion_status": {
       "already_registration_capable": 3,
       "custom_required": 5,
-      "family_adapter_candidate": 61,
+      "family_adapter_candidate": 62,
       "high_confidence_auto_candidate": 27,
       "inspect_then_family_adapter": 39,
       "variant_or_child_handling": 13
     },
     "fetch_status": {
-      "ok": 147,
+      "ok": 148,
       "unresolved": 1
     },
     "registration_status": {
       "not_supported": 139,
-      "partial_register_only": 5,
+      "partial_register_only": 6,
       "supported": 3,
       "unknown": 1
     },
@@ -6943,11 +7003,11 @@
       "flathub": 8,
       "github_raw": 1,
       "github_release_api": 27,
-      "github_release_download": 55,
+      "github_release_download": 56,
       "nested_bua": 13,
       "other_api": 1,
       "unknown": 5
     }
   },
-  "total_apps": 148
+  "total_apps": 149
 }
