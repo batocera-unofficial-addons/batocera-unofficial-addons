@@ -138,6 +138,9 @@
   "OBS": [
    "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
+  "Open Arcade Loader": [
+   "openarcadeloader/openarcadeloader"
+  ],
   "OpenRA": [
    "OpenRA/OpenRA"
   ],
@@ -458,11 +461,11 @@
    "tag": "v1.7.3"
   },
   "Weigh13/spelunkr-pc": {
-   "assets_updated_at": "2026-12-15T21:56:42Z",
-   "id": 483939147,
+   "assets_updated_at": "2026-12-28T02:43:58Z",
+   "id": 500263902,
    "prerelease": false,
-   "published_at": "2026-12-15T21:53:05Z",
-   "tag": "v1.1.1"
+   "published_at": "2026-12-28T02:36:16Z",
+   "tag": "v1.1.2"
   },
   "YARC-Official/YARC-Launcher": {
    "assets_updated_at": "2026-04-11T09:05:57Z",
@@ -780,11 +783,11 @@
    "tag": "v1.100.59"
   },
   "c0re100/qBittorrent-Enhanced-Edition": {
-   "assets_updated_at": "2026-11-28T19:48:04Z",
-   "id": 461765175,
+   "assets_updated_at": "2026-12-27T17:04:25Z",
+   "id": 499743733,
    "prerelease": false,
-   "published_at": "2026-11-28T18:23:57Z",
-   "tag": "release-5.3.1.10"
+   "published_at": "2026-12-27T16:15:37Z",
+   "tag": "release-5.3.2.10"
   },
   "chiaki-ng/chiaki-ng": {
    "assets_updated_at": "2026-11-03T08:58:50Z",
@@ -843,11 +846,11 @@
    "tag": "v7.1"
   },
   "crazyriddler/xbased": {
-   "assets_updated_at": "2026-12-25T20:26:31Z",
-   "id": 497695469,
+   "assets_updated_at": "2026-12-28T02:04:42Z",
+   "id": 500239171,
    "prerelease": false,
-   "published_at": "2026-12-25T20:28:25Z",
-   "tag": "v1.4.8"
+   "published_at": "2026-12-28T02:04:43Z",
+   "tag": "v1.4.10"
   },
   "endless-sky/endless-sky": {
    "assets_updated_at": "2026-10-31T18:06:45Z",
@@ -864,10 +867,10 @@
    "tag": "v1.41.0"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-26T07:12:51Z",
-   "id": 498144070,
+   "assets_updated_at": "2026-12-27T07:04:04Z",
+   "id": 499272337,
    "prerelease": false,
-   "published_at": "2026-12-26T07:11:32Z",
+   "published_at": "2026-12-27T07:02:37Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
@@ -946,6 +949,13 @@
    "published_at": "2026-12-24T14:47:20Z",
    "tag": "nightly"
   },
+  "openarcadeloader/openarcadeloader": {
+   "assets_updated_at": "2026-12-27T16:23:34Z",
+   "id": 499751073,
+   "prerelease": false,
+   "published_at": "2026-12-27T16:23:34Z",
+   "tag": "v0.42"
+  },
   "peazip/PeaZip": {
    "assets_updated_at": "2026-12-05T08:08:32Z",
    "id": 470137285,
@@ -983,13 +993,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261226210855-x86_64.AppImage": "2026-12-27T00:31:18Z",
-    "firefox-nightly-164.0.r20261226210855-x86_64.AppImage.zsync": "2026-12-27T00:31:19Z"
+    "firefox-nightly-164.0.r20261227215031-x86_64.AppImage": "2026-12-28T00:32:37Z",
+    "firefox-nightly-164.0.r20261227215031-x86_64.AppImage.zsync": "2026-12-28T00:32:39Z"
    },
-   "assets_updated_at": "2026-12-27T00:31:19Z",
-   "id": 499016184,
+   "assets_updated_at": "2026-12-28T00:32:39Z",
+   "id": 500169716,
    "prerelease": false,
-   "published_at": "2026-12-27T00:31:03Z",
+   "published_at": "2026-12-28T00:32:18Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {

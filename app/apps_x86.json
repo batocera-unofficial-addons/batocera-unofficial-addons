@@ -730,6 +730,15 @@
       "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/obs/obs_uninstall.sh | bash"
     },
     {
+      "name": "Open Arcade Loader",
+      "description": "Plays PC-based arcade games: Type X, NESiCAxLive, RingEdge, Raw Thrills and more. By aderumier of Team Pixel Nostalgia",
+      "categories": [
+        "Game Utilities"
+      ],
+      "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/openarcadeloader/openarcadeloader.sh | bash",
+      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/openarcadeloader/openarcadeloader_uninstall.sh | bash"
+    },
+    {
       "name": "OpenRA",
       "description": "Modernized RTS for Command & Conquer.",
       "categories": [
