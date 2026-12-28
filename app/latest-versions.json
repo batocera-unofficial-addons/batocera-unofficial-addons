@@ -163,6 +163,9 @@
   "Raspberry Pi Imager": [
    "raspberrypi/rpi-imager"
   ],
+  "RecompLauncher": [
+   "elripalda/RecompLauncher"
+  ],
   "Riverhorse": [
    "thenotoriousfox/riverhorse"
   ],
@@ -862,6 +865,13 @@
    "prerelease": false,
    "published_at": "2026-12-28T02:04:43Z",
    "tag": "v1.4.10"
+  },
+  "elripalda/RecompLauncher": {
+   "assets_updated_at": "2026-12-27T10:25:52Z",
+   "id": 498343329,
+   "prerelease": true,
+   "published_at": "2026-12-27T10:29:54Z",
+   "tag": "v0.95.0-beta.3"
   },
   "endless-sky/endless-sky": {
    "assets_updated_at": "2026-10-31T18:06:45Z",
