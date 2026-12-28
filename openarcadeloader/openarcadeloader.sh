@@ -1,7 +1,8 @@
 #!/bin/bash
 # Installer for Open Arcade Loader, which plays PC-based arcade games (Taito
 # Type X, NESiCAxLive, Sega RingEdge / Nu / ALLS, Konami, Raw Thrills,
-# Lindbergh...) from their original dumps. GPL-3.0:
+# Lindbergh...) from their original dumps. Developed by aderumier
+# (https://github.com/aderumier) of Team Pixel Nostalgia. GPL-3.0:
 # https://github.com/openarcadeloader/openarcadeloader
 # x86_64 only. No games are included or downloaded.
 #
@@ -256,6 +257,7 @@ fi
 
 echo ""
 echo "$APPNAME $release_tag is installed."
+echo "Developed by aderumier of Team Pixel Nostalgia: https://github.com/$REPO"
 echo "Put your games in the arcade systems' folders in /userdata/roms (typex,"
 echo "nesicax, segare, rawthrills, arcadepc...). A system shows up once it has a game."
 echo "Lindbergh games: choose it in Advanced Settings > Emulator."
