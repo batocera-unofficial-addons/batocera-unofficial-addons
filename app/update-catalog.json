@@ -2750,7 +2750,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "1cb981d9c46e4845d33fae2a534c60d3ab35571273b1bd0a788e36ce0250d7ca",
+      "sha256": "9075cb24caf1922dceb60e418a87285f06c2c1150f6c7792d2e0a1dbe5f3c6ba",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -3660,7 +3660,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "7a4065d73db08b71ac9d8f108041c707afd2deed2e529a12d98eaadf2c6d1e61",
+      "sha256": "f92dcc168fd227c7c4e9913d833e3f713393b98d34fc9c63938eafcd8f45ac73",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
@@ -4544,6 +4544,58 @@
       "version_signals": [
         "browser_download_url",
         "version_variable",
+        "json_parser"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "recomplauncher"
+      ],
+      "all_urls": [
+        "https://api.github.com/repos/${REPO",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main",
+        "https://github.com/elripalda/RecompLauncher"
+      ],
+      "app": "RecompLauncher",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "provider_native_identity",
+      "catalog_expression": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/recomplauncher/recomplauncher.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://api.github.com/repos/${REPO",
+        "https://github.com/elripalda/RecompLauncher"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "repos",
+      "github_repo": "${REPO}",
+      "install_root": "/userdata/system/add-ons/recomplauncher",
+      "installer_path": "recomplauncher/recomplauncher.sh",
+      "installer_url": "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/recomplauncher/recomplauncher.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "partial_register_only",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "recursive_copy",
+        "move_replace"
+      ],
+      "sha256": "2052fcf9089f7681ad28507752830798a4a44da80dddbcaf438b11e53a797c5e",
+      "source_family": "other_api",
+      "version_signals": [
+        "browser_download_url",
+        "version_variable",
+        "release_variable",
         "json_parser"
       ]
     },
@@ -7038,16 +7090,16 @@
       "custom_required": 5,
       "family_adapter_candidate": 62,
       "high_confidence_auto_candidate": 28,
-      "inspect_then_family_adapter": 39,
+      "inspect_then_family_adapter": 40,
       "variant_or_child_handling": 13
     },
     "fetch_status": {
-      "ok": 149,
+      "ok": 150,
       "unresolved": 1
     },
     "registration_status": {
       "not_supported": 139,
-      "partial_register_only": 7,
+      "partial_register_only": 8,
       "supported": 3,
       "unknown": 1
     },
@@ -7060,9 +7112,9 @@
       "github_release_api": 28,
       "github_release_download": 56,
       "nested_bua": 13,
-      "other_api": 1,
+      "other_api": 2,
       "unknown": 5
     }
   },
-  "total_apps": 150
+  "total_apps": 151
 }
