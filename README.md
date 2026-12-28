@@ -65,6 +65,7 @@ Special thanks to:
 
 🍷 **Gregoryc** — for developing and sharing the Wine Manager used in the system.
 
+🕹️ **[aderumier](https://github.com/aderumier)** (Team Pixel Nostalgia) — for developing [Open Arcade Loader](https://github.com/openarcadeloader/openarcadeloader), which runs the PC-based arcade games.
 
 🎥 **[KevoBato](https://www.youtube.com/@KevsBatoceraBuilds)** — for his continued support, friendship, and awesome guide videos that help users get the most out of the project.
 
