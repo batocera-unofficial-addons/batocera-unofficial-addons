@@ -43,7 +43,7 @@ main() {
 
     # Program files only; settings and saves are asked about below
     local f
-    for f in arcade-loader payloads systemprofiles linuxloader squashfs-mount VERSION wine-runners \
+    for f in arcade-loader payloads systemprofiles linuxloader linuxloader-run squashfs-mount VERSION wine-runners \
              generator extra cache gui.sh es_systems.state .wine-installed .install; do
         rm -rf "${APP_DIR:?}/${f:?}"
     done
