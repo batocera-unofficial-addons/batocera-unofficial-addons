@@ -1,0 +1,109 @@
+#!/bin/bash
+#nv-gputune custom start script for batocera
+#place it in /userdata/system/services, do chmod +x and enable the service in batocera GUI
+
+SCRIPT="/userdata/system/add-ons/nv-gputune.py"
+BINLINK="/usr/bin/nv-gputune"
+PIDFILE="/var/run/nv_gputune.pid"
+STATEFILE="/var/run/nv_gputune.active"
+LOGFILE="/userdata/system/logs/nv_gputune.log"
+
+get_cfg() {
+    local val
+    if val=$(/usr/bin/batocera-settings-get "$1" 2>/dev/null) && [ -n "$val" ]; then
+        echo "$val"
+    fi
+}
+
+has_nvidia_gpu() {
+    local g
+    for g in /proc/driver/nvidia/gpus/*; do
+        [ -d "$g" ] && return 0
+    done
+    return 1
+}
+
+gpu_matches() {
+    local filter="$1"
+    local info
+    [ -z "$filter" ] && return 0
+    for info in /proc/driver/nvidia/gpus/*/information; do
+        [ -r "$info" ] || continue
+        if grep -i "^Model:" "$info" | grep -qiF "$filter"; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+case "$1" in
+    start)
+
+ 		#do we have a nv card?
+		if ! has_nvidia_gpu; then
+            echo "No active NVIDIA card found – Tuning skipped." > "$LOGFILE"
+            exit 0
+        fi
+
+		GPU_FILTER=$(get_cfg "nv_gputune.gpu")
+		if ! gpu_matches "$GPU_FILTER"; then
+    		echo "GPU doesnt match nv_gputune.gpu='$GPU_FILTER' – Tuning skipped." > "$LOGFILE"
+    		exit 0
+		fi
+	
+		#make symlink for easier access
+		[ -x "$SCRIPT" ] && ln -sf "$SCRIPT" "$BINLINK"
+
+		#prevent second start
+        if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+            exit 0
+        fi
+
+        POWER=$(get_cfg "nv_gputune.power")
+        MIN_CLOCK=$(get_cfg "nv_gputune.min_clock")
+        MAX_CLOCK=$(get_cfg "nv_gputune.max_clock")
+        OFFSET=$(get_cfg "nv_gputune.offset")
+		MEM_OFFSET=$(get_cfg "nv_gputune.mem_offset")
+        FAN_CURVE=$(get_cfg "nv_gputune.fan_curve")
+
+        ARGS=()
+        [ -n "$POWER" ] && ARGS+=(-p "$POWER")
+        [ -n "$MIN_CLOCK" ] && [ -n "$MAX_CLOCK" ] && ARGS+=(-c "$MIN_CLOCK" "$MAX_CLOCK")
+        [ -n "$OFFSET" ] && ARGS+=(-o "$OFFSET")
+		[ -n "$MEM_OFFSET" ] && ARGS+=(-m "$MEM_OFFSET")
+
+        if [ -n "$FAN_CURVE" ] && [ "$FAN_CURVE" != "auto" ]; then
+            python3 -u "$SCRIPT" "${ARGS[@]}" --fan-curve "$FAN_CURVE" > "$LOGFILE" 2>&1 &
+            echo $! > "$PIDFILE"
+            touch "$STATEFILE"
+        elif [ ${#ARGS[@]} -gt 0 ]; then
+            python3 -u "$SCRIPT" "${ARGS[@]}" > "$LOGFILE" 2>&1
+            touch "$STATEFILE"
+        else
+            echo "No nv_gputune-values found batocera.conf – nothing to do." > "$LOGFILE"
+        fi
+        ;;
+    stop)
+        if [ -f "$PIDFILE" ]; then
+            PID=$(cat "$PIDFILE")
+            if kill -0 "$PID" 2>/dev/null; then
+                kill "$PID"
+                for i in 1 2 3 4 5; do
+                    kill -0 "$PID" 2>/dev/null || break
+                    sleep 1
+                done
+            fi
+            rm -f "$PIDFILE"
+        fi
+        if [ -f "$STATEFILE" ]; then
+            python3 "$SCRIPT" -r >> "$LOGFILE" 2>&1
+            rm -f "$STATEFILE"
+        fi
+        ;;
+    *)
+        echo "Usage: $0 {start|stop}"
+        exit 1
+        ;;
+esac
+
+exit 0
