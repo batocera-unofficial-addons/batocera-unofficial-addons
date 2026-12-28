@@ -152,7 +152,7 @@ grep -q '^runners_dir: wine-runners$' "$new/launcher.yaml" && grep -q '^runner_i
 echo "Installing..."
 for f in arcade-loader payloads systemprofiles linuxloader squashfs-mount VERSION; do
     [ -e "$new/$f" ] || continue
-    rm -rf "${install_dir:?}/${f:?}"
+    rm -rf "$install_dir/${f:?}"
     mv "$new/$f" "$install_dir/$f" || fail "Failed to install $APPNAME ($f)."
 done
 # Settings the user changed are kept
@@ -164,7 +164,7 @@ mkdir -p "$install_dir/wine-runners" "$install_dir/wine-prefix" "$install_dir/ex
 if [ -d "$new/wine-prefix" ]; then
     for dir in wine-runners wine-prefix; do
         for part in "$new/$dir"/*; do
-            rm -rf "${install_dir:?}/${dir:?}/${part##*/}"
+            rm -rf "$install_dir/${dir:?}/${part##*/}"
             mv "$part" "$install_dir/$dir/" || fail "Failed to install the Wine files."
         done
     done
@@ -180,7 +180,7 @@ if [ -n "$runner" ] && [ -x "$runner/bin/wine" ]; then
     old=$(cat "$install_dir/.wine-installed" 2>/dev/null)
     old_name=$(basename "${old%/files}")
     if [ -n "$old" ] && [ "$old" != "$runner" ] && [ -d "$install_dir/wine-runners/$old_name" ]; then
-        rm -rf "${install_dir:?}/wine-runners/${old_name:?}"
+        rm -rf "$install_dir/wine-runners/${old_name:?}"
     fi
     echo "$runner" > "$install_dir/.wine-installed"
 else
@@ -197,7 +197,7 @@ if [ "$launcher" = "batocera-launch" ]; then
     printf '[batocera_launch.emulators]\nopenarcadeloader = batocera_launch_openarcadeloader:OpenArcadeLoader\n' \
         > "$dist_info/entry_points.txt"
     # Left from before an update to Batocera 44
-    rm -rf "${install_dir:?}/generator"
+    rm -rf "$install_dir/generator"
 else
     code_dir="$install_dir/generator/openarcadeloader"
     mkdir -p "$code_dir"
