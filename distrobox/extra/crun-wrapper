@@ -1,0 +1,22 @@
+#!/bin/bash
+# Podman's runtime: crun, except for one thing it can't do on Batocera with
+# BUA's Docker add-on. To stop a box Podman runs `crun kill --all`, and with the
+# older cgroups that add-on mounts, crun looks for the box's processes in the
+# memory cgroup. There is none (at most an empty folder crun made), so it stops
+# nothing and reports no error: the box keeps running and can't be opened again.
+# This finds them in the freezer cgroup.
+
+cgroups="/sys/fs/cgroup"
+
+if [[ " $* " == *" kill --all "* ]] && [ ! -e "${cgroups}/memory/cgroup.procs" ]; then
+    # ... kill --all <id> <signal>
+    signal="${*: -1}"
+    procs="${cgroups}/freezer/libpod_parent/libpod-${*: -2:1}/cgroup.procs"
+    if [ -r "${procs}" ]; then
+        while read -r pid; do
+            kill -s "${signal}" "${pid}" 2>/dev/null
+        done < "${procs}"
+        exit 0
+    fi
+fi
+exec /userdata/system/add-ons/distrobox/tools/crun "$@"
