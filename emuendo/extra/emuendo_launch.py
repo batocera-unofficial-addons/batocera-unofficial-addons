@@ -142,6 +142,28 @@ def _copy_profiles():
         shutil.copyfile(theirs, mine)
 
 
+def _apply_username():
+    """The player's username (chosen in the setup, kept in invite.json) is the name of the Ryujinx
+    user they play as, at every game: the name other players see is the same in every Emuendo game,
+    even if the user was renamed in Ryujinx since."""
+    name = str((read_json(INVITE) or {}).get("username") or "")
+    path = f"{HOME}/system/Profiles.json"
+    data = read_json(path) if name else None
+    if not data:
+        return
+    profiles = data.get("profiles") or data.get("Profiles") or []
+    last = str(data.get("last_opened") or data.get("LastOpened") or "").lower()
+    uid = lambda p: str(p.get("user_id") or p.get("UserId") or "").lower()
+    prof = next((p for p in profiles if uid(p) == last), profiles[0] if len(profiles) == 1 else None)
+    if prof is None:
+        return
+    key = "name" if "name" in prof else "Name"
+    if prof.get(key) != name:
+        prof[key] = name
+        write_json(path, data)
+        log(f"Ryujinx user named {name} (your username)")
+
+
 def _share_updates_dlc():
     """Each game's update and DLC lists (games/<id>/updates.json and dlc.json, where Ryujinx and
     content managers record them) are the Switch add-on Ryujinx's: links to its files, so both always
@@ -418,6 +440,7 @@ def configure(config, controllers, rom):
     game = "" if rom == "config" else rom
     os.makedirs(HOME, exist_ok=True)
     _copy_profiles()
+    _apply_username()
     if not os.path.exists(sc.RYUJINX_JSON):
         prepare()
     _copy_controls()
