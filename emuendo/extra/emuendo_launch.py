@@ -219,6 +219,38 @@ def _follow_controllers(sc, controllers):
         write_json(path, conf)
 
 
+NINTENDO = "7e05"   # Nintendo's USB vendor id (057e) as it sits in an SDL GUID
+
+
+def _nintendo_layout(controllers, db=""):
+    """SDL mappings for Nintendo controllers with A/B and X/Y swapped, for this build.
+    This build's controller library reads a Nintendo controller's face buttons the other way round
+    from the Switch add-on's Ryujinx (found on a Pro Controller: the layout of an Xbox pad). ES's
+    mapping of the controller, with those swapped, puts them back where they are on the controller.
+    `db` holds mappings already set (from switch_config.py): theirs for the same controller is
+    replaced, the rest kept."""
+    swap = {"a": "b", "b": "a", "x": "y", "y": "x"}
+    lines = {}
+    for pad in controllers or []:
+        guid = str(getattr(pad, "guid", "") or "").lower()
+        make = getattr(pad, "generate_sdl_game_db_line", None)
+        if len(guid) != 32 or guid[8:12] != NINTENDO or make is None or guid in lines:
+            continue
+        try:
+            fields = make().strip().rstrip(",").split(",")
+        except Exception:
+            continue
+        out = fields[:2]
+        for f in fields[2:]:
+            key, sep, value = f.partition(":")
+            out.append(swap.get(key, key) + sep + value if sep else f)
+        lines[guid] = ",".join(out) + ","
+    if not lines:
+        return db
+    kept = [l for l in str(db or "").splitlines() if l.strip() and l.split(",")[0].lower() not in lines]
+    return "\n".join(kept + list(lines.values()))
+
+
 def _wanted(internet=True):
     """Online play, and no update check: Ryujinx's own updater would replace this build. The game
     starts full screen straight away: without ignore_applet this build opens its Nextendo home menu
@@ -323,6 +355,11 @@ def configure(config, controllers, rom):
     _wanted()
     _skip_wizard()
     env = dict(sc.env("ryujinx"), **extra)
+    db = _nintendo_layout(controllers, env.get("SDL_GAMECONTROLLERCONFIG", ""))
+    if db:
+        env["SDL_GAMECONTROLLERCONFIG"] = db
+        if db != extra.get("SDL_GAMECONTROLLERCONFIG"):
+            log("Nintendo controller: face buttons as on the controller")
     env.update({"XDG_CONFIG_HOME": CONFIGS, "LANG": "C.UTF-8", "DOTNET_EnableAlternateStackCheck": "1"})
     # Ryujinx refuses to run as root: the Switch add-on's as-user.py runs it as an ordinary user
     command = [sys.executable, f"{ADDON}/emuendo_launch.py", "--play", sys.executable, AS_USER, BUILD_EXE]
