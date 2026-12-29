@@ -361,7 +361,7 @@
     },
     {
       "name": "Emuendo",
-      "description": "Private online play for the Switch games you own, with friends and family: Mario Kart 8 Deluxe, Super Smash Bros. Ultimate and Splatoon 2 on Ryujinx. Adds the Emuendo setup to Ports (request an invite or enter your code). Uses Google Chrome.",
+      "description": "Private online play for the Switch games you own, with friends and family: Mario Kart 8 Deluxe, Super Smash Bros. Ultimate and Splatoon 2. Adds the Emuendo emulator to Switch and its setup to Ports. Needs the Switch add-on.",
       "categories": [
         "Game Utilities"
       ],
