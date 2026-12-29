@@ -61,6 +61,10 @@
   "Desktop (Docker)": [
    "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
+  "Distrobox": [
+   "89luca89/distrobox",
+   "mgoltzsche/podman-static@v5.8.11"
+  ],
   "Docker": [
    "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
@@ -138,6 +142,9 @@
   "OBS": [
    "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
+  "Open Arcade Loader": [
+   "openarcadeloader/openarcadeloader"
+  ],
   "OpenRA": [
    "OpenRA/OpenRA"
   ],
@@ -155,6 +162,9 @@
   ],
   "Raspberry Pi Imager": [
    "raspberrypi/rpi-imager"
+  ],
+  "RecompLauncher": [
+   "elripalda/RecompLauncher"
   ],
   "Riverhorse": [
    "thenotoriousfox/riverhorse"
@@ -275,6 +285,13 @@
    "prerelease": false,
    "published_at": "2026-12-10T16:37:07Z",
    "tag": "v0.26.0"
+  },
+  "89luca89/distrobox": {
+   "assets_updated_at": "2026-12-25T00:28:51Z",
+   "id": 496760472,
+   "prerelease": false,
+   "published_at": "2026-12-25T00:28:52Z",
+   "tag": "2.0.0"
   },
   "AzaharPlus/AzaharPlus": {
    "assets_updated_at": "2026-12-04T07:43:17Z",
@@ -458,11 +475,11 @@
    "tag": "v1.7.3"
   },
   "Weigh13/spelunkr-pc": {
-   "assets_updated_at": "2026-12-15T21:56:42Z",
-   "id": 483939147,
+   "assets_updated_at": "2026-12-28T02:43:58Z",
+   "id": 500263902,
    "prerelease": false,
-   "published_at": "2026-12-15T21:53:05Z",
-   "tag": "v1.1.1"
+   "published_at": "2026-12-28T02:36:16Z",
+   "tag": "v1.1.2"
   },
   "YARC-Official/YARC-Launcher": {
    "assets_updated_at": "2026-04-11T09:05:57Z",
@@ -843,11 +860,18 @@
    "tag": "v7.1"
   },
   "crazyriddler/xbased": {
-   "assets_updated_at": "2026-12-27T10:04:00Z",
-   "id": 499406657,
+   "assets_updated_at": "2026-12-28T02:04:42Z",
+   "id": 500239171,
    "prerelease": false,
-   "published_at": "2026-12-27T10:04:01Z",
-   "tag": "v1.4.9"
+   "published_at": "2026-12-28T02:04:43Z",
+   "tag": "v1.4.10"
+  },
+  "elripalda/RecompLauncher": {
+   "assets_updated_at": "2026-12-27T10:25:52Z",
+   "id": 498343329,
+   "prerelease": true,
+   "published_at": "2026-12-27T10:29:54Z",
+   "tag": "v0.95.0-beta.3"
   },
   "endless-sky/endless-sky": {
    "assets_updated_at": "2026-10-31T18:06:45Z",
@@ -864,10 +888,10 @@
    "tag": "v1.41.0"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-27T07:04:04Z",
-   "id": 499272337,
+   "assets_updated_at": "2026-12-28T07:55:35Z",
+   "id": 500525318,
    "prerelease": false,
-   "published_at": "2026-12-27T07:02:37Z",
+   "published_at": "2026-12-28T07:54:22Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
@@ -904,6 +928,19 @@
    "prerelease": false,
    "published_at": "2026-11-24T22:32:36Z",
    "tag": "v2.1.0"
+  },
+  "mgoltzsche/podman-static@v5.8.11": {
+   "assets": {
+    "podman-linux-amd64.tar.gz": "2026-11-25T21:08:59Z",
+    "podman-linux-amd64.tar.gz.asc": "2026-11-25T21:08:58Z",
+    "podman-linux-arm64.tar.gz": "2026-11-25T21:08:59Z",
+    "podman-linux-arm64.tar.gz.asc": "2026-11-25T21:08:58Z"
+   },
+   "assets_updated_at": "2026-11-25T21:08:59Z",
+   "id": 458652447,
+   "prerelease": false,
+   "published_at": "2026-11-25T21:09:00Z",
+   "tag": "v5.8.11"
   },
   "minecraft-linux/appimage-builder": {
    "assets_updated_at": "2024-10-23T20:43:03Z",
@@ -946,6 +983,13 @@
    "published_at": "2026-12-24T14:47:20Z",
    "tag": "nightly"
   },
+  "openarcadeloader/openarcadeloader": {
+   "assets_updated_at": "2026-12-29T00:38:06Z",
+   "id": 501672199,
+   "prerelease": false,
+   "published_at": "2026-12-29T00:38:06Z",
+   "tag": "v0.47"
+  },
   "peazip/PeaZip": {
    "assets_updated_at": "2026-12-05T08:08:32Z",
    "id": 470137285,
@@ -983,13 +1027,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261227083849-x86_64.AppImage": "2026-12-27T12:15:36Z",
-    "firefox-nightly-164.0.r20261227083849-x86_64.AppImage.zsync": "2026-12-27T12:15:37Z"
+    "firefox-nightly-164.0.r20261228214803-x86_64.AppImage": "2026-12-29T00:33:36Z",
+    "firefox-nightly-164.0.r20261228214803-x86_64.AppImage.zsync": "2026-12-29T00:33:37Z"
    },
-   "assets_updated_at": "2026-12-27T12:15:37Z",
-   "id": 499515991,
+   "assets_updated_at": "2026-12-29T00:33:37Z",
+   "id": 501668611,
    "prerelease": false,
-   "published_at": "2026-12-27T12:15:02Z",
+   "published_at": "2026-12-29T00:33:10Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
