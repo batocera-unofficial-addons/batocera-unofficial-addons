@@ -68,6 +68,8 @@ HOSTS_MARK = "# emuendo"
 HOST_NAMES = "nat.nextendo.network nex.nextendo.network"
 NAT_IP = "127.0.0.1"   # NAT check 2 is answered on this machine by the local helper
 SYSTEM_CA = "/etc/ssl/certs/ca-certificates.crt"
+MAX_MAP_COUNT = "/proc/sys/vm/max_map_count"
+MAP_COUNT_NEEDED = 524288   # below it this build stops before the game with a warning
 HELPER_WAIT = 10
 
 
@@ -359,6 +361,30 @@ def _on_signal(signum, _frame):
         _child[0].send_signal(signum)
 
 
+def raise_map_count():
+    """Ryujinx needs vm.max_map_count of 524288 or more; Batocera has 65530. Raised while the game
+    runs only. Returns the value to put back (None: nothing changed)."""
+    try:
+        with open(MAX_MAP_COUNT) as f:
+            current = int(f.read().strip())
+        if current >= MAP_COUNT_NEEDED:
+            return None
+        with open(MAX_MAP_COUNT, "w") as f:
+            f.write(str(MAP_COUNT_NEEDED))
+        return current
+    except (OSError, ValueError):
+        return None
+
+
+def restore_map_count(value):
+    if value is not None:
+        try:
+            with open(MAX_MAP_COUNT, "w") as f:
+                f.write(str(value))
+        except OSError:
+            pass
+
+
 def _run(command, env):
     _child.append(subprocess.Popen(command, env=env))
     while True:
@@ -372,11 +398,14 @@ def play(command):
     _child.clear()
     for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         signal.signal(signum, _on_signal)
+    old_map_count = raise_map_count()
     try:
         return _play(command)
     except _Stopped:
         log("stopped before the game started")
         return 128 + signal.SIGTERM
+    finally:
+        restore_map_count(old_map_count)
 
 
 def _play(command):
