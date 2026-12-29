@@ -137,11 +137,15 @@ def _copy_profiles():
 
 
 def _wanted(internet=True):
-    """Online play, and no update check: Ryujinx's own updater would replace this build."""
+    """Online play, and no update check: Ryujinx's own updater would replace this build. The game
+    starts full screen straight away: without ignore_applet this build opens its Nextendo home menu
+    instead, and without start_no_ui it shows Ryujinx's window around the game."""
     path = f"{HOME}/Config.json"
     conf = read_json(path)
     wanted = {"enable_internet_access": internet, "multiplayer_mode": 0,
-              "check_updates_on_start": False, "update_checker_type": "Off"}
+              "check_updates_on_start": False, "update_checker_type": "Off",
+              "ignore_applet": True, "start_no_ui": True, "start_fullscreen": True,
+              "ignore_missing_services": True}
     if conf is not None and any(conf.get(k) != v for k, v in wanted.items()):
         conf.update(wanted)
         write_json(path, conf)
