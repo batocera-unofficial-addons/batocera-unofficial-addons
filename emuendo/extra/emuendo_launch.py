@@ -5,8 +5,8 @@ online through an Emuendo server.
 
 Emuendo has its own Ryujinx (Ryujinx 1.10.7 from Nextendo, in add-ons/emuendo/ryujinx) and its own
 settings (configs/emuendo/Ryujinx). It shares only the saves, installed firmware, updates and DLC with
-the Switch add-on's Ryujinx (/userdata/saves/switch/ryujinx/bis) and the keys in /userdata/bios/switch,
-through the Switch add-on's own switch_config.py.
+the Switch add-on's Ryujinx (/userdata/saves/switch/ryujinx/bis, through the Switch add-on's own
+switch_config.py, and each game's update and DLC lists) and the keys in /userdata/bios/switch.
 
 Used by:
   configure()         the launchers: the configgen generator (Batocera 43 and earlier) and the
@@ -138,6 +138,28 @@ def _copy_profiles():
         shutil.copyfile(theirs, mine)
 
 
+def _share_updates_dlc():
+    """Each game's update and DLC lists (games/<id>/updates.json and dlc.json, where Ryujinx and
+    content managers record them) are the Switch add-on Ryujinx's: links to its files, so both always
+    have the same updates and DLC. The rest of games/<id> (caches, per-game settings) stays separate."""
+    top = f"{RYUJINX_HOME}/games"
+    try:
+        ids = sorted(os.listdir(top))
+    except OSError:
+        return
+    for gid in ids:
+        for name in ("updates.json", "dlc.json"):
+            theirs, mine = f"{top}/{gid}/{name}", f"{HOME}/games/{gid}/{name}"
+            if not os.path.isfile(theirs) or os.path.islink(theirs):
+                continue
+            if os.path.islink(mine) and os.readlink(mine) == theirs:
+                continue
+            os.makedirs(os.path.dirname(mine), exist_ok=True)
+            if os.path.lexists(mine):
+                os.remove(mine)
+            os.symlink(theirs, mine)
+
+
 def _copy_controls():
     """The controls: while Emuendo has no controller set up, the Switch add-on Ryujinx's, so a
     controller set up there (or with the Switch controller option on "emulator") works here too."""
@@ -224,6 +246,7 @@ def prepare():
             sc.ryujinx_defaults(conf)
             sc.ryujinx_save(conf)
     _copy_controls()
+    _share_updates_dlc()
     _wanted()
     _skip_wizard()
 
@@ -248,6 +271,7 @@ def configure(config, controllers, rom):
     if not os.path.exists(sc.RYUJINX_JSON):
         prepare()
     _copy_controls()
+    _share_updates_dlc()
     extra = sc.configure_ryujinx(config, controllers, game)
     _wanted()
     _skip_wizard()
