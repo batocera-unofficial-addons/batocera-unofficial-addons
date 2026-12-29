@@ -10,16 +10,15 @@ from ..Generator import Generator
 _LAUNCHER = '/userdata/system/add-ons/xbased/launcher'
 _IMAGES = ('.iso', '.xiso', '.chd')
 
-# Started by EmulationStation on Wayland (Batocera's x86-64-v3 image), where
-# xbased's X11 frame window runs through XWayland and its game window didn't
-# get the focus, so xbased muted the game as one in the background (only its
-# menu sound was heard):
-# - frame=0: the game in its own window, as xemu's is
-# - mutebg=0: the game's sound on even when its window isn't in front
-# The Xorg images weren't affected, so there nothing changes.
+# Started by EmulationStation on Wayland (Batocera's x86-64-v3 image), the
+# game's window could be left without the focus, and xbased mutes a game it
+# takes for one in the background (only its menu sound was heard), so
+# mutebg=0 keeps the game's sound on. The Xorg images weren't affected, so
+# there nothing changes. (xbased 1.4 took out the X11 frame window that
+# caused it, and with it the frame option that was passed here.)
 def es_options() -> list[str]:
     if 'WAYLAND_DISPLAY' in os.environ:
-        return ['fullscreen=1', 'frame=0', 'mutebg=0']
+        return ['fullscreen=1', 'mutebg=0']
     return ['fullscreen=1']
 
 

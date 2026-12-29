@@ -6,7 +6,6 @@ arch=$(uname -m)
 
 if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
-    appimage_url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/"
 else
     dialog --title "Lutris" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
     exit 1
@@ -16,6 +15,15 @@ fi
 echo "Downloading Lutris..."
 
 mkdir -p /userdata/system/add-ons/lutris
+lutris_file="/userdata/system/add-ons/lutris/lutris"
+
+# Download to a temporary file first, before anything installed is touched, so
+# a failed download leaves the current Lutris and its data as they were
+if ! wget -q --show-progress -O "$lutris_file.new" "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/lutris.AppImage"; then
+    rm -f "$lutris_file.new"
+    dialog --title "Lutris" --msgbox "Failed to download Lutris." 8 60
+    exit 1
+fi
 
 ###########################################################
 # Migrate data from old build (FlatImage container)       #
@@ -87,7 +95,7 @@ fi
 # Old build put a launcher in Ports; Lutris now has its own system
 if [ -f /userdata/roms/ports/Lutris.sh ]; then
     echo "Removing old Lutris Ports launcher..."
-    rm -f /userdata/roms/ports/Lutris.sh /userdata/roms/ports/Lutris.sh.keys
+    rm -f /userdata/roms/ports/Lutris.sh /userdata/roms/ports/Lutris.sh.keys /userdata/roms/ports/images/lutrislogo.jpg
     if [ -f /userdata/roms/ports/gamelist.xml ]; then
         xmlstarlet ed -d "/gameList/game[path='./Lutris.sh']" \
           /userdata/roms/ports/gamelist.xml > /userdata/roms/ports/gamelist.xml.tmp \
@@ -96,17 +104,7 @@ if [ -f /userdata/roms/ports/Lutris.sh ]; then
 fi
 ###########################################################
 
-lutris_file="/userdata/system/add-ons/lutris/lutris"
-
-# Always replace — ensures new version is downloaded cleanly
-rm -f "$lutris_file"
-wget -q --show-progress -O "$lutris_file" "$appimage_url/lutris.AppImage"
-
-if [ $? -ne 0 ]; then
-    dialog --title "Lutris" --msgbox "Failed to download Lutris." 8 60
-    exit 1
-fi
-
+mv -f "$lutris_file.new" "$lutris_file"
 chmod a+x /userdata/system/add-ons/lutris/lutris
 echo "Lutris marked as executable."
 
@@ -206,6 +204,7 @@ echo "Downloading Lutris logo..."
 curl -L -o /userdata/roms/lutris/images/lutrislogo.jpg \
     https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/lutris/extra/logo.jpg
 
+# Delete the old entry first, so a reinstall doesn't add a second one
 echo "Adding LutrisView to gamelist.xml..."
 if [[ ! -f /userdata/roms/lutris/gamelist.xml ]]; then
     echo '<?xml version="1.0" encoding="UTF-8"?>' > /userdata/roms/lutris/gamelist.xml
@@ -213,6 +212,7 @@ if [[ ! -f /userdata/roms/lutris/gamelist.xml ]]; then
     echo '</gameList>' >> /userdata/roms/lutris/gamelist.xml
 fi
 xmlstarlet ed \
+  -d "/gameList/game[path='./LutrisView.sh']" \
   -s "/gameList" -t elem -n "game" -v "" \
   -s "/gameList/game[last()]" -t elem -n "path" -v "./LutrisView.sh" \
   -s "/gameList/game[last()]" -t elem -n "name" -v "LutrisView" \

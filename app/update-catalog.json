@@ -686,7 +686,7 @@
         "move_replace",
         "service_changes"
       ],
-      "sha256": "9fa98c838b3c528b253b21e76b645ffef73d3ba1c3edd23325c2aafcad6208cc",
+      "sha256": "caa45b7602a2331d33c00a17eba8db7cf5a6c6e2d2c5888c6f1418df7a704416",
       "source_family": "github_release_api",
       "version_signals": [
         "browser_download_url",
@@ -988,8 +988,8 @@
       "catalog_expression": "curl -fsSL https://chdress.8101987.xyz/install.sh | sh",
       "conversion_status": "inspect_then_family_adapter",
       "declared_payload_sha256": {
-        "arm64": "71a2a11f904ca3f84d88a93b3765cf6d1adeace9795702228794524d49c5a96b",
-        "x86_64": "ac7a4da00a1acf3ae5f24afafefcf438db32cb552b890dddbf223e07b55d2f4d"
+        "arm64": "61fe38703448cbfb09480e896b2b8e13fb8149a7d6062736e3ad7fcb41b5ec8b",
+        "x86_64": "e066b2905480f5e40b90eb09edcaa537aa487eb0422288e0e25e69ed17d5c782"
       },
       "external_urls": [
         "https://chdress.8101987.xyz"
@@ -1020,7 +1020,7 @@
         "recursive_copy",
         "service_changes"
       ],
-      "sha256": "7da6d2124445e906173668309695337fabe608812dc580cbdb5c7fd884728017",
+      "sha256": "40ea7f582da3d11ee2b4de96b775550e5870950c6bbb534c5c3fe14ca470425c",
       "source_family": "direct_web",
       "version_signals": [
         "version_variable",
@@ -1624,6 +1624,61 @@
       "sha256": "f680440a86d433aa55b279718dbf89d1717ad9d0ff3f7f9a14edc4cbd30b64b0",
       "source_family": "direct_web",
       "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "distrobox"
+      ],
+      "all_urls": [
+        "https://api.github.com/repos/${owner",
+        "https://github.com/89luca89/distrobox",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main",
+        "https://github.com/mgoltzsche/podman-static",
+        "https://github.com/mgoltzsche/podman-static/releases/download/v5.8.11/podman-linux-amd64.tar.gz"
+      ],
+      "app": "Distrobox",
+      "candidate_app_version_strategy": "custom",
+      "candidate_update_identity_strategy": "github_release_id",
+      "catalog_expression": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/distrobox/distrobox.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://api.github.com/repos/${owner",
+        "https://github.com/89luca89/distrobox",
+        "https://github.com/mgoltzsche/podman-static",
+        "https://github.com/mgoltzsche/podman-static/releases/download/v5.8.11/podman-linux-amd64.tar.gz"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "${owner}",
+      "github_repo": "${repo}",
+      "install_root": "/userdata/system/add-ons/distrobox",
+      "installer_path": "distrobox/distrobox.sh",
+      "installer_url": "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/distrobox/distrobox.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "partial_register_only",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "extract_archive",
+        "move_replace"
+      ],
+      "sha256": "72bb5c8c70dd4c2aa7610f555afea0243a6de21b2fd5de48fd14cf4f62ad4552",
+      "source_family": "github_release_api",
+      "version_signals": [
+        "browser_download_url",
+        "release_variable",
+        "json_parser"
+      ]
     },
     {
       "adapter_files": [],
@@ -2695,7 +2750,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "f4e67402ddb3428ba9e1a471b61f15780ae1000efc894f8d126975111ad4092d",
+      "sha256": "d27b85e3db4537e275b3e6e4f46fed8aba746be7ab3e1a24d9162d0e1a51c9d1",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -3134,15 +3189,13 @@
         "http://127.0.0.1:1234/reloadgames",
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/lutris/extra/icon.png",
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/lutris/extra/logo.jpg",
-        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/",
-        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/lutris_part_aa",
-        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/lutris_part_ab",
-        "https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/refs/heads/main/lutris/extra/Lutris.sh.keys"
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/lutris.AppImage",
+        "https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/main/lutris/extra"
       ],
       "app": "Lutris",
       "candidate_app_version_strategy": "existing_version_variable",
       "candidate_update_identity_strategy": "release_tag_or_asset_identity",
-      "catalog_expression": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/lutris/lutris.sh | bash",
+      "catalog_expression": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/lutris/lutris2.sh | bash",
       "conversion_status": "family_adapter_candidate",
       "declared_payload_sha256": {},
       "external_urls": [
@@ -3153,13 +3206,11 @@
       "github_owner": "batocera-unofficial-addons",
       "github_repo": "batocera-unofficial-addons",
       "install_root": "/userdata/system/add-ons/lutris",
-      "installer_path": "lutris/lutris.sh",
-      "installer_url": "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/lutris/lutris.sh",
+      "installer_path": "lutris/lutris2.sh",
+      "installer_url": "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/lutris/lutris2.sh",
       "payload_urls_by_arch": {},
       "post_install_registration": "not_present",
-      "referenced_scripts": [
-        "lutris/extra/Lutris.sh"
-      ],
+      "referenced_scripts": [],
       "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
@@ -3168,10 +3219,11 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [
+        "rm_rf",
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "b5a23a4fae3c631b0dabd6836fb1b6da99de3a9d4efec75ecca9c07fd501f1bd",
+      "sha256": "b6d1d918ccb46f3d58e1a6293c18c0a94e274a8f31cc04e05c54f00d6b78a609",
       "source_family": "github_release_download",
       "version_signals": [
         "version_variable"
@@ -3608,7 +3660,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "c2ba462ed60521f358ca065c55afdd444bccc89516886c829e54dd43b3b1afa8",
+      "sha256": "f6eeb1d7dbb3df02b3172a8eee7cee889e3b519eee2ce6c4be6f209ea05ee79c",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
@@ -3740,6 +3792,66 @@
       "source_family": "github_release_download",
       "version_signals": [
         "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "openarcadeloader"
+      ],
+      "all_urls": [
+        "https://api.github.com/repos/$REPO/releases/latest",
+        "https://github.com/$REPO",
+        "https://github.com/aderumier",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/app",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/openarcadeloader",
+        "https://github.com/openarcadeloader/openarcadeloader",
+        "https://raw.githubusercontent.com/$REPO/$release_tag/tools/batocera/launcher-openarcadeloader.yaml"
+      ],
+      "app": "Open Arcade Loader",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "github_release_or_asset_id",
+      "catalog_expression": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/openarcadeloader/openarcadeloader.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://api.github.com/repos/$REPO/releases/latest",
+        "https://github.com/$REPO",
+        "https://github.com/aderumier",
+        "https://github.com/openarcadeloader/openarcadeloader",
+        "https://raw.githubusercontent.com/$REPO/$release_tag/tools/batocera/launcher-openarcadeloader.yaml"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "repos",
+      "github_repo": "$REPO",
+      "install_root": null,
+      "installer_path": "openarcadeloader/openarcadeloader.sh",
+      "installer_url": "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/openarcadeloader/openarcadeloader.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "partial_register_only",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": true,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "extract_archive",
+        "recursive_copy",
+        "move_replace"
+      ],
+      "sha256": "201791c34a18853c9d966c456af44d8b9f0de127078a70bcb88f52fdb626c05a",
+      "source_family": "github_release_download",
+      "version_signals": [
+        "browser_download_url",
+        "version_variable",
+        "release_variable",
+        "json_parser"
       ]
     },
     {
@@ -4432,6 +4544,58 @@
       "version_signals": [
         "browser_download_url",
         "version_variable",
+        "json_parser"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "recomplauncher"
+      ],
+      "all_urls": [
+        "https://api.github.com/repos/${REPO",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main",
+        "https://github.com/elripalda/RecompLauncher"
+      ],
+      "app": "RecompLauncher",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "provider_native_identity",
+      "catalog_expression": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/recomplauncher/recomplauncher.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://api.github.com/repos/${REPO",
+        "https://github.com/elripalda/RecompLauncher"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "repos",
+      "github_repo": "${REPO}",
+      "install_root": "/userdata/system/add-ons/recomplauncher",
+      "installer_path": "recomplauncher/recomplauncher.sh",
+      "installer_url": "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/recomplauncher/recomplauncher.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "partial_register_only",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "recursive_copy",
+        "move_replace"
+      ],
+      "sha256": "2052fcf9089f7681ad28507752830798a4a44da80dddbcaf438b11e53a797c5e",
+      "source_family": "other_api",
+      "version_signals": [
+        "browser_download_url",
+        "version_variable",
+        "release_variable",
         "json_parser"
       ]
     },
@@ -6408,8 +6572,10 @@
       "registration_adapter": "converted/integration-packages/x11vnc/091-X11VNC.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
-        "paths": [],
-        "verdict": "keeps_settings"
+        "paths": [
+          "/userdata/system/add-ons/.wayvnc-install"
+        ],
+        "verdict": "may_reset"
       },
       "rolling_release_candidate": false,
       "safety_flags": [
@@ -6423,7 +6589,7 @@
     {
       "adapter_files": [],
       "addon_dirs": [
-        "wayvnc.tar.gz"
+        "wayvnc"
       ],
       "all_urls": [
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/wayvnc/extra",
@@ -6454,22 +6620,26 @@
       "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
-        "paths": [],
-        "verdict": "keeps_settings"
+        "paths": [
+          "/userdata/system/add-ons/.wayvnc-install"
+        ],
+        "verdict": "may_reset"
       },
       "rolling_release_candidate": false,
       "safety_flags": [
+        "rm_rf",
         "delete_addons",
+        "move_replace",
         "service_changes"
       ],
-      "sha256": "b340bba7bd5e6f8ea6f290ccedc7f9e7017e7c21a83e8b2cdf9000062bbcf37c",
+      "sha256": "03dafb79514229cd938feb3e6254625bd061bfdd9fee7b03e19b70fe7de333d4",
       "source_family": "nested_bua",
       "version_signals": []
     },
     {
       "adapter_files": [],
       "addon_dirs": [
-        "wayvnc.tar.gz"
+        "wayvnc"
       ],
       "all_urls": [
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/wayvnc/extra",
@@ -6501,15 +6671,19 @@
       "registration_adapter": null,
       "registration_status": "not_supported",
       "reinstall_safety": {
-        "paths": [],
-        "verdict": "keeps_settings"
+        "paths": [
+          "/userdata/system/add-ons/.wayvnc-install"
+        ],
+        "verdict": "may_reset"
       },
       "rolling_release_candidate": false,
       "safety_flags": [
+        "rm_rf",
         "delete_addons",
+        "move_replace",
         "service_changes"
       ],
-      "sha256": "75de64fa01d1a381d12a2713bfe4f63eb9673066f7c6389ea3562ca76e1466e3",
+      "sha256": "9b8e3674b1343283b0b4b0ed51f52694b3f674fb1ffc58de3b2c4c18867956be",
       "source_family": "nested_bua",
       "version_signals": []
     },
@@ -6914,18 +7088,18 @@
     "conversion_status": {
       "already_registration_capable": 3,
       "custom_required": 5,
-      "family_adapter_candidate": 61,
-      "high_confidence_auto_candidate": 27,
-      "inspect_then_family_adapter": 39,
+      "family_adapter_candidate": 62,
+      "high_confidence_auto_candidate": 28,
+      "inspect_then_family_adapter": 40,
       "variant_or_child_handling": 13
     },
     "fetch_status": {
-      "ok": 147,
+      "ok": 150,
       "unresolved": 1
     },
     "registration_status": {
       "not_supported": 139,
-      "partial_register_only": 5,
+      "partial_register_only": 8,
       "supported": 3,
       "unknown": 1
     },
@@ -6935,12 +7109,12 @@
       "direct_web": 22,
       "flathub": 8,
       "github_raw": 1,
-      "github_release_api": 27,
-      "github_release_download": 55,
+      "github_release_api": 28,
+      "github_release_download": 56,
       "nested_bua": 13,
-      "other_api": 1,
+      "other_api": 2,
       "unknown": 5
     }
   },
-  "total_apps": 148
+  "total_apps": 151
 }
