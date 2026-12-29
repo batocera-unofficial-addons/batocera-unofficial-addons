@@ -1343,7 +1343,7 @@ s.lines.forEach(l=>{const d=document.createElement('div');d.className=cls(l);d.t
 $('bar').style.width=(s.progress*100)+'%';if(s.title&&LANG=='en')$('ttl').textContent=s.title;
 if(s.question&&s.question.id!==lastQ&&s.question.type=='browse'){lastQ=s.question.id;brOpen(s.question)}
 else if(s.question&&s.question.id!==lastQ){lastQ=s.question.id;$('qbox').innerHTML=`<div class="q"><b>${esc(s.question.text)}</b><input id="ans" value="${esc(s.question.default||'')}"><button class="pri" id="send">${esc(T('ok'))}</button></div>`;
-$('ans').focus();$('ans').onkeydown=e=>{if(e.key=='Enter')$('send').click()};$('send').onclick=async()=>{await api('/answer',{id:s.question.id,value:$('ans').value});$('qbox').innerHTML=''}}
+$('ans').focus();$('ans').onkeydown=e=>{if(e.key=='Enter'&&!padUsed&&!oskOn()){e.preventDefault();e.stopPropagation();$('send').click()}};$('send').onclick=async()=>{await api('/answer',{id:s.question.id,value:$('ans').value});$('qbox').innerHTML=''}}
 if(!s.question&&lastQ){lastQ=null;BR=null;$('qbox').innerHTML=''}
 if(s.status=='running'){setTimeout(poll,500);return}finish(s)}
 function finish(s){cur=4;steps();const good=s.status=='done';const P=$('page');if(s.bug&&action!='bug')action='bug';
