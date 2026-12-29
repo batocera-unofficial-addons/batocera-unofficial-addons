@@ -984,11 +984,11 @@
    "tag": "nightly"
   },
   "openarcadeloader/openarcadeloader": {
-   "assets_updated_at": "2026-12-28T16:41:10Z",
-   "id": 501162681,
+   "assets_updated_at": "2026-12-29T00:38:06Z",
+   "id": 501672199,
    "prerelease": false,
-   "published_at": "2026-12-28T16:41:11Z",
-   "tag": "v0.44"
+   "published_at": "2026-12-29T00:38:06Z",
+   "tag": "v0.47"
   },
   "peazip/PeaZip": {
    "assets_updated_at": "2026-12-05T08:08:32Z",
@@ -1027,13 +1027,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261228092813-x86_64.AppImage": "2026-12-28T12:17:49Z",
-    "firefox-nightly-164.0.r20261228092813-x86_64.AppImage.zsync": "2026-12-28T12:17:50Z"
+    "firefox-nightly-164.0.r20261228214803-x86_64.AppImage": "2026-12-29T00:33:36Z",
+    "firefox-nightly-164.0.r20261228214803-x86_64.AppImage.zsync": "2026-12-29T00:33:37Z"
    },
-   "assets_updated_at": "2026-12-28T12:17:50Z",
-   "id": 500830769,
+   "assets_updated_at": "2026-12-29T00:33:37Z",
+   "id": 501668611,
    "prerelease": false,
-   "published_at": "2026-12-28T12:17:14Z",
+   "published_at": "2026-12-29T00:33:10Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
