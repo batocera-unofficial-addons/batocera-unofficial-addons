@@ -56,6 +56,9 @@ SERVER = "emuendo.duckdns.org"
 
 SWITCH = "/userdata/system/add-ons/switch"
 STATE = f"{ADDON}/state-ryujinx.json"   # switch_config.py's record of Emuendo's controls (see _switch_config)
+KNOWN = f"{ADDON}/controllers.json"     # every controller identity ES handed a game (see _controller_memory)
+ES_INPUT = "/userdata/system/configs/emulationstation/es_input.cfg"   # the controllers set up in ES
+SLOTS = 8   # how many connected controllers with the same identity Player 1 takes (Ryujinx counts them)
 SWITCH_CONFIG = f"{SWITCH}/switch_config.py"
 AS_USER = f"{SWITCH}/as-user.py"
 RYUJINX_HOME = "/userdata/system/configs/Ryujinx"   # the Switch add-on's Ryujinx
@@ -182,7 +185,7 @@ def _copy_controls():
             write_json(STATE, state)
 
 
-def _follow_controllers(sc, controllers):
+def _follow_controllers(sc, controllers, known=()):
     """A saved controller that isn't connected now goes to the controller ES has for that player,
     with its buttons as they are. A controller can come back under another identity: a virtual pad
     (Moonlight, a pad merging service) often takes on the one of the controller behind it, and the
@@ -227,14 +230,20 @@ def _follow_controllers(sc, controllers):
             who = {"player_index": "Player1", "enable_dynamic_input_swap": False, "devices": []}
             assignments.append(who)
         devices = [d for d in who.get("devices") or [] if d.get("type") != "Controller"]
-        ids = [pads[0]["id"]] + [pad_id for pad_id, _ in now if pad_id != pads[0]["id"]]
+        # Every identity a controller can come back with during the game, too: a pad merging
+        # service's slot takes on the one of the controller behind it, and the game counts that as
+        # another controller. Those it knows: set up in ES, or handed to a game before.
+        ids = [pads[0]["id"]] + [pad_id for pad_id, _ in now]
+        for guid in known:
+            ids += [sc.ryujinx_pad_id(guid, i) for i in range(SLOTS)]
+        ids = list(dict.fromkeys(i for i in ids if i))
         want = [{"type": "Controller", "id": i, "profile_name": None} for i in ids] + devices
         if who.get("devices") != want or who.get("enable_dynamic_input_swap") is not True:
             who["devices"], who["enable_dynamic_input_swap"] = want, True
             conf["player_input_assignments"] = assignments
             changed = True
             if len(ids) > 1:
-                log(f"Player1: any of {len(ids)} controllers, the one in use")
+                log(f"Player1: any controller, the one in use ({len(known) or len(now)} identities)")
     if changed:
         write_json(path, conf)
 
@@ -242,29 +251,72 @@ def _follow_controllers(sc, controllers):
 NINTENDO = "7e05"   # Nintendo's USB vendor id (057e) as it sits in an SDL GUID
 
 
-def _nintendo_layout(controllers, db=""):
+def _swapped_line(pad):
+    """ES's SDL mapping of a Nintendo controller with A/B and X/Y swapped (see _nintendo_layout),
+    or None for any other controller."""
+    guid = str(getattr(pad, "guid", "") or "").lower()
+    make = getattr(pad, "generate_sdl_game_db_line", None)
+    if len(guid) != 32 or guid[8:12] != NINTENDO or make is None:
+        return None
+    try:
+        fields = make().strip().rstrip(",").split(",")
+    except Exception:
+        return None
+    swap = {"a": "b", "b": "a", "x": "y", "y": "x"}
+    out = fields[:2]
+    for f in fields[2:]:
+        key, sep, value = f.partition(":")
+        out.append(swap.get(key, key) + sep + value if sep else f)
+    return ",".join(out) + ","
+
+
+def _es_input_guids():
+    import xml.etree.ElementTree as ET
+    try:
+        root = ET.parse(ES_INPUT).getroot()
+    except (OSError, ET.ParseError):
+        return []
+    return [str(c.get("deviceGUID") or "").lower() for c in root.iter("inputConfig")
+            if c.get("type") == "joystick" and len(str(c.get("deviceGUID") or "")) == 32]
+
+
+def _controller_memory(controllers):
+    """The controller identities this box has: the ones ES hands the game now first, then the ones
+    it handed a game before (kept in controllers.json, with a Nintendo controller's mapping for
+    _nintendo_layout), then the ones set up in ES. Returns (identities, Nintendo mappings)."""
+    memory = read_json(KNOWN) or {}
+    guids, lines = list(memory.get("guids") or []), dict(memory.get("nintendo") or {})
+    now = []
+    for pad in controllers or []:
+        guid = str(getattr(pad, "guid", "") or "").lower()
+        if len(guid) != 32:
+            continue
+        now.append(guid)
+        line = _swapped_line(pad)
+        if line:
+            lines[guid] = line
+    remembered = list(dict.fromkeys(now + guids))
+    if remembered != guids or lines != (memory.get("nintendo") or {}):
+        write_json(KNOWN, {"guids": remembered, "nintendo": lines})
+    return list(dict.fromkeys(remembered + _es_input_guids())), lines
+
+
+def _nintendo_layout(controllers, db="", remembered=None):
     """SDL mappings for Nintendo controllers with A/B and X/Y swapped, for this build.
     This build's controller library reads a Nintendo controller's face buttons the other way round
     from the Switch add-on's Ryujinx (found on a Pro Controller: the layout of an Xbox pad). ES's
     mapping of the controller, with those swapped, puts them back where they are on the controller.
     `db` holds mappings already set (from switch_config.py): theirs for the same controller is
     replaced, the rest kept."""
-    swap = {"a": "b", "b": "a", "x": "y", "y": "x"}
     lines = {}
     for pad in controllers or []:
         guid = str(getattr(pad, "guid", "") or "").lower()
-        make = getattr(pad, "generate_sdl_game_db_line", None)
-        if len(guid) != 32 or guid[8:12] != NINTENDO or make is None or guid in lines:
-            continue
-        try:
-            fields = make().strip().rstrip(",").split(",")
-        except Exception:
-            continue
-        out = fields[:2]
-        for f in fields[2:]:
-            key, sep, value = f.partition(":")
-            out.append(swap.get(key, key) + sep + value if sep else f)
-        lines[guid] = ",".join(out) + ","
+        line = _swapped_line(pad)
+        if line and guid not in lines:
+            lines[guid] = line
+    # and the Nintendo controllers handed to a game before: one can connect during the game
+    for guid, line in (remembered or {}).items():
+        lines.setdefault(guid, line)
     if not lines:
         return db
     kept = [l for l in str(db or "").splitlines() if l.strip() and l.split(",")[0].lower() not in lines]
@@ -371,11 +423,12 @@ def configure(config, controllers, rom):
     _copy_controls()
     _share_updates_dlc()
     extra = sc.configure_ryujinx(config, controllers, game)
-    _follow_controllers(sc, controllers)
+    known, nintendo = _controller_memory(controllers)
+    _follow_controllers(sc, controllers, known)
     _wanted()
     _skip_wizard()
     env = dict(sc.env("ryujinx"), **extra)
-    db = _nintendo_layout(controllers, env.get("SDL_GAMECONTROLLERCONFIG", ""))
+    db = _nintendo_layout(controllers, env.get("SDL_GAMECONTROLLERCONFIG", ""), nintendo)
     if db:
         env["SDL_GAMECONTROLLERCONFIG"] = db
         if db != extra.get("SDL_GAMECONTROLLERCONFIG"):
