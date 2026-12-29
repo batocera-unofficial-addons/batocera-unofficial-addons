@@ -1163,7 +1163,12 @@ if(a.type=='radio'){if(a.checked&&!a.closest('.yn')&&primary())return;a.checked=
 if(a.type=='checkbox'){a.click();return}if(a.tagName=='INPUT'||a.tagName=='TEXTAREA'){if(padUsed)openOsk(a);return}a.click()}
 function navOn(){document.body.classList.add('nav')}
 document.addEventListener('mousemove',()=>document.body.classList.remove('nav'));
-document.addEventListener('keydown',e=>{if(oskOn())return oskKey(e);const a=document.activeElement,typing=a&&(a.tagName=='TEXTAREA'||(a.tagName=='INPUT'&&!['radio','checkbox'].includes(a.type)));
+/* A controller can arrive both ways: the browser's gamepad support, and as keys from Batocera's
+   controller mapping (Emuendo.sh.keys). The same press from the other way right after is skipped. */
+let lastNav={};
+function navGate(k,src){const now=performance.now(),l=lastNav[k];if(l&&l.src!=src&&now-l.t<250)return false;lastNav[k]={t:now,src};return true}
+const NAV_KEYS={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'a',Escape:'b'};
+document.addEventListener('keydown',e=>{const nk=NAV_KEYS[e.key];if(nk&&!navGate(nk,'key')){e.preventDefault();return}if(oskOn())return oskKey(e);const a=document.activeElement,typing=a&&(a.tagName=='TEXTAREA'||(a.tagName=='INPUT'&&!['radio','checkbox'].includes(a.type)));
 if(e.key=='Tab'){navOn();return}
 if(e.key=='ArrowDown'||(e.key=='ArrowUp')){if(a&&a.tagName=='TEXTAREA')return;e.preventDefault();navOn();move(e.key=='ArrowDown'?1:-1)}
 else if(e.key=='ArrowLeft'||e.key=='ArrowRight'){if(typing)return;e.preventDefault();navOn();if(!pickSibling(e.key=='ArrowRight'?1:-1))move(e.key=='ArrowRight'?1:-1)}
@@ -1178,7 +1183,7 @@ st.a=st.a||b(0);st.b=st.b||b(1);st.x=st.x||b(2);st.y=st.y||b(3);st.start=st.star
 for(const k of Object.keys(st)){if(st[k]){const first=!padPrev[k],rep=['up','down','left','right'].includes(k)&&padHeld[k]&&now-padHeld[k]>320;
 if(first||rep){if(first)padHeld[k]=now;else padHeld[k]=now-200;if(!padUsed){padUsed=true;hints()}navOn();padPress(k)}}else padHeld[k]=0}
 padPrev=st;requestAnimationFrame(padLoop)}
-function padPress(k){if(oskOn())return oskPad(k);
+function padPress(k){if(!navGate(k,'pad'))return;if(oskOn())return oskPad(k);
 if(k=='up')move(-1);else if(k=='down')move(1);else if(k=='left'){if(!pickSibling(-1))move(-1)}else if(k=='right'){if(!pickSibling(1))move(1)}
 else if(k=='a')activate();else if(k=='b')back();else if(k=='start')primary()}
 window.addEventListener('gamepadconnected',()=>{padUsed=true;hints()});requestAnimationFrame(padLoop);
