@@ -632,9 +632,9 @@
 | `x11vnc/x11vnc.sh` | 2026-10-25 22:40:48 +0000 |
 | `x11vnc/x11vnc_uninstall.sh` | 2026-12-07 08:41:57 -0500 |
 | `xbased/generator/xbased/__init__.py` | 2026-12-06 18:12:29 -0500 |
-| `xbased/generator/xbased/xbasedGenerator.py` | 2026-12-07 20:35:33 -0500 |
-| `xbased/launch/batocera_launch_xbased/__init__.py` | 2026-12-07 20:35:33 -0500 |
-| `xbased/xbased.sh` | 2026-12-06 19:07:07 -0500 |
+| `xbased/generator/xbased/xbasedGenerator.py` | 2026-12-28 23:13:30 -0500 |
+| `xbased/launch/batocera_launch_xbased/__init__.py` | 2026-12-28 23:13:30 -0500 |
+| `xbased/xbased.sh` | 2026-12-28 23:13:30 -0500 |
 | `xbased/xbased_uninstall.sh` | 2026-12-07 09:45:19 -0500 |
 | `xonotic/xonotic.sh` | 2026-12-12 18:57:30 -0500 |
 | `xonotic/xonotic_uninstall.sh` | 2026-10-24 09:10:15 -0400 |
