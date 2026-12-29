@@ -159,6 +159,8 @@ class Relay:
         self.tid = hashlib.sha256(b"emuendo-relay:" + token.encode()).digest()[:8]
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.sock.bind(("0.0.0.0", 0))
+        self.server = None  # (ip, RELAY_PORT) once resolved: the socket is connected to it, and only
+        #                     packets from that address and port are read (see from_server)
         self.game_port = 0
         self.peers = {}  # local port -> (cid, socket)
         self.game_addr = {}  # local port -> where the game sends from on that connection
@@ -203,10 +205,26 @@ class Relay:
             self.rules[key] = local
             log("Relay: packets for player %d (%s:%d) now go through the relay" % (cid, ip, port))
 
+    def connect_server(self):
+        """Resolves the server's address once and connects the socket to it, so the kernel only
+        delivers packets from the server's IP and relay port. Until then nothing is read."""
+        if self.server:
+            return True
+        try:
+            ip = socket.gethostbyname(self.host)
+            self.sock.connect((ip, RELAY_PORT))
+        except OSError as e:
+            log("Relay: cannot reach %s: %s" % (self.host, e))
+            return False
+        self.server = (ip, RELAY_PORT)
+        return True
+
     def hello(self):
         pkt = MAGIC + b"\x01" + self.tid + socket.inet_aton(BIND) + struct.pack(">HB", self.game_port, 1 if self.transparent else 0)
+        if not self.connect_server():
+            return
         try:
-            self.sock.sendto(pkt, (self.host, RELAY_PORT))
+            self.sock.send(pkt)
         except OSError as e:
             log("Relay: cannot reach %s: %s" % (self.host, e))
 
@@ -250,17 +268,22 @@ class Relay:
             self.game_addr[lport] = addr
             self.last_port[cid] = lport
             self.set_game_port(addr[1])
+            if not self.server:
+                continue
             try:
-                self.sock.sendto(head + data, (self.host, RELAY_PORT))
+                self.sock.send(head + data)
             except OSError:
                 pass
 
     def from_server(self):
         while True:
             try:
-                data, _ = self.sock.recvfrom(4096)
+                data, sender = self.sock.recvfrom(4096)
             except OSError:
                 time.sleep(1)
+                continue
+            # Only the server: anything else could otherwise add firewall rules on this machine
+            if sender != self.server:
                 continue
             if len(data) < 5 or data[:4] != MAGIC:
                 continue

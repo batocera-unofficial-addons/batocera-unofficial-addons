@@ -55,6 +55,7 @@ HELPER_LOG = "/userdata/system/logs/emuendo-helper.log"
 SERVER = "emuendo.duckdns.org"
 
 SWITCH = "/userdata/system/add-ons/switch"
+STATE = f"{ADDON}/state-ryujinx.json"   # switch_config.py's record of Emuendo's controls (see _switch_config)
 SWITCH_CONFIG = f"{SWITCH}/switch_config.py"
 AS_USER = f"{SWITCH}/as-user.py"
 RYUJINX_HOME = "/userdata/system/configs/Ryujinx"   # the Switch add-on's Ryujinx
@@ -171,6 +172,14 @@ def _copy_controls():
         mine["input_config"] = theirs["input_config"]
         mine["player_input_assignments"] = theirs.get("player_input_assignments", [])
         write_json(path, mine)
+        # With them, the Switch add-on's record that it wrote them from ES: with the controller
+        # option on "auto", switch_config.py then keeps writing the connected controllers. Without a
+        # record (set up by hand in Ryujinx) they stay as they are.
+        record = (read_json(f"{SWITCH}/state-ryujinx.json") or {}).get("controls")
+        if record is not None:
+            state = read_json(STATE) or {}
+            state["controls"] = record
+            write_json(STATE, state)
 
 
 def _wanted(internet=True):

@@ -62,7 +62,7 @@ CA_PEM = """"""
 # Emuendo Ryujinx build in BUA_ADDON and adds "Emuendo: NetPlay" to the Switch emulators, and
 # emuendo_launch.py (next to this file) points it at the server while a game runs. It gets the server's
 # certificate and home addresses from the server as data (/emuendo/client-config), never code.
-BUA_EDITION = True  # Emuendo 0.21.0, BUA edition
+BUA_EDITION = True  # Emuendo 0.21.1, BUA edition
 BUA_ADDON = "/userdata/system/add-ons/emuendo"
 BUA_HOME = "/userdata/system/configs/emuendo/Ryujinx"  # Emuendo's own Ryujinx settings
 OVERRIDE_NAME = "nextendo_server_override.json"
@@ -622,6 +622,7 @@ def bua_settings(L):
 def bua_pick_games():
     """Offers to start the online games found in the Switch roms with Emuendo."""
     L = bua_launch()
+    changed = False
     for path, title in L.online_games(ONLINE_TITLES):
         if L.game_emulator(path) == L.ES_NAME:
             ok("%s starts with Emuendo" % title)
@@ -631,6 +632,11 @@ def bua_pick_games():
             continue
         L.set_game_emulator(path)
         ok("%s now starts with Emuendo (change it in the game's Advanced options > Emulator)" % title)
+        changed = True
+    if changed:
+        # Batocera reads the game's emulator from batocera.conf when the game starts, so this works
+        # straight away; EmulationStation's menu reads the file only when it starts.
+        note("Games start with Emuendo straight away. EmulationStation's game options show it after its next restart.")
 
 
 def bua_test(L):
