@@ -27,8 +27,10 @@ fail() {
     exit 1
 }
 
-download() {   # url, destination
-    wget -q --show-progress -O "$2.tmp" "$1" && mv -f "$2.tmp" "$2"
+download() {   # url, destination; a failed download leaves no partial .tmp file
+    wget -q --show-progress -O "$2.tmp" "$1" && mv -f "$2.tmp" "$2" && return 0
+    rm -f "$2.tmp"
+    return 1
 }
 
 [ "$(uname -m)" = x86_64 ] || fail "$APPNAME runs on x86_64 PCs only. This machine is $(uname -m)."
