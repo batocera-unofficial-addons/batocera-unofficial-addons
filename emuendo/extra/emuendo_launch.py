@@ -138,6 +138,19 @@ def _copy_profiles():
         shutil.copyfile(theirs, mine)
 
 
+def _copy_controls():
+    """The controls: while Emuendo has no controller set up, the Switch add-on Ryujinx's, so a
+    controller set up there (or with the Switch controller option on "emulator") works here too."""
+    path = f"{HOME}/Config.json"
+    mine, theirs = read_json(path), read_json(f"{RYUJINX_HOME}/Config.json")
+    pads = lambda conf: [e for e in (conf or {}).get("input_config") or []
+                         if str(e.get("backend", "")).startswith("Gamepad")]
+    if mine is not None and not pads(mine) and pads(theirs):
+        mine["input_config"] = theirs["input_config"]
+        mine["player_input_assignments"] = theirs.get("player_input_assignments", [])
+        write_json(path, mine)
+
+
 def _wanted(internet=True):
     """Online play, and no update check: Ryujinx's own updater would replace this build. The game
     starts full screen straight away: without ignore_applet this build opens its Nextendo home menu
@@ -210,6 +223,7 @@ def prepare():
         if conf is not None:
             sc.ryujinx_defaults(conf)
             sc.ryujinx_save(conf)
+    _copy_controls()
     _wanted()
     _skip_wizard()
 
@@ -231,6 +245,9 @@ def configure(config, controllers, rom):
     game = "" if rom == "config" else rom
     os.makedirs(HOME, exist_ok=True)
     _copy_profiles()
+    if not os.path.exists(sc.RYUJINX_JSON):
+        prepare()
+    _copy_controls()
     extra = sc.configure_ryujinx(config, controllers, game)
     _wanted()
     _skip_wizard()
