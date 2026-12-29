@@ -357,11 +357,11 @@
    "tag": "v1.3.0"
   },
   "KevoBato/lunaria": {
-   "assets_updated_at": "2026-12-14T19:09:00Z",
-   "id": 482158942,
+   "assets_updated_at": "2026-12-29T05:28:45Z",
+   "id": 501913072,
    "prerelease": false,
-   "published_at": "2026-12-14T19:09:00Z",
-   "tag": "2026.12.14-bua.4"
+   "published_at": "2026-12-29T05:28:45Z",
+   "tag": "2026.12.28-bua"
   },
   "Kron4ek/Conty": {
    "assets_updated_at": "2026-11-29T12:50:36Z",
@@ -888,10 +888,10 @@
    "tag": "v1.41.0"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-28T07:55:35Z",
-   "id": 500525318,
+   "assets_updated_at": "2026-12-29T08:05:39Z",
+   "id": 502056067,
    "prerelease": false,
-   "published_at": "2026-12-28T07:54:22Z",
+   "published_at": "2026-12-29T08:04:08Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
