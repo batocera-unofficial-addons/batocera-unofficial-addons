@@ -1,0 +1,106 @@
+{
+  "actions_player1": [
+    {
+      "trigger": [
+        "hotkey",
+        "start"
+      ],
+      "type": "key",
+      "target": [
+        "KEY_EXIT"
+      ],
+      "description": "Exit emulator"
+    }
+  ],
+  "actions_player2": [
+    {
+      "trigger": [
+        "hotkey",
+        "start"
+      ],
+      "type": "key",
+      "target": [
+        "KEY_EXIT"
+      ],
+      "description": "Exit emulator"
+    }
+  ],
+  "actions_player3": [
+    {
+      "trigger": [
+        "hotkey",
+        "start"
+      ],
+      "type": "key",
+      "target": [
+        "KEY_EXIT"
+      ],
+      "description": "Exit emulator"
+    }
+  ],
+  "actions_player4": [
+    {
+      "trigger": [
+        "hotkey",
+        "start"
+      ],
+      "type": "key",
+      "target": [
+        "KEY_EXIT"
+      ],
+      "description": "Exit emulator"
+    }
+  ],
+  "actions_player5": [
+    {
+      "trigger": [
+        "hotkey",
+        "start"
+      ],
+      "type": "key",
+      "target": [
+        "KEY_EXIT"
+      ],
+      "description": "Exit emulator"
+    }
+  ],
+  "actions_player6": [
+    {
+      "trigger": [
+        "hotkey",
+        "start"
+      ],
+      "type": "key",
+      "target": [
+        "KEY_EXIT"
+      ],
+      "description": "Exit emulator"
+    }
+  ],
+  "actions_player7": [
+    {
+      "trigger": [
+        "hotkey",
+        "start"
+      ],
+      "type": "key",
+      "target": [
+        "KEY_EXIT"
+      ],
+      "description": "Exit emulator"
+    }
+  ],
+  "actions_player8": [
+    {
+      "trigger": [
+        "hotkey",
+        "start"
+      ],
+      "type": "key",
+      "target": [
+        "KEY_EXIT"
+      ],
+      "description": "Exit emulator"
+    }
+  ]
+}

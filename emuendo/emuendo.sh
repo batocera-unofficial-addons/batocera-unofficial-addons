@@ -105,7 +105,7 @@ tar -xzf "$WORK_DIR/build.tar.gz" -C "$WORK_DIR/build" \
     || fail "The Emuendo Ryujinx build has no Ryujinx program in it."
 
 echo "Downloading Emuendo..."
-for f in extra/Emuendo-Setup.py extra/emuendo_launch.py extra/local_nat.py extra/Emuendo.sh.keys extra/emuendo-logo.png \
+for f in extra/Emuendo-Setup.py extra/emuendo_launch.py extra/local_nat.py extra/Emuendo.sh.keys extra/Emuendo.keys extra/emuendo-logo.png \
          generator/Emuendo/__init__.py generator/Emuendo/EmuendoGenerator.py launch/batocera_launch_emuendo/__init__.py; do
     mkdir -p "$WORK_DIR/files/$(dirname "$f")"
     curl -fsSL -o "$WORK_DIR/files/$f" "$BASE_URL/$f" || fail "Could not download $f."
@@ -181,6 +181,11 @@ PORT
 chmod a+x "$PORT_SCRIPT"
 install -m 644 "$WORK_DIR/files/extra/Emuendo.sh.keys" "$PORTS_DIR/Emuendo.sh.keys"
 install -m 644 "$WORK_DIR/files/extra/emuendo-logo.png" "$PORTS_DIR/images/emuendo-logo.png"
+# Hotkey + Start closes an Emuendo game with any player's controller. Batocera's hotkeys.keys has it
+# for player 1 only, and a pad merging service can put the controller in use on another player.
+# Batocera reads this file (named after the emulator) for Emuendo games only.
+mkdir -p /userdata/system/configs/evmapy
+install -m 644 "$WORK_DIR/files/extra/Emuendo.keys" /userdata/system/configs/evmapy/Emuendo.keys
 
 # Ports list entry, only if it isn't there yet (EmulationStation keeps favorites and play counts in it).
 # The picture is set as image and thumbnail: themes use one or the other.

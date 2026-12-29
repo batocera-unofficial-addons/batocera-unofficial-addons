@@ -54,6 +54,7 @@ main() {
         find "${APP_DIR}" -mindepth 1 -maxdepth 1 ! -name invite.json -exec rm -rf {} +
     fi
     rm -f /userdata/system/logs/emuendo.log /userdata/system/logs/emuendo-helper.log
+    rm -f /userdata/system/configs/evmapy/Emuendo.keys
 
     if [ -e "${APP_DIR}/invite.json" ] && bua_ask "Emuendo" \
         "Also delete your Emuendo invite (server address and invite code)?\n\n${APP_DIR}/invite.json"; then
