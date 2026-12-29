@@ -984,11 +984,11 @@
    "tag": "nightly"
   },
   "openarcadeloader/openarcadeloader": {
-   "assets_updated_at": "2026-12-29T03:04:44Z",
-   "id": 501794669,
+   "assets_updated_at": "2026-12-29T12:20:45Z",
+   "id": 502346458,
    "prerelease": false,
-   "published_at": "2026-12-29T03:04:45Z",
-   "tag": "v0.49"
+   "published_at": "2026-12-29T12:20:46Z",
+   "tag": "v0.50"
   },
   "peazip/PeaZip": {
    "assets_updated_at": "2026-12-05T08:08:32Z",
@@ -1019,21 +1019,21 @@
    "tag": "5.18.1"
   },
   "srevinsaju/Brave-AppImage": {
-   "assets_updated_at": "2026-12-22T08:23:01Z",
-   "id": 492471179,
+   "assets_updated_at": "2026-12-29T16:23:39Z",
+   "id": 502668770,
    "prerelease": false,
-   "published_at": "2026-12-22T08:22:52Z",
-   "tag": "v1.101.68"
+   "published_at": "2026-12-29T16:21:29Z",
+   "tag": "v1.102.73"
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261228214803-x86_64.AppImage": "2026-12-29T00:33:36Z",
-    "firefox-nightly-164.0.r20261228214803-x86_64.AppImage.zsync": "2026-12-29T00:33:37Z"
+    "firefox-nightly-164.0.r20261229094315-x86_64.AppImage": "2026-12-29T12:16:26Z",
+    "firefox-nightly-164.0.r20261229094315-x86_64.AppImage.zsync": "2026-12-29T12:16:28Z"
    },
-   "assets_updated_at": "2026-12-29T00:33:37Z",
-   "id": 501668611,
+   "assets_updated_at": "2026-12-29T12:16:28Z",
+   "id": 502342023,
    "prerelease": false,
-   "published_at": "2026-12-29T00:33:10Z",
+   "published_at": "2026-12-29T12:16:18Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
