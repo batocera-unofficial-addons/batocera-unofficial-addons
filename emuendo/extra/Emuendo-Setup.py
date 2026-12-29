@@ -62,7 +62,7 @@ CA_PEM = """"""
 # Emuendo Ryujinx build in BUA_ADDON and adds "Emuendo: NetPlay" to the Switch emulators, and
 # emuendo_launch.py (next to this file) points it at the server while a game runs. It gets the server's
 # certificate and home addresses from the server as data (/emuendo/client-config), never code.
-BUA_EDITION = True  # Emuendo 0.21.1, BUA edition
+BUA_EDITION = True  # Emuendo 0.21.2, BUA edition
 BUA_ADDON = "/userdata/system/add-ons/emuendo"
 BUA_HOME = "/userdata/system/configs/emuendo/Ryujinx"  # Emuendo's own Ryujinx settings
 OVERRIDE_NAME = "nextendo_server_override.json"
