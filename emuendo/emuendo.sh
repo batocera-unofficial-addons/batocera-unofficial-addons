@@ -6,8 +6,9 @@
 # Adds the Switch emulator "Emuendo: NetPlay" next to the Switch add-on's Eden and Ryujinx, chosen per
 # game in its Advanced options > Emulator. It runs its own Ryujinx (Ryujinx 1.10.7 from Nextendo,
 # unmodified) from /userdata/system/add-ons/emuendo, with its own settings in
-# /userdata/system/configs/emuendo; only the saves, installed firmware, updates and DLC (and the keys)
-# are shared with the Switch add-on's Ryujinx, which stays as it is.
+# /userdata/system/configs/emuendo. The saves, installed firmware, updates and DLC (and the keys) are
+# shared with the Switch add-on's Ryujinx, and at every game Emuendo takes that Ryujinx's users and
+# controls, so a game plays the same with both. The Switch add-on's Ryujinx stays as it is.
 # While a game runs, Emuendo puts the server's line in /etc/hosts and runs a small helper that answers
 # Mario Kart's second network check on this machine (it opens no ports). Both stop with the game.
 # The setup is in Ports > Emuendo: request an invite or enter your code, played with a controller in

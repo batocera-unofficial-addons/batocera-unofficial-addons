@@ -61,7 +61,7 @@ main() {
         rm -f "${APP_DIR}/invite.json"
     fi
     if [ -d "${CONFIG_DIR}" ] && bua_ask "Emuendo" \
-        "Also delete Emuendo's Ryujinx settings (its controls, users and race name)?\nYour saves are not in it.\n\n${CONFIG_DIR}"; then
+        "Also delete Emuendo's Ryujinx settings (its graphics and online settings)?\nYour saves are not in it.\n\n${CONFIG_DIR}"; then
         # Its bis folder is a link to the shared saves: only the link is removed
         rm -rf "${CONFIG_DIR:?}"
     fi
