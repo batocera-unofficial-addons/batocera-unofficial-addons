@@ -84,6 +84,13 @@ if [ -n "$BATOCERA_GAME_WIDTH" ] && [ -n "$BATOCERA_GAME_HEIGHT" ] && [ -z "$LUN
     export LUNARIA_WIDTH="$BATOCERA_GAME_WIDTH" LUNARIA_HEIGHT="$BATOCERA_GAME_HEIGHT"
 fi
 
+# Draw at the screen's refresh rate. By default Lunaria draws as fast as it
+# can (125 frames a second on a 60 Hz TV), which only costs CPU, heat and
+# battery. LUNARIA_COMP_SWAP_INTERVAL=0 in lunaria.conf turns this off.
+if ! grep -q '^[[:space:]]*LUNARIA_COMP_SWAP_INTERVAL=' "$config_dir/lunaria.conf" 2>/dev/null; then
+    export LUNARIA_COMP_SWAP_INTERVAL="${LUNARIA_COMP_SWAP_INTERVAL:-1}"
+fi
+
 case "$game" in
     ""|*.lunaria) ;;
     *) args+=("$game") ;;
