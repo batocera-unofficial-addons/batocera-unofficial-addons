@@ -1,0 +1,582 @@
+#!/usr/bin/env python3
+"""Emuendo on Batocera (BUA add-on): the Switch emulator "Emuendo: NetPlay", next to the Switch
+add-on's Eden and Ryujinx, for playing Mario Kart 8 Deluxe, Super Smash Bros. Ultimate and Splatoon 2
+online through an Emuendo server.
+
+Emuendo has its own Ryujinx (Ryujinx 1.10.7 from Nextendo, in add-ons/emuendo/ryujinx) and its own
+settings (configs/emuendo/Ryujinx). It shares only the saves, installed firmware, updates and DLC with
+the Switch add-on's Ryujinx (/userdata/saves/switch/ryujinx/bis) and the keys in /userdata/bios/switch,
+through the Switch add-on's own switch_config.py.
+
+Used by:
+  configure()         the launchers: the configgen generator (Batocera 43 and earlier) and the
+                      batocera-launch emulator (44 and later). Writes Emuendo's Ryujinx settings for
+                      the game and gives the command, which runs this file with --play.
+  --play <command>    while the game runs: the server's line in /etc/hosts and the local NAT helper
+                      (local_nat.py). Both are undone when the game closes.
+  --add-emulator      Emuendo in the Switch system's emulators (es_systems_switch.cfg). Run by the
+  --remove-emulator   installer, the uninstaller and the boot line (--boot), since reinstalling the
+                      Switch add-on replaces that file.
+  --migrate           the installer: takes the invite from an earlier Emuendo setup and removes what
+                      that setup changed (boot service, Switch add-on patch, its own Ryujinx copy).
+  Emuendo-Setup.py    (Ports > Emuendo) the invite, Emuendo's settings and the connection test.
+
+Nothing here downloads or runs code. The server is only asked about the invite (by the setup and the
+helper) and carries the game's own network traffic.
+"""
+import importlib.util
+import json
+import os
+import re
+import shutil
+import signal
+import socket
+import ssl
+import struct
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+ADDON = "/userdata/system/add-ons/emuendo"
+BUILD = f"{ADDON}/ryujinx"
+BUILD_EXE = f"{BUILD}/Ryujinx"
+BUILD_VERSION = f"{BUILD}/emuendo-build.txt"
+CONFIGS = "/userdata/system/configs/emuendo"   # Emuendo's XDG_CONFIG_HOME
+HOME = f"{CONFIGS}/Ryujinx"                     # its Ryujinx folder
+OVERRIDE = f"{HOME}/nextendo_server_override.json"
+WIZARD_FLAG = f"{HOME}/nextendo_setup_done"
+INVITE = f"{ADDON}/invite.json"                 # written by Emuendo-Setup.py
+HELPER = f"{ADDON}/local_nat.py"
+HELPER_CONF = f"{ADDON}/local_nat.json"
+CA_BUNDLE = f"{ADDON}/ca-bundle.crt"
+LOG = "/userdata/system/logs/emuendo.log"
+HELPER_LOG = "/userdata/system/logs/emuendo-helper.log"
+SERVER = "emuendo.duckdns.org"
+
+SWITCH = "/userdata/system/add-ons/switch"
+SWITCH_CONFIG = f"{SWITCH}/switch_config.py"
+AS_USER = f"{SWITCH}/as-user.py"
+RYUJINX_HOME = "/userdata/system/configs/Ryujinx"   # the Switch add-on's Ryujinx
+ES_SYSTEMS = "/userdata/system/configs/emulationstation/es_systems_switch.cfg"
+BATOCERA_CONF = "/userdata/system/batocera.conf"
+ROMS = "/userdata/roms/switch"
+ES_NAME, ES_CORE = "Emuendo", "NetPlay"   # shown in ES as "Emuendo: NetPlay"
+
+HOSTS = "/etc/hosts"
+HOSTS_MARK = "# emuendo"
+HOST_NAMES = "nat.nextendo.network nex.nextendo.network"
+NAT_IP = "127.0.0.1"   # NAT check 2 is answered on this machine by the local helper
+SYSTEM_CA = "/etc/ssl/certs/ca-certificates.crt"
+HELPER_WAIT = 10
+
+
+def log(message):
+    line = f"[emuendo] {message}"
+    print(line, flush=True)
+    try:
+        os.makedirs(os.path.dirname(LOG), exist_ok=True)
+        with open(LOG, "a", encoding="utf-8") as f:
+            f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {message}\n")
+    except OSError:
+        pass
+
+
+def read_json(path):
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def write_json(path, data, private=False):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+        f.write("\n")
+    if private:
+        os.chmod(tmp, 0o600)
+    os.replace(tmp, path)
+
+
+def build_version():
+    try:
+        with open(BUILD_VERSION, encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def invite():
+    return read_json(INVITE) or {}
+
+
+# --- Emuendo's Ryujinx settings ---------------------------------------------
+
+def _switch_config():
+    """The Switch add-on's switch_config.py, pointed at Emuendo's folder: its Ryujinx setup (shared
+    saves and keys, controllers, the options chosen in ES) then goes into Emuendo's settings."""
+    spec = importlib.util.spec_from_file_location("switch_config", SWITCH_CONFIG)
+    sc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sc)
+    sc.RYUJINX_HOME = HOME
+    sc.RYUJINX_JSON = f"{HOME}/Config.json"
+    sc.STATE_FILE = f"{ADDON}/state-{{}}.json"
+    return sc
+
+
+def _copy_profiles():
+    """Ryujinx's users (system/Profiles.json): on first use, a copy of the Switch add-on Ryujinx's,
+    so the same users, with their saves, are there."""
+    mine, theirs = f"{HOME}/system/Profiles.json", f"{RYUJINX_HOME}/system/Profiles.json"
+    if not os.path.exists(mine) and os.path.isfile(theirs):
+        os.makedirs(os.path.dirname(mine), exist_ok=True)
+        shutil.copyfile(theirs, mine)
+
+
+def _wanted(internet=True):
+    """Online play, and no update check: Ryujinx's own updater would replace this build."""
+    path = f"{HOME}/Config.json"
+    conf = read_json(path)
+    wanted = {"enable_internet_access": internet, "multiplayer_mode": 0,
+              "check_updates_on_start": False, "update_checker_type": "Off"}
+    if conf is not None and any(conf.get(k) != v for k, v in wanted.items()):
+        conf.update(wanted)
+        write_json(path, conf)
+
+
+def _skip_wizard():
+    """This build opens a first-start wizard for a Nextendo account (not used here). With the keys in
+    place, it has nothing left to do."""
+    if os.path.isfile(f"{HOME}/system/prod.keys") and not os.path.exists(WIZARD_FLAG):
+        with open(WIZARD_FLAG, "w") as f:
+            f.write("1")
+
+
+def prepare():
+    """Emuendo's settings without a game (the setup): the shared saves and keys, the users, its
+    defaults."""
+    sc = _switch_config()
+    os.makedirs(HOME, exist_ok=True)
+    sc.prepare_ryujinx()
+    _copy_profiles()
+    if not os.path.exists(sc.RYUJINX_JSON):
+        conf = sc.ryujinx_load()   # the Switch add-on's settings template
+        if conf is not None:
+            sc.ryujinx_defaults(conf)
+            sc.ryujinx_save(conf)
+    _wanted()
+    _skip_wizard()
+
+
+def write_override(game_ip):
+    """Where this build finds the game server. None removes it: the build then plays offline."""
+    if game_ip is None:
+        if os.path.exists(OVERRIDE):
+            os.remove(OVERRIDE)
+        return
+    write_json(OVERRIDE, {"Enabled": True, "ServerIp": game_ip, "NatIp": NAT_IP})
+
+
+def configure(config, controllers, rom):
+    """For the launchers: Emuendo's settings for the game (or its own window for the rom "config"),
+    then (command, env)."""
+    sc = _switch_config()
+    rom = str(rom or "")
+    game = "" if rom == "config" else rom
+    os.makedirs(HOME, exist_ok=True)
+    _copy_profiles()
+    extra = sc.configure_ryujinx(config, controllers, game)
+    _wanted()
+    _skip_wizard()
+    env = dict(sc.env("ryujinx"), **extra)
+    env.update({"XDG_CONFIG_HOME": CONFIGS, "LANG": "C.UTF-8", "DOTNET_EnableAlternateStackCheck": "1"})
+    # Ryujinx refuses to run as root: the Switch add-on's as-user.py runs it as an ordinary user
+    command = [sys.executable, f"{ADDON}/emuendo_launch.py", "--play", sys.executable, AS_USER, BUILD_EXE]
+    if game:
+        command += ["--fullscreen", game]
+    log(f"{ES_NAME}: {game or 'its own window'}")
+    return command, env
+
+
+# --- the server ---------------------------------------------------------------
+
+def server_data(inv):
+    return inv.get("server_data") or {}
+
+
+def _ssl_context(ca):
+    ctx = ssl.create_default_context()
+    if ca:
+        ctx.load_verify_locations(cadata=ca)
+    return ctx
+
+
+def _tls_ok(ip, ca, timeout):
+    try:
+        with socket.create_connection((ip, 443), timeout=timeout) as s:
+            with _ssl_context(ca).wrap_socket(s, server_hostname=ip):
+                return True
+    except (OSError, ssl.SSLError, ValueError):
+        return False
+
+
+def pick_server(inv):
+    """(the server for the helper, the address the game uses). On the host's own home network, the
+    server's home addresses; everywhere else its public name."""
+    sd = server_data(inv)
+    home, home_game = sd.get("homeIp"), sd.get("homeGameIp")
+    if home and _tls_ok(home, sd.get("ca"), 1.5):
+        return home, home_game or home
+    name = inv.get("server") or SERVER
+    try:
+        return name, socket.gethostbyname(name)
+    except OSError:
+        return name, None
+
+
+def set_hosts(ip):
+    """The server's line in /etc/hosts (this build looks up nat.nextendo.network for NAT check 1).
+    None takes it out again."""
+    try:
+        with open(HOSTS) as f:
+            lines = f.read().splitlines()
+    except OSError:
+        lines = []
+    keep = [line for line in lines if HOSTS_MARK not in line]
+    if ip:
+        keep.append(f"{ip} {HOST_NAMES} {HOSTS_MARK}")
+    if keep != lines:
+        with open(HOSTS, "w") as f:
+            f.write("\n".join(keep) + "\n")
+
+
+def _ca_bundle(ca):
+    """The system's certificates plus the server's, for this build only (SSL_CERT_FILE): the
+    system's own list stays as it is."""
+    try:
+        with open(SYSTEM_CA, encoding="utf-8") as f:
+            system = f.read()
+    except OSError:
+        system = ""
+    with open(CA_BUNDLE, "w", encoding="utf-8") as f:
+        f.write(system.rstrip("\n") + "\n" + ca.strip() + "\n")
+    return CA_BUNDLE
+
+
+# --- the local NAT helper -------------------------------------------------------
+
+def helper_settings(server, game_ip, code, ca):
+    return {"server": server, "relay": game_ip, "token": code, "ca": ca, "log": HELPER_LOG,
+            "overrides": [OVERRIDE], "hosts_file": HOSTS}
+
+
+def helper_answers(seconds):
+    end = time.time() + seconds
+    while time.time() < end:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.settimeout(1)
+        try:
+            s.sendto(struct.pack(">IIII", 1, 0, 0, 0), ("127.0.0.1", 10025))
+            if len(s.recvfrom(64)[0]) >= 16:
+                return True
+        except OSError:
+            time.sleep(0.5)
+        finally:
+            s.close()
+    return False
+
+
+def start_helper(settings, wait=HELPER_WAIT, started=None):
+    """Starts local_nat.py (answers Mario Kart's second NAT check on this machine; opens no ports).
+    `started` (a list) gets the process as soon as it runs, so it can be stopped while starting."""
+    write_json(HELPER_CONF, settings, private=True)
+    proc = subprocess.Popen([sys.executable, HELPER], cwd=ADDON, stdin=subprocess.DEVNULL,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    if started is not None:
+        started.append(proc)
+    if helper_answers(wait):
+        log("local NAT helper running")
+    else:
+        log(f"the local NAT helper did not answer (log: {HELPER_LOG})")
+    return proc
+
+
+def run_ipt(*args):
+    if not shutil.which("iptables"):
+        return False
+    return subprocess.run(["iptables", "-w", "-t", "nat", *args], capture_output=True).returncode == 0
+
+
+def stop_helper(proc):
+    """Stops the helper, then clears its firewall rules (EMUENDO chain), also after a crash."""
+    if proc is not None and proc.poll() is None:
+        proc.terminate()
+        try:
+            proc.wait(5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
+    while run_ipt("-D", "OUTPUT", "-j", "EMUENDO"):
+        pass
+    run_ipt("-F", "EMUENDO")
+    run_ipt("-X", "EMUENDO")
+    if os.path.exists(HELPER_CONF):
+        os.remove(HELPER_CONF)
+
+
+class _Stopped(Exception):
+    pass
+
+
+_child = []
+
+
+def _on_signal(signum, _frame):
+    """Stopping the launcher (ES ending the game) stops the game, then the cleanup runs. Before the
+    game has started there is nothing to wait for."""
+    if not _child:
+        raise _Stopped()
+    if _child[0].poll() is None:
+        _child[0].send_signal(signum)
+
+
+def _run(command, env):
+    _child.append(subprocess.Popen(command, env=env))
+    while True:
+        try:
+            return _child[0].wait()
+        except InterruptedError:
+            continue
+
+
+def play(command):
+    _child.clear()
+    for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(signum, _on_signal)
+    try:
+        return _play(command)
+    except _Stopped:
+        log("stopped before the game started")
+        return 128 + signal.SIGTERM
+
+
+def _play(command):
+    env = dict(os.environ)
+    inv = invite()
+    if not inv.get("code"):
+        log("No Emuendo invite on this device yet (Ports > Emuendo): Ryujinx starts without the server")
+        write_override(None)
+        set_hosts(None)
+        return _run(command, env)
+    server, ip = pick_server(inv)
+    if not ip:
+        log(f"Could not look up the server {server}: Ryujinx starts without it")
+        write_override(None)
+        return _run(command, env)
+    ca = server_data(inv).get("ca", "")
+    if ca:
+        env["SSL_CERT_FILE"] = _ca_bundle(ca)
+    helper = []
+    try:
+        write_override(ip)
+        set_hosts(ip)
+        log(f"online with the Emuendo server at {ip}")
+        start_helper(helper_settings(server, ip, inv["code"], ca), started=helper)
+        return _run(command, env)
+    finally:
+        set_hosts(None)
+        stop_helper(helper[0] if helper else None)
+        log("game closed: server line and helper removed")
+
+
+# --- Emuendo in the Switch emulators (es_systems_switch.cfg) ---------------------
+
+def _switch_emulators(root):
+    for system in root.findall("system"):
+        if (system.findtext("name") or "").strip() == "switch":
+            return system.find("emulators")
+    return None
+
+
+def change_emulator(action):
+    """Adds or removes Emuendo among the Switch emulators. True when the file changed."""
+    if not os.path.isfile(ES_SYSTEMS):
+        return False
+    parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
+    tree = ET.parse(ES_SYSTEMS, parser)
+    emulators = _switch_emulators(tree.getroot())
+    if emulators is None:
+        return False
+    ours = [e for e in emulators.findall("emulator") if e.get("name") == ES_NAME]
+    if action == "add":
+        if ours:
+            return False
+        emu = ET.SubElement(emulators, "emulator", name=ES_NAME)
+        ET.SubElement(ET.SubElement(emu, "cores"), "core", default="false").text = ES_CORE
+    else:
+        if not ours:
+            return False
+        for emu in ours:
+            emulators.remove(emu)
+    ET.indent(tree, "  ")
+    tmp = ES_SYSTEMS + ".tmp"
+    tree.write(tmp, encoding="UTF-8", xml_declaration=True)
+    os.replace(tmp, ES_SYSTEMS)
+    return True
+
+
+def add_emulator():
+    return change_emulator("add")
+
+
+def remove_emulator():
+    return change_emulator("remove")
+
+
+# --- the games that start with Emuendo (batocera.conf) -------------------------
+
+def online_games(titles):
+    """[(rom, title)] of the Switch roms whose title ID (in the file name) is one of `titles`."""
+    found = []
+    try:
+        names = sorted(os.listdir(ROMS))
+    except OSError:
+        return found
+    for name in names:
+        m = re.search(r"\[(0100[0-9a-fA-F]{12})\]", name)
+        if m and m.group(1).lower() in titles and os.path.isfile(os.path.join(ROMS, name)):
+            found.append((os.path.join(ROMS, name), titles[m.group(1).lower()]))
+    return found
+
+
+def _conf_lines():
+    try:
+        with open(BATOCERA_CONF, encoding="utf-8") as f:
+            return f.read().splitlines()
+    except OSError:
+        return []
+
+
+def _conf_key(rom, key):
+    return 'switch["%s"].%s' % (os.path.basename(rom), key)
+
+
+def game_emulator(rom):
+    prefix = _conf_key(rom, "emulator") + "="
+    for line in _conf_lines():
+        if line.startswith(prefix):
+            return line[len(prefix):].strip()
+    return None
+
+
+def set_game_emulator(rom):
+    """The game starts with Emuendo: its own two lines in batocera.conf, nothing else changed."""
+    lines = _conf_lines()
+    for key, value in (("emulator", ES_NAME), ("core", ES_CORE)):
+        prefix = _conf_key(rom, key) + "="
+        for i, line in enumerate(lines):
+            if line.startswith(prefix):
+                lines[i] = prefix + value
+                break
+        else:
+            lines.append(prefix + value)
+    tmp = BATOCERA_CONF + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    os.replace(tmp, BATOCERA_CONF)
+
+
+# --- an earlier Emuendo setup (before the BUA add-on had its own emulator) --------
+
+OLD_DIR = "/userdata/system/emuendo"
+OLD_STORE = "/userdata/system/emuendo-invite.json"
+OLD_SERVICE = "/userdata/system/services/emuendo_localnat"
+OLD_SWITCH_BLOCK = re.compile(r"^[ \t]*# EMUENDO_SBUA_V\d+:.*?^[ \t]*# /EMUENDO_SBUA_V\d+\n", re.M | re.S)
+OLD_FEATURES = (
+    re.compile(r'[ \t]*<feature name="EMUENDO"[^\n]*value="emuendo"[^\n]*\n(?:[^\n]*\n)*?[ \t]*</feature>\n'),
+    re.compile(r'[ \t]*<feature name="INTERNET ACCESS"[^\n]*value="ryujinx_internet_access"[^\n]*'
+               r'Added by Emuendo\.">\n(?:[^\n]*\n)*?[ \t]*</feature>\n'),
+)
+
+
+def _edit(path, change):
+    try:
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+    except OSError:
+        return False
+    new = change(text)
+    if new == text:
+        return False
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(new)
+    return True
+
+
+def migrate():
+    """Takes the invite from an earlier Emuendo setup, then removes what that setup added: its boot
+    service and folder (its own Ryujinx copy, helper and certificate), its EMUENDO option in the
+    Switch add-on, its server line and its server settings in the Switch add-on's Ryujinx."""
+    if not os.path.exists(INVITE):
+        old = read_json(OLD_STORE) or {}
+        code = old.get("code") or (read_json(f"{OLD_DIR}/local_nat.json") or {}).get("token")
+        if code:
+            write_json(INVITE, {"code": code, "name": old.get("name", "")}, private=True)
+            print("Kept the invite of the earlier Emuendo setup")
+    if os.path.exists(OLD_SERVICE):
+        subprocess.run(["bash", OLD_SERVICE, "stop"], capture_output=True)
+        if shutil.which("batocera-services"):
+            subprocess.run(["batocera-services", "disable", "emuendo_localnat"], capture_output=True)
+        os.remove(OLD_SERVICE)
+        print("Removed the earlier setup's boot service (emuendo_localnat)")
+    stop_helper(None)
+    try:
+        ca = open(f"{OLD_DIR}/emuendo-ca.crt", encoding="utf-8").read().strip()
+    except OSError:
+        ca = ""
+    if ca and _edit(SYSTEM_CA, lambda t: t.replace("\n" + ca + "\n", "\n").replace(ca, "")):
+        print("Took the earlier setup's certificate back out of the system's list")
+    if _edit(SWITCH_CONFIG, lambda t: OLD_SWITCH_BLOCK.sub("", t)):
+        print("Removed the earlier setup's EMUENDO switch from the Switch add-on")
+    features = "/userdata/system/configs/emulationstation/es_features_switch.cfg"
+
+    def drop_features(text):
+        for pattern in OLD_FEATURES:
+            text = pattern.sub("", text)
+        return text
+
+    if _edit(features, drop_features):
+        print("Removed the earlier setup's EMUENDO option from the Switch options")
+    set_hosts(None)
+    for name in ("nextendo_server_override.json", "nextendo_server_override.json.off"):
+        if os.path.exists(f"{RYUJINX_HOME}/{name}"):
+            os.remove(f"{RYUJINX_HOME}/{name}")
+    for path in (OLD_DIR, OLD_STORE):
+        if os.path.isdir(path):
+            shutil.rmtree(path, ignore_errors=True)
+            print(f"Removed {path} (the earlier setup's Ryujinx copy and helper)")
+        elif os.path.exists(path):
+            os.remove(path)
+
+
+def main():
+    args = sys.argv[1:]
+    if args[:1] == ["--play"] and len(args) > 1:
+        sys.exit(play(args[1:]))
+    if args == ["--add-emulator"] or args == ["--boot"]:
+        if add_emulator():
+            print("Added Emuendo: NetPlay to the Switch emulators")
+    elif args == ["--remove-emulator"]:
+        if remove_emulator():
+            print("Removed Emuendo: NetPlay from the Switch emulators")
+    elif args == ["--migrate"]:
+        migrate()
+    else:
+        sys.exit(f"usage: {sys.argv[0]} --play <command> | --add-emulator | --remove-emulator | --boot | --migrate")
+
+
+if __name__ == "__main__":
+    main()
