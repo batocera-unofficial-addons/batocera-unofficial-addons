@@ -153,10 +153,22 @@ def _wanted(internet=True):
 
 def _skip_wizard():
     """This build opens a first-start wizard for a Nextendo account (not used here). With the keys in
-    place, it has nothing left to do."""
+    place, it has nothing left to do. It also shows its patch notes, and waits before the game, until
+    its patch-note marker holds its version."""
     if os.path.isfile(f"{HOME}/system/prod.keys") and not os.path.exists(WIZARD_FLAG):
         with open(WIZARD_FLAG, "w") as f:
             f.write("1")
+    version = build_version()
+    marker = f"{HOME}/nextendo_patchnote_version"
+    if version:
+        try:
+            with open(marker, encoding="utf-8") as f:
+                current = f.read().strip()
+        except OSError:
+            current = None
+        if current != version:
+            with open(marker, "w", encoding="utf-8") as f:
+                f.write(version)
 
 
 def prepare():
