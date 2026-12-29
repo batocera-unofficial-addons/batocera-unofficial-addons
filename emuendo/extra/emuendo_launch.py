@@ -148,9 +148,34 @@ def _wanted(internet=True):
               "check_updates_on_start": False, "update_checker_type": "Off",
               "ignore_applet": True, "start_no_ui": True, "start_fullscreen": True,
               "ignore_missing_services": True}
-    if conf is not None and any(conf.get(k) != v for k, v in wanted.items()):
-        conf.update(wanted)
+    if conf is None:
+        return
+    changed = any(conf.get(k) != v for k, v in wanted.items())
+    conf.update(wanted)
+    # On Wayland this build opens at its saved window size even when started full screen: the size
+    # of the screen, from the top left
+    size = screen_size()
+    window = conf.get("window_startup") if isinstance(conf.get("window_startup"), dict) else {}
+    if size:
+        want_window = {"window_size_width": size[0], "window_size_height": size[1],
+                       "window_position_x": 0, "window_position_y": 0, "window_maximized": True}
+        if any(window.get(k) != v for k, v in want_window.items()):
+            window.update(want_window)
+            conf["window_startup"] = window
+            changed = True
+    if changed:
         write_json(path, conf)
+
+
+def screen_size():
+    """(width, height) of the screen as Batocera has it, or None."""
+    try:
+        out = subprocess.run(["batocera-resolution", "currentResolution"], capture_output=True,
+                             text=True, timeout=10).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+    m = re.match(r"^(\d+)x(\d+)$", out)
+    return (int(m.group(1)), int(m.group(2))) if m else None
 
 
 def _skip_wizard():
