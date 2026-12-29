@@ -211,11 +211,31 @@ def _follow_controllers(sc, controllers):
         moved[entry.get("id")] = pad_id
         log(f"controller for {entry['player_index']}: {entry.get('name')} isn't connected, using {name}")
         entry["id"], entry["name"] = pad_id, name
-    if moved:
-        for who in conf.get("player_input_assignments") or []:
-            for dev in who.get("devices") or []:
-                if dev.get("id") in moved:
-                    dev["id"] = moved[dev["id"]]
+    assignments = conf.get("player_input_assignments") or []
+    for who in assignments:
+        for dev in who.get("devices") or []:
+            if dev.get("id") in moved:
+                dev["id"] = moved[dev["id"]]
+    changed = bool(moved)
+    # One player: Player 1 takes every controller ES has, and the game follows the one in use (this
+    # build's Dynamic Input Swap), so the controller at the box and one over Moonlight both play,
+    # whichever slot a pad merging service gave them. With more players set up, each keeps its own.
+    pads = [e for e in conf.get("input_config") or [] if str(e.get("backend", "")).startswith("Gamepad")]
+    if len(pads) == 1 and pads[0].get("player_index") == "Player1" and now:
+        who = next((a for a in assignments if a.get("player_index") == "Player1"), None)
+        if who is None:
+            who = {"player_index": "Player1", "enable_dynamic_input_swap": False, "devices": []}
+            assignments.append(who)
+        devices = [d for d in who.get("devices") or [] if d.get("type") != "Controller"]
+        ids = [pads[0]["id"]] + [pad_id for pad_id, _ in now if pad_id != pads[0]["id"]]
+        want = [{"type": "Controller", "id": i, "profile_name": None} for i in ids] + devices
+        if who.get("devices") != want or who.get("enable_dynamic_input_swap") is not True:
+            who["devices"], who["enable_dynamic_input_swap"] = want, True
+            conf["player_input_assignments"] = assignments
+            changed = True
+            if len(ids) > 1:
+                log(f"Player1: any of {len(ids)} controllers, the one in use")
+    if changed:
         write_json(path, conf)
 
 
