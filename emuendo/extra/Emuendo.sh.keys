@@ -60,6 +60,21 @@
             "trigger": "a",
             "type": "key",
             "target": "KEY_ESC"
+        },
+        {
+            "trigger": "start",
+            "type": "key",
+            "target": "KEY_PAGEDOWN"
+        },
+        {
+            "trigger": "y",
+            "type": "key",
+            "target": "KEY_BACKSPACE"
+        },
+        {
+            "trigger": "x",
+            "type": "key",
+            "target": "KEY_INSERT"
         }
     ]
 }

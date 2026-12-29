@@ -1167,15 +1167,16 @@ document.addEventListener('mousemove',()=>document.body.classList.remove('nav'))
    controller mapping (Emuendo.sh.keys). The same press from the other way right after is skipped. */
 let lastNav={};
 function navGate(k,src){const now=performance.now(),l=lastNav[k];if(l&&l.src!=src&&now-l.t<250)return false;lastNav[k]={t:now,src};return true}
-const NAV_KEYS={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'a',Escape:'b'};
+const NAV_KEYS={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'a',Escape:'b',PageDown:'start',Insert:'y'};
 document.addEventListener('keydown',e=>{const nk=NAV_KEYS[e.key];if(nk&&!navGate(nk,'key')){e.preventDefault();return}if(oskOn())return oskKey(e);const a=document.activeElement,typing=a&&(a.tagName=='TEXTAREA'||(a.tagName=='INPUT'&&!['radio','checkbox'].includes(a.type)));
 if(e.key=='Tab'){navOn();return}
 if(e.key=='ArrowDown'||(e.key=='ArrowUp')){if(a&&a.tagName=='TEXTAREA')return;e.preventDefault();navOn();move(e.key=='ArrowDown'?1:-1)}
 else if(e.key=='ArrowLeft'||e.key=='ArrowRight'){if(typing)return;e.preventDefault();navOn();if(!pickSibling(e.key=='ArrowRight'?1:-1))move(e.key=='ArrowRight'?1:-1)}
-else if(e.key=='Enter'){if(a&&a.tagName=='TEXTAREA'&&!e.ctrlKey)return;e.preventDefault();if(typing){primary()||move(1)}else activate()}
-else if(e.key=='Escape'){e.preventDefault();back()}});
+else if(e.key=='Enter'){if(a&&a.tagName=='TEXTAREA'&&!e.ctrlKey&&!padUsed)return;e.preventDefault();if(typing){if(padUsed)openOsk(a);else primary()||move(1)}else activate()}
+else if(e.key=='Escape'){e.preventDefault();back()}
+else if(e.key=='PageDown'){e.preventDefault();navOn();primary()}});
 /* gamepad */
-let padUsed=false,padPrev={},padHeld={};
+let padUsed=new URLSearchParams(location.search).get('pad')=='1',padPrev={},padHeld={};
 function padLoop(){const pads=(navigator.getGamepads?[...navigator.getGamepads()]:[]).filter(Boolean);const now=performance.now();const st={};
 for(const p of pads){const b=i=>p.buttons[i]&&(p.buttons[i].pressed||p.buttons[i].value>.5);const ax=i=>p.axes[i]||0;
 st.up=st.up||b(12)||ax(1)<-.6;st.down=st.down||b(13)||ax(1)>.6;st.left=st.left||b(14)||ax(0)<-.6;st.right=st.right||b(15)||ax(0)>.6;
@@ -1202,7 +1203,7 @@ el.dispatchEvent(new Event('input',{bubbles:true}));drawOsk()}
 function oskPad(k){const rows=OSK_ROWS;if(k=='up'||k=='down'){osk.r=(osk.r+(k=='down'?1:-1)+rows.length)%rows.length;osk.c=Math.min(osk.c,rows[osk.r].length-1)}
 else if(k=='left'||k=='right'){osk.c=(osk.c+(k=='right'?1:-1)+rows[osk.r].length)%rows[osk.r].length}
 else if(k=='a')return oskType();else if(k=='x'){osk.el.value=osk.el.value.slice(0,-1);osk.el.dispatchEvent(new Event('input',{bubbles:true}))}else if(k=='y')osk.shift=!osk.shift;else if(k=='b'||k=='start')return closeOsk();drawOsk()}
-function oskKey(e){const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'a',Escape:'b',Backspace:'x'};
+function oskKey(e){const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'a',Escape:'b',Backspace:'x',PageDown:'start',Insert:'y'};
 if(map[e.key]){e.preventDefault();oskPad(map[e.key])}else if(e.key.length==1&&osk.el){e.preventDefault();osk.el.value+=e.key;osk.el.dispatchEvent(new Event('input',{bubbles:true}));drawOsk()}}
 function hints(){const h=k=>esc(T(k));$('hints').innerHTML=padUsed?`<kbd>&#9650;&#9660;</kbd> ${h('h_move')} &nbsp;<kbd>A</kbd> ${h('h_select')}<br><kbd>B</kbd> ${h('h_back')} &nbsp;<kbd>Start</kbd> ${h('h_next')}`:`<kbd>&#8593;&#8595;</kbd> / <kbd>Tab</kbd> ${h('h_move')}<br><kbd>Enter</kbd> ${h('h_select')} &nbsp;<kbd>Esc</kbd> ${h('h_back')}`}
 hints();
@@ -1593,7 +1594,8 @@ def run_kiosk(browser):
     wiz = Wizard()
     say_hook, ask_hook = wiz.on_say, wiz.on_ask
     srv = wiz.serve(False)
-    url = "http://127.0.0.1:%d/?t=%s" % (srv.server_address[1], wiz.token)
+    # pad=1: on the TV the controller is the way in, so text fields open the on-screen keyboard
+    url = "http://127.0.0.1:%d/?t=%s&pad=1" % (srv.server_address[1], wiz.token)
     profile = os.path.join(os.path.dirname(os.path.abspath(__file__)), "browser-profile")
     os.makedirs(profile, exist_ok=True)
     cmd = [browser, "--no-sandbox", "--test-type", "--kiosk", "--start-fullscreen", "--no-first-run",
