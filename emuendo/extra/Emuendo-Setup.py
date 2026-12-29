@@ -154,7 +154,10 @@ def choose_server():
     At home the game itself uses the server's second address: the host's router forwards the game ports
     of the first address to the internet, and some routers then swallow home traffic to those ports."""
     global SERVER_IP, GAME_IP
-    if HOME_IP and HOME_IP != SERVER_IP and tls_ok(HOME_IP, 1.5):
+    if HOME_IP and HOME_IP == SERVER_IP:
+        # Already switched to the home address earlier in this run: keep the game on the second one.
+        GAME_IP = HOME_GAME_IP or HOME_IP
+    elif HOME_IP and tls_ok(HOME_IP, 1.5):
         SERVER_IP = HOME_IP
         GAME_IP = HOME_GAME_IP or HOME_IP
         ok("You're on the host's home network - using the server at %s" % GAME_IP)
@@ -597,7 +600,8 @@ def bua_server_data(refresh=False):
                 sd = {"homeIp": ip(got.get("homeIp")), "homeGameIp": ip(got.get("homeGameIp")),
                       "ca": ca.strip(), "fetched": time.time()}
                 data["server_data"] = sd
-                data["server"] = SERVER_IP
+                if SERVER_IP != sd["homeIp"]:
+                    data["server"] = SERVER_IP
                 _store_write(data)
         except (OSError, ValueError):
             pass
@@ -944,6 +948,7 @@ def _cmd(cmd):
 def collect_bug_report(description=""):
     """Gathers everything useful for finding a problem into one zip the player can keep or send.
     Leaves out keys, account tokens and the invite code."""
+    import glob
     import zipfile
     system = detect_system()
     files = {}
@@ -999,7 +1004,14 @@ def collect_bug_report(description=""):
         except OSError:
             pass
         files["network/iptables-emuendo.txt"] = _cmd(["iptables", "-t", "nat", "-S", "EMUENDO"])
-        files["batocera/emuendo-toggle.txt"] = _cmd(["python3", "/userdata/system/emuendo/emuendo_toggle.py", "status"])
+        if BUA_EDITION:
+            # Emuendo's launcher and helper logs, and the setup's last runs (what it printed)
+            for name in ("emuendo.log", "emuendo-helper.log"):
+                files["emuendo/" + name] = _read_tail(os.path.join("/userdata/system/logs", name))
+            for p in sorted(glob.glob(os.path.join(BUA_ADDON, "emuendo-report-*.txt")))[-3:]:
+                files["emuendo/" + os.path.basename(p)] = _read_tail(p)
+        else:
+            files["batocera/emuendo-toggle.txt"] = _cmd(["python3", "/userdata/system/emuendo/emuendo_toggle.py", "status"])
         files["helper/service.txt"] = _cmd(["sh", "-c", "ls -la /userdata/system/services; batocera-services list 2>/dev/null; ps w | grep local_nat | grep -v grep"])
     elif system == "windows":
         files["helper/task.txt"] = _cmd(["schtasks", "/Query", "/TN", WIN_TASK, "/V", "/FO", "LIST"])
@@ -1014,7 +1026,10 @@ def collect_bug_report(description=""):
     say("  Testing the connection ...")
     try:
         choose_server()
-        test_connection()
+        if BUA_EDITION:
+            bua_test(bua_launch())  # the helper runs only while a game (or this test) runs
+        else:
+            test_connection()
     except Exception as e:
         bad("Connection test could not run: %r" % (e,))
     summary = ["Emuendo bug report", "Player: %s" % PLAYER, "Server: %s" % SERVER_IP,
