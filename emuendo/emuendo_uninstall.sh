@@ -67,7 +67,7 @@ main() {
     bua_remove_empty_dirs "${APP_DIR}"
 
     echo "Emuendo uninstalled."
-    bua_kept "Emuendo invite" "${APP_DIR}"
+    bua_kept "Emuendo invite details" "${APP_DIR}"
     bua_kept "Emuendo settings" "${CONFIG_DIR}"
     if [ -n "${removed}" ]; then
         # EmulationStation reads the Switch emulators only when it starts; BUA restarts it when it closes
