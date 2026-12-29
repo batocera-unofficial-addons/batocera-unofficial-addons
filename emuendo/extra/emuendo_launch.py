@@ -182,6 +182,43 @@ def _copy_controls():
             write_json(STATE, state)
 
 
+def _follow_controllers(sc, controllers):
+    """A saved controller that isn't connected now goes to the controller ES has for that player,
+    with its buttons as they are. A controller can come back under another identity: a virtual pad
+    (Moonlight, a pad merging service) often takes on the one of the controller behind it, and the
+    controller option on "emulator" keeps the saved one. Controllers that are connected stay."""
+    path = f"{HOME}/Config.json"
+    conf = read_json(path)
+    if not conf:
+        return
+    now, seen = [], {}
+    for pad in controllers or []:
+        guid = str(getattr(pad, "guid", "") or "").lower()
+        index = seen.get(guid, 0)
+        seen[guid] = index + 1
+        pad_id = sc.ryujinx_pad_id(guid, index)
+        if pad_id:
+            now.append((pad_id, str(getattr(pad, "real_name", None) or getattr(pad, "name", "") or "Gamepad")))
+    connected = {pad_id for pad_id, _ in now}
+    moved = {}
+    for entry in conf.get("input_config") or []:
+        if not str(entry.get("backend", "")).startswith("Gamepad") or entry.get("id") in connected:
+            continue
+        m = re.match(r"Player(\d+)$", str(entry.get("player_index", "")))
+        if not m or not 1 <= int(m.group(1)) <= len(now):
+            continue
+        pad_id, name = now[int(m.group(1)) - 1]
+        moved[entry.get("id")] = pad_id
+        log(f"controller for {entry['player_index']}: {entry.get('name')} isn't connected, using {name}")
+        entry["id"], entry["name"] = pad_id, name
+    if moved:
+        for who in conf.get("player_input_assignments") or []:
+            for dev in who.get("devices") or []:
+                if dev.get("id") in moved:
+                    dev["id"] = moved[dev["id"]]
+        write_json(path, conf)
+
+
 def _wanted(internet=True):
     """Online play, and no update check: Ryujinx's own updater would replace this build. The game
     starts full screen straight away: without ignore_applet this build opens its Nextendo home menu
@@ -282,6 +319,7 @@ def configure(config, controllers, rom):
     _copy_controls()
     _share_updates_dlc()
     extra = sc.configure_ryujinx(config, controllers, game)
+    _follow_controllers(sc, controllers)
     _wanted()
     _skip_wizard()
     env = dict(sc.env("ryujinx"), **extra)
