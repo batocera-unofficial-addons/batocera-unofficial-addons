@@ -52,8 +52,27 @@ def fail(_value):
 b.LOOKUPS["github"] = lambda value: {"id": "new", "label": "v2", "date": "2026-01-02T03:04:05Z"}
 found, failed = b.look_up(["github a/b"], {}, "NOW", False)
 check("a source's first since is its own date", found["github a/b"]["since"] == "2026-01-02T03:04:05Z")
-found, failed = b.look_up(["github a/b"], {"github a/b": {"id": "old", "since": "OLD"}}, "NOW", False)
-check("a new id: since now", found["github a/b"]["since"] == "NOW")
+found, failed = b.look_up(["github a/b"], {"github a/b": {"id": "old", "since": "OLD"}}, "2026-03-01T00:00:00Z", False)
+check("a new id: since now", found["github a/b"]["since"] == "2026-03-01T00:00:00Z")
+for label, date, want in (
+        ("published since the last run: its own date", "2026-01-02T01:00:00Z", "2026-01-02T01:00:00Z"),
+        ("an old one made the latest: now", "2025-12-20T00:00:00Z", "2026-01-02T03:00:00Z"),
+        ("a date in the future: now", "2026-01-09T00:00:00Z", "2026-01-02T03:00:00Z")):
+    for kind in ("github", "branch"):
+        b.LOOKUPS[kind] = lambda value: {"id": "new", "label": "v2", "date": date}
+        spec = f"{kind} a/b"
+        found, failed = b.look_up([spec], {spec: {"id": "old", "since": "OLD"}}, "2026-01-02T03:00:00Z", False)
+        expected = want if kind == "github" else "2026-01-02T03:00:00Z"
+        check(f"new id, {kind}, {label}", found[spec]["since"] == expected, found[spec]["since"])
+
+safety = b.reinstall_safety.analyze
+for script, verdict in (
+        ('APP_DIR="/userdata/system/add-ons/x"\nrm -rf "${APP_DIR:?}/lib"', "keeps_settings"),
+        ('APP_DIR="/userdata/system/add-ons/x"\nrm -rf "${APP_DIR:?}"', "may_reset"),
+        ('T="/userdata/system/add-ons/.x-install"\nrm -rf "$T"', "keeps_settings"),
+        ('rm -rf "/userdata/system/add-ons/x-install"', "may_reset")):
+    check(f"{script.splitlines()[-1]}: {verdict}", safety(script)["verdict"] == verdict, str(safety(script)))
+
 b.LOOKUPS["github"] = fail
 old = {"id": "old", "label": "v1", "since": "OLD"}
 found, failed = b.look_up(["github a/b"], {"github a/b": old}, "NOW", False)

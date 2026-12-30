@@ -155,7 +155,9 @@ def _install_time(app_name: str, record: Dict) -> float | None:
     """When the add-on was last installed or updated, as far as the app knows."""
     times = [_local_seconds(s) for s in
              (get_last_install_date(app_name), record.get("updated_at"), record.get("installed_at"))]
-    times = [t for t in times if t]
+    # A date in the future was saved while the clock was wrong. Going by it
+    # would hide every update until then.
+    times = [t for t in times if t and t < time.time() + 86400]
     return max(times) if times else None
 
 
@@ -232,6 +234,31 @@ def wrong_processor(app_name: str) -> Tuple[str, str] | None:
             if built_for and built_for != here:
                 return os.path.join(folder, name), built_for
     return None
+
+
+# ------------------------------
+# Uninstalled, but with files left
+# ------------------------------
+#
+# Uninstallers keep saves and settings, often in the add-on's own folder,
+# which would then look like an install. The shared bua_history.json says it
+# isn't one, for BUA and SBUA: an entry that isn't a successful install.
+
+def mark_files_kept(app_name: str):
+    """After an uninstall: note it when the add-on's folder still has files."""
+    folder = ((_UPDATES or {}).get(app_name) or {}).get("folder")
+    if app_name in scan_installed_addons_directory() or (
+            folder and _has_files(os.path.join(ADDONS_ROOT, folder))):
+        history = load_history()
+        history[app_name] = [{"date": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                              "success": False, "uninstalled": True}]
+        save_history(history)
+
+
+def was_uninstalled(app_name: str) -> bool:
+    """Uninstalled, and not installed again since?"""
+    return not is_installed(app_name) and any(
+        e.get("uninstalled") for e in load_history().get(app_name) or [])
 
 
 # ------------------------------
@@ -392,7 +419,7 @@ class UpdaterScreen(BaseScreen):
             folder = entry.get("folder")
             if app in APPS and folder and _has_files(os.path.join(ADDONS_ROOT, folder)):
                 names.add(app)
-        return sorted((n for n in names if n in APPS), key=str.lower)
+        return sorted((n for n in names if n in APPS and not was_uninstalled(n)), key=str.lower)
 
     def _start_scan(self):
         self.loading, self.error, self.items, self.selected, self.idx = True, None, [], {}, 0
@@ -712,7 +739,11 @@ def _hook_job_finished(job_name: str, success: bool):
     if not success:
         return
     if job_name.endswith(" (Uninstall)"):
-        remove_package_state(job_name[:-len(" (Uninstall)")])
+        app_name = job_name[:-len(" (Uninstall)")]
+        remove_package_state(app_name)
+        if _UPDATES is None:
+            refresh_update_data(timeout=10)
+        mark_files_kept(app_name)
     elif job_name in APPS:
         if _UPDATES is None:
             refresh_update_data(timeout=10)

@@ -189,6 +189,14 @@ def utc(stamp: str) -> str:
     return when.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def hours_between(earlier: str, later: str) -> float:
+    """Hours from one UTC time to another; endless when it's negative."""
+    from datetime import datetime
+    form = "%Y-%m-%dT%H:%M:%SZ"
+    hours = (datetime.strptime(later, form) - datetime.strptime(earlier, form)).total_seconds() / 3600
+    return hours if hours >= 0 else float("inf")
+
+
 def keeps_settings(installer: str) -> bool:
     """For the installer and any of this repo's installers it runs."""
     todo, seen = [installer], set()
@@ -299,7 +307,9 @@ def lookup_github(spec: str) -> dict | None:
     date = max((a.get("updated_at") or "" for a in assets), default="") or release.get("published_at") or ""
     # One file of a release that holds many (BUA's AppImages): its date
     label = date[:10] if pattern else release.get("tag_name") or ""
-    return {"id": short_hash([release.get("id"), release.get("tag_name"), files]), "label": label, "date": date}
+    # A draft's files can be older than the release itself
+    return {"id": short_hash([release.get("id"), release.get("tag_name"), files]), "label": label,
+            "date": max(date, release.get("published_at") or "")}
 
 
 def lookup_branch(spec: str) -> dict | None:
@@ -367,6 +377,12 @@ LOOKUPS = {"github": lookup_github, "branch": lookup_branch, "folder": lookup_fo
            "forgejo": lookup_forgejo, "url": lookup_url}
 
 
+# Sources whose date is when their files were published. A commit's isn't:
+# it can be pushed long after it was made.
+RELEASES = ("github", "forgejo")
+RECENT_HOURS = 12
+
+
 # ---------------------------------------------------------------- main
 
 def look_up(wanted: list, previous: dict, now: str, offline: bool) -> tuple:
@@ -390,12 +406,16 @@ def look_up(wanted: list, previous: dict, now: str, offline: bool) -> tuple:
             if old:
                 found[spec] = old
             continue
-        # "since": kept while the id stays; else now (or, the first time a
-        # source is seen, its own date)
+        # "since": kept while the id stays. For a new id, when it appeared:
+        # its own date the first time a source is seen, or for a release
+        # published since about the last run. GitHub starts these runs hours
+        # late, and boxes that installed in between already have it. Anything
+        # older only counts from now (a test release made the latest one).
+        since = utc(info.get("date", "")) or now
         if old and old.get("id") == info["id"]:
             since = old.get("since") or now
-        else:
-            since = now if old else (utc(info.get("date", "")) or now)
+        elif old and not (kind in RELEASES and hours_between(since, now) <= RECENT_HOURS):
+            since = now
         found[spec] = {"id": info["id"], "label": info["label"], "since": since}
     return found, failed
 
