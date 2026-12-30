@@ -519,6 +519,8 @@ class UpdaterScreen(BaseScreen):
                     self._toggle_current()
                 if e.key == pygame.K_x:
                     self._toggle_all()
+                if e.key == pygame.K_y:
+                    self.uninstall_app()
                 if e.key == pygame.K_SPACE:
                     self.queue_updates()
             if e.type == pygame.JOYHATMOTION:
