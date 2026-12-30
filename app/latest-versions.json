@@ -233,6 +233,9 @@
   "SuperTuxKart": [
    "supertuxkart/stk-code"
   ],
+  "Switch": [
+   "suyu-emu/suyu-main"
+  ],
   "TMNT Rescue Palooza": [
    "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
@@ -1142,6 +1145,13 @@
    "prerelease": false,
    "published_at": "2025-10-20T16:48:01Z",
    "tag": "1.5"
+  },
+  "suyu-emu/suyu-main": {
+   "assets_updated_at": "2026-10-12T22:35:01Z",
+   "id": 411047879,
+   "prerelease": false,
+   "published_at": "2026-10-12T22:35:02Z",
+   "tag": "v0.1.4"
   },
   "thenotoriousfox/riverhorse": {
    "assets_updated_at": "2026-12-19T19:48:08Z",
