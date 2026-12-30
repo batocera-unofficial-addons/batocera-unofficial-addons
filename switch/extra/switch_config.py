@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""Sets up the Switch emulators (Eden and Ryujinx) for a game started from
-EmulationStation, or for their own window (F1 > Applications, which starts
-them through the launcher with the rom "config", as Batocera's own F1 entries
-do). Called by the configgen generators on Batocera 43 and earlier and by the
-batocera-launch emulators on 44 and later: configure() returns the command
-and its environment.
+"""Sets up the Switch emulators for a game started from EmulationStation, or
+for their own window (F1 > Applications, which starts them through the launcher
+with the rom "config", as Batocera's own F1 entries do). Called by the
+configgen generators on Batocera 43 and earlier and by the batocera-launch
+emulators on 44 and later: configure() returns the command and its
+environment.
+
+The emulators are of two kinds, each set up the same way within its kind:
+- Eden, Eden Nightly, Citron Neo and suyu (all from yuzu): qt-config.ini
+- Ryujinx, Ryujinx Canary and Kenji-NX: Config.json
+Each has its own settings and saves; only the keys are shared.
 
 Before a game:
-- the eden_* / ryujinx_* options chosen in ES for the game or the system
-  (es_features_switch.cfg). An option left on its default in ES gets back the
+- the options of that emulator (eden_*, citron_*, ryujinx_*, ...) chosen in ES
+  for the game or the system (es_features_switch.cfg). An option left on its default in ES gets back the
   emulator's own value, the one set in its window, so the choices for one game
   don't leak into the next. If that value is changed in the emulator's window
   in the meantime, the new value is kept.
@@ -33,7 +38,9 @@ As a script (the installer and uninstaller):
 """
 import json
 import os
+import re
 import shutil
+import subprocess
 import sys
 
 ADDON = "/userdata/system/add-ons/switch"
@@ -47,19 +54,40 @@ HOME = "/userdata/system"
 STATE_FILE = f"{ADDON}/state-{{}}.json"
 PLAYERS = 8
 
-EDEN_HOME = f"{CONFIGS}/eden"
-EDEN_INI = f"{EDEN_HOME}/qt-config.ini"
-RYUJINX_HOME = f"{CONFIGS}/Ryujinx"
-RYUJINX_JSON = f"{RYUJINX_HOME}/Config.json"
 RYUJINX_TEMPLATE = f"{ADDON}/ryujinx-config.json"
-# Where the saves are, with installed firmware, updates and DLC
-EDEN_DATA = f"{SAVES}/eden"
-RYUJINX_BIS = f"{SAVES}/ryujinx/bis"
 
-# ES's emulator names: the same names an older Switch pack used, so each
-# game's emulator chosen in ES carries over
-ES_NAMES = {"eden-emu": "eden", "ryujinx-emu": "ryujinx"}
-EMULATORS = ("eden", "ryujinx")
+
+class Yuzu:
+    """An emulator from yuzu. It names its folders itself (`app`), in
+    XDG_CONFIG_HOME and XDG_DATA_HOME: Eden Nightly, which calls itself eden
+    too, gets parent folders of its own."""
+
+    def __init__(self, name, app, options, own_parent=False):
+        self.name = name
+        sub = f"/{name}" if own_parent else ""
+        self.config_home = CONFIGS + sub
+        self.data_home = SAVES + sub
+        self.cache_home = CACHE + sub
+        self.home = f"{self.config_home}/{app}"
+        self.ini = f"{self.home}/qt-config.ini"
+        # The saves, with installed firmware, updates and DLC
+        self.data = f"{self.data_home}/{app}"
+        self.options = options
+
+
+class Ryujinx:
+    """Ryujinx or a fork of it. `folder` is its folder in configs."""
+
+    def __init__(self, name, folder, options, backend="GamepadSDL3", template=None):
+        self.name = name
+        self.home = f"{CONFIGS}/{folder}"
+        self.json = f"{self.home}/Config.json"
+        # The saves, with installed firmware, updates and DLC
+        self.bis = f"{SAVES}/{name}/bis"
+        self.options = options
+        self.backend = backend
+        # What differs from ryujinx-config.json in a new Config.json
+        self.template = template or {}
 
 
 # --- small helpers -----------------------------------------------------------
@@ -102,25 +130,34 @@ def _save_state(emulator, state):
 
 # --- folders -----------------------------------------------------------------
 # The keys (prod.keys, title.keys) in /userdata/bios/switch; each emulator's
-# settings in /userdata/system/configs (eden, Ryujinx); its saves, with the
-# installed firmware, updates and DLC, in /userdata/saves/switch (eden,
-# ryujinx), found through XDG_CONFIG_HOME/XDG_DATA_HOME (env()) and a link
-# (prepare_ryujinx()); nothing in ~/.config. Firmware is installed in each
+# settings in a folder of its own in /userdata/system/configs; its saves, with
+# the installed firmware, updates and DLC, in one in /userdata/saves/switch,
+# found through XDG_CONFIG_HOME/XDG_DATA_HOME (env()), a link
+# (prepare_ryujinx()) or the command line; nothing in ~/.config. Firmware is installed in each
 # emulator's own window (F1).
 
-def env(emulator):
+def env(emu):
     """The emulator's environment, for games and its F1 window alike."""
     common = {
         "XDG_CONFIG_HOME": CONFIGS,
         "XDG_CACHE_HOME": CACHE,
-        # Pads by their plain SDL GUID, as ES knows them
+        # Pads by their plain SDL GUID, as ES knows them. The emulators turn
+        # these drivers on by name, which the general setting doesn't stop:
+        # the Steam one takes the Steam Controller away from Batocera
         "SDL_JOYSTICK_HIDAPI": "0",
+        "SDL_JOYSTICK_HIDAPI_STEAM": "0",
+        "SDL_JOYSTICK_HIDAPI_SWITCH": "0",
+        "SDL_JOYSTICK_HIDAPI_JOY_CONS": "0",
     }
-    if emulator == "ryujinx":
+    if not isinstance(emu, Yuzu):
         return common
-    return dict(common, XDG_DATA_HOME=SAVES, QT_QPA_PLATFORM="xcb",
+    return dict(common, XDG_CONFIG_HOME=emu.config_home, XDG_CACHE_HOME=emu.cache_home,
+                XDG_DATA_HOME=emu.data_home, QT_QPA_PLATFORM="xcb",
                 # Eden's AppImage would offer to update itself
-                DISABLE_AUTO_UPDATES="1")
+                DISABLE_AUTO_UPDATES="1",
+                # Eden's and Citron's AppImages wait up to 11 seconds to
+                # unmount after closing, which holds up the return to ES
+                REUSE_CHECK_DELAY="0")
 
 
 def _link(link, target):
@@ -132,7 +169,7 @@ def _link(link, target):
         os.symlink(target, link)
 
 
-# Eden's storage folders (qt-config.ini [Data Storage] key, folder in EDEN_DATA)
+# Eden's storage folders (qt-config.ini [Data Storage] key, folder in its data)
 EDEN_FOLDERS = (("nand_directory", "nand"), ("sdmc_directory", "sdmc"),
                 ("load_directory", "load"), ("dump_directory", "dump"),
                 ("tas_directory", "tas"))
@@ -181,25 +218,28 @@ def _move_folder(old, target):
             log(f"{old}: files also in {target} were left there")
 
 
-def prepare_eden():
-    # Eden's data folder (XDG_DATA_HOME/eden) holds its NAND (saves, installed
-    # firmware, updates and DLC) and SD card. Eden goes back to its default
-    # for a folder that doesn't exist yet, so they are made first.
+def prepare_yuzu(emu):
+    # The data folder holds the NAND (saves, installed firmware, updates and
+    # DLC) and SD card. These emulators go back to their default for a folder
+    # that doesn't exist yet, so they are made first.
     for _key, folder in EDEN_FOLDERS:
-        if not os.path.lexists(f"{EDEN_DATA}/{folder}"):
-            os.makedirs(f"{EDEN_DATA}/{folder}")
-    # Eden reads the keys from its data folder (XDG_DATA_HOME/eden/keys)
-    _link(f"{EDEN_DATA}/keys", BIOS)
+        if not os.path.lexists(f"{emu.data}/{folder}"):
+            os.makedirs(f"{emu.data}/{folder}")
+    # suyu doesn't make this one itself, and then can't save the play time
+    if not os.path.lexists(f"{emu.data}/play_time"):
+        os.makedirs(f"{emu.data}/play_time")
+    # The keys are read from the data folder
+    _link(f"{emu.data}/keys", BIOS)
 
 
-def prepare_ryujinx():
+def prepare_ryujinx(emu):
     # Ryujinx keeps its saves, installed firmware, updates and DLC in its bis
-    # folder: a link to /userdata/saves/switch/ryujinx/bis
-    os.makedirs(RYUJINX_BIS, exist_ok=True)
-    _link(f"{RYUJINX_HOME}/bis", RYUJINX_BIS)
+    # folder: a link to the one in /userdata/saves/switch
+    os.makedirs(emu.bis, exist_ok=True)
+    _link(f"{emu.home}/bis", emu.bis)
     # Ryujinx reads the keys from its system folder, which also holds its user
     # profiles: copies of the keys, as Batocera's own Ryujinx has them
-    system = f"{RYUJINX_HOME}/system"
+    system = f"{emu.home}/system"
     os.makedirs(system, exist_ok=True)
     for name in ("prod.keys", "title.keys"):
         src, dst = f"{BIOS}/{name}", f"{system}/{name}"
@@ -235,6 +275,7 @@ def migrate():
     """By the installer: the folders of the previous Switch pack, and of the
     add-on's versions that kept the saves in configs, moved to where the
     add-on keeps them. Renames only, nothing is copied or replaced."""
+    eden, ryujinx = EMULATORS["eden"], EMULATORS["ryujinx"]
     # Keys from bios/switch/keys/ up to bios/switch
     old_keys = f"{BIOS}/keys"
     if os.path.isdir(old_keys) and not os.path.islink(old_keys):
@@ -249,27 +290,35 @@ def migrate():
             pass
     # Eden: the pack kept it in configs/yuzu, with configs/eden a link to it
     yuzu = f"{CONFIGS}/yuzu"
+    # Citron and suyu shared it through links: they get folders of their own
+    for emu in (EMULATORS["citron"], EMULATORS["suyu"]):
+        _unlink_home(emu.name, yuzu)
+        for link in (emu.home, emu.data):
+            if os.path.islink(link) and (os.path.realpath(link) == os.path.realpath(yuzu)
+                                         or not os.path.exists(link)):
+                os.remove(link)
+                log(f"removed the link {link}")
     _unlink_home("eden", yuzu)
-    if os.path.islink(EDEN_HOME) and os.path.realpath(EDEN_HOME) == os.path.realpath(yuzu):
-        os.remove(EDEN_HOME)
-    if not os.path.lexists(EDEN_HOME) and os.path.isdir(yuzu) and not os.path.islink(yuzu):
-        os.rename(yuzu, EDEN_HOME)
-        log(f"moved {yuzu} to {EDEN_HOME}")
-    _link_keys = f"{EDEN_HOME}/keys"
+    if os.path.islink(eden.home) and os.path.realpath(eden.home) == os.path.realpath(yuzu):
+        os.remove(eden.home)
+    if not os.path.lexists(eden.home) and os.path.isdir(yuzu) and not os.path.islink(yuzu):
+        os.rename(yuzu, eden.home)
+        log(f"moved {yuzu} to {eden.home}")
+    _link_keys = f"{eden.home}/keys"
     if os.path.islink(_link_keys):
         os.remove(_link_keys)  # the pack's link to its keys folder
     # Eden's data (NAND, SD card, ...) from configs/eden to its data folder.
     # An earlier version linked the data folder's ones to configs/eden; the
     # pack also kept Eden's play time, shaders and icons there.
     for folder in [f for _key, f in EDEN_FOLDERS] + list(EDEN_MORE_DATA):
-        target = f"{EDEN_DATA}/{folder}"
-        if os.path.islink(target) and os.path.realpath(target) == os.path.realpath(f"{EDEN_HOME}/{folder}"):
+        target = f"{eden.data}/{folder}"
+        if os.path.islink(target) and os.path.realpath(target) == os.path.realpath(f"{eden.home}/{folder}"):
             os.remove(target)
-        _move_folder(f"{EDEN_HOME}/{folder}", target)
+        _move_folder(f"{eden.home}/{folder}", target)
     # Ryujinx: already in configs/Ryujinx; the pack linked its system folder
     # (keys and profiles) to its keys folder
-    _unlink_home("Ryujinx", RYUJINX_HOME)
-    system = f"{RYUJINX_HOME}/system"
+    _unlink_home("Ryujinx", ryujinx.home)
+    system = f"{ryujinx.home}/system"
     if os.path.islink(system):
         old = os.path.realpath(system)
         os.remove(system)
@@ -279,15 +328,15 @@ def migrate():
                 if not name.endswith(".keys") and os.path.isfile(f"{old}/{name}"):
                     shutil.copy2(f"{old}/{name}", f"{system}/{name}")
     # Ryujinx's bis folder (saves, ...) to /userdata/saves/switch/ryujinx
-    bis = f"{RYUJINX_HOME}/bis"
+    bis = f"{ryujinx.home}/bis"
     if os.path.isdir(bis) and not os.path.islink(bis):
-        _move_folder(bis, RYUJINX_BIS)
-    for top in (RYUJINX_HOME, RYUJINX_BIS):
+        _move_folder(bis, ryujinx.bis)
+    for top in (ryujinx.home, ryujinx.bis):
         if os.path.isdir(top):
             own_by_root(top)
 
 
-# --- controllers (both emulators) ---------------------------------------------
+# --- controllers (every emulator) ---------------------------------------------
 
 def _inputs(pad):
     """{name: input} with .type, .id and .value, whatever the Batocera version."""
@@ -325,38 +374,52 @@ def _decide(mode, state, current, ours_by_default, same=None):
     return ours_by_default
 
 
-# --- Eden: qt-config.ini ------------------------------------------------------
+# --- Eden, Citron, suyu: qt-config.ini ----------------------------------------
 
-# ES option -> qt-config.ini (section, key). ES choice values are Eden's own
-# values (enum numbers or true/false), written unchanged.
-EDEN_OPTIONS = {
-    "eden_console_mode": ("System", "use_docked_mode"),
-    "eden_memory_layout": ("Core", "memory_layout_mode"),
-    "eden_language": ("System", "language_index"),
-    "eden_region": ("System", "region_index"),
-    "eden_backend": ("Renderer", "backend"),
-    "eden_resolution": ("Renderer", "resolution_setup"),
-    "eden_vsync": ("Renderer", "use_vsync"),
-    "eden_scaling_filter": ("Renderer", "scaling_filter"),
-    "eden_fsr_sharpness": ("Renderer", "fsr_sharpening_slider"),
-    "eden_anti_aliasing": ("Renderer", "anti_aliasing"),
-    "eden_aspect_ratio": ("Renderer", "aspect_ratio"),
-    "eden_gpu_accuracy": ("Renderer", "gpu_accuracy"),
-    "eden_dma_accuracy": ("Renderer", "dma_accuracy"),
-    "eden_async_shaders": ("Renderer", "use_asynchronous_shaders"),
-    "eden_disk_shader_cache": ("Renderer", "use_disk_shader_cache"),
-    "eden_anisotropy": ("Renderer", "max_anisotropy"),
-    "eden_astc_decode": ("Renderer", "accelerate_astc"),
-    "eden_astc_recompression": ("Renderer", "astc_recompression"),
-    "eden_vram_usage": ("Renderer", "vram_usage_mode"),
-    "eden_nvdec": ("Renderer", "nvdec_emulation"),
-    "eden_frame_pacing": ("Renderer", "frame_pacing_mode"),
-    "eden_dyna_state": ("Renderer", "dyna_state"),
-    "eden_cpu_accuracy": ("Cpu", "cpu_accuracy"),
-    "eden_multicore": ("Core", "use_multi_core"),
-    "eden_use_speed_limit": ("Core", "use_speed_limit"),
-    "eden_speed_limit": ("Core", "speed_limit"),
+# ES option -> qt-config.ini (section, key). ES choice values are the emulator's
+# own values (enum numbers or true/false), written unchanged. The numbers differ
+# between these emulators, so each has its own options in ES (its prefix).
+YUZU_OPTIONS = {
+    "console_mode": ("System", "use_docked_mode"),
+    "memory_layout": ("Core", "memory_layout_mode"),
+    "language": ("System", "language_index"),
+    "region": ("System", "region_index"),
+    "backend": ("Renderer", "backend"),
+    "resolution": ("Renderer", "resolution_setup"),
+    "vsync": ("Renderer", "use_vsync"),
+    "scaling_filter": ("Renderer", "scaling_filter"),
+    "fsr_sharpness": ("Renderer", "fsr_sharpening_slider"),
+    "anti_aliasing": ("Renderer", "anti_aliasing"),
+    "aspect_ratio": ("Renderer", "aspect_ratio"),
+    "gpu_accuracy": ("Renderer", "gpu_accuracy"),
+    "dma_accuracy": ("Renderer", "dma_accuracy"),
+    "async_shaders": ("Renderer", "use_asynchronous_shaders"),
+    "disk_shader_cache": ("Renderer", "use_disk_shader_cache"),
+    "anisotropy": ("Renderer", "max_anisotropy"),
+    "astc_decode": ("Renderer", "accelerate_astc"),
+    "astc_recompression": ("Renderer", "astc_recompression"),
+    "vram_usage": ("Renderer", "vram_usage_mode"),
+    "nvdec": ("Renderer", "nvdec_emulation"),
+    "frame_pacing": ("Renderer", "frame_pacing_mode"),
+    "dyna_state": ("Renderer", "dyna_state"),
+    "cpu_accuracy": ("Cpu", "cpu_accuracy"),
+    "multicore": ("Core", "use_multi_core"),
+    "use_speed_limit": ("Core", "use_speed_limit"),
+    "speed_limit": ("Core", "speed_limit"),
 }
+
+
+def _prefixed(prefix, options, leave_out=(), **more):
+    return {f"{prefix}_{k}": v for k, v in {**options, **more}.items() if k not in leave_out}
+
+
+EDEN_OPTIONS = _prefixed("eden", YUZU_OPTIONS)
+EDEN_NIGHTLY_OPTIONS = _prefixed("eden_nightly", YUZU_OPTIONS)
+SUYU_OPTIONS = _prefixed("suyu", YUZU_OPTIONS)
+# Citron is Vulkan only, and lacks some of Eden's settings
+CITRON_OPTIONS = _prefixed("citron", YUZU_OPTIONS,
+                           ("backend", "dma_accuracy", "vram_usage", "frame_pacing"),
+                           dyna_state=("Renderer", "extended_dynamic_state"))
 
 # Switch button -> Batocera input, by position (Batocera's a is the right face
 # button, as the Switch's A is)
@@ -463,11 +526,11 @@ class QtIni:
         os.replace(tmp, self.path)
 
 
-def eden_options(ini, state, config):
-    """Writes the ES options, and puts back Eden's own value for those no
+def eden_options(emu, ini, state, config):
+    """Writes the ES options, and puts back the emulator's own value for those no
     longer chosen in ES."""
     options = state.setdefault("options", {})
-    for option, (section, key) in EDEN_OPTIONS.items():
+    for option, (section, key) in emu.options.items():
         value = _get(config, option) if config is not None else None
         if value in ("auto", "default"):
             value = None
@@ -479,7 +542,7 @@ def eden_options(ini, state, config):
             base = cur if saved is None or (cur and cur[0]) != saved["written"] else saved["base"]
             ini.set(section, key, value, "false")
             options[option] = {"base": base, "written": value}
-            log(f"eden: {section}/{key}={value} (from EmulationStation)")
+            log(f"{emu.name}: {section}/{key}={value} (from EmulationStation)")
         elif saved is not None:
             if cur is not None and cur[0] == saved["written"]:
                 if saved["base"] is None:
@@ -538,17 +601,18 @@ def eden_same(written, current):
     return all(_eden_params(v) == _eden_params(current.get(k)) for k, v in written.items())
 
 
-def eden_controllers(ini, pads):
-    """Player 1 to 8 from ES's pads, as Pro Controllers. Eden tells two of the
-    same pad apart by port, their order among the pads with that GUID."""
+def pad_mappings(pads):
+    """(pad, {qt-config.ini's name: mapping}) for each of ES's pads. Two of the
+    same pad are told apart by port, their order among the pads with that
+    GUID."""
     seen = {}
-    for n, pad in enumerate(pads):
+    for pad in pads:
         guid = _sdl_guid(getattr(pad, "guid", ""))
         port = seen.get(guid, 0)
         seen[guid] = port + 1
         ident = f"port:{port},guid:{guid}"
         inputs = _inputs(pad)
-        prefix = f"player_{n}_"
+        mapping = {}
         for switch, name in EDEN_BUTTONS.items():
             inp = inputs.get(name)
             if switch == "button_home":
@@ -556,19 +620,26 @@ def eden_controllers(ini, pads):
                 sel = inputs.get("select")
                 if inp is not None and sel is not None and (inp.type, inp.id, inp.value) == (sel.type, sel.id, sel.value):
                     inp = None
-            ini.set("Controls", prefix + switch, f'"{_eden_button(inp, ident)}"')
+            mapping[switch] = _eden_button(inp, ident)
         for switch, name in EDEN_STICKS.items():
-            ini.set("Controls", prefix + switch, f'"{_eden_stick(inputs, name, ident)}"')
-        motion = f'"engine:sdl,motion:0,{ident}"'
-        ini.set("Controls", prefix + "motionleft", motion)
-        ini.set("Controls", prefix + "motionright", motion)
+            mapping[switch] = _eden_stick(inputs, name, ident)
+        mapping["motionleft"] = mapping["motionright"] = f"engine:sdl,motion:0,{ident}"
+        yield pad, mapping
+
+
+def eden_controllers(ini, pads):
+    """Player 1 to 8 from ES's pads, as Pro Controllers."""
+    for n, (_pad, mapping) in enumerate(pad_mappings(pads)):
+        prefix = f"player_{n}_"
+        for key, value in mapping.items():
+            ini.set("Controls", prefix + key, f'"{value}"')
         ini.set("Controls", prefix + "type", "0")
         ini.set("Controls", prefix + "connected", "true")
     for n in range(len(pads), PLAYERS):
         ini.set("Controls", f"player_{n}_connected", "false")
 
 
-def eden_defaults(ini):
+def eden_defaults(emu, ini):
     """What Batocera's own Switch emulators always set."""
     ini.set("UI", "fullscreen", "true")
     ini.set("UI", "confirmStop", "2")
@@ -583,7 +654,7 @@ def eden_defaults(ini):
     # Its NAND (saves, installed firmware, updates, DLC), SD card, mods and
     # dumps in its data folder in /userdata/saves/switch
     for key, folder in EDEN_FOLDERS:
-        ini.set("Data%20Storage", key, f"{EDEN_DATA}/{folder}")
+        ini.set("Data%20Storage", key, f"{emu.data}/{folder}")
     # The games folder, for updates and DLC installed next to the games
     if ini.value("UI", "Paths\\gamedirs\\size") is None:
         ini.set("UI", "Paths\\gamedirs\\1\\path", ROMS, None)
@@ -592,26 +663,27 @@ def eden_defaults(ini):
         ini.set("UI", "Paths\\gamedirs\\size", "1", None)
 
 
-def configure_eden(config, controllers, game):
-    prepare_eden()
-    ini = QtIni(EDEN_INI)
-    state = _load_state("eden")
-    eden_options(ini, state, config if game else None)
+def configure_yuzu(emu, config, controllers, game):
+    prepare_yuzu(emu)
+    ini = QtIni(emu.ini)
+    state = _load_state(emu.name)
+    eden_options(emu, ini, state, config if game else None)
     if game is not None:
-        eden_defaults(ini)
+        eden_defaults(emu, ini)
     if game:
         pads = players(controllers)
         current = eden_controls(ini)
-        # No SDL mapping at all yet (a new Eden, or the keyboard): ES's
+        # No SDL mapping at all yet (a new install, or the keyboard): ES's
         customized = any((v or "").find("engine:sdl") >= 0 for v in current.values())
         if pads and _decide(controller_mode(config), state.get("controls", {}), current, not customized, eden_same):
             eden_controllers(ini, pads)
             state["controls"] = {"written": eden_controls(ini)}
-            log(f"eden: {len(pads)} controller(s) from EmulationStation")
+            log(f"{emu.name}: {len(pads)} controller(s) from EmulationStation")
         else:
-            log("eden: controls as set up in Eden")
+            log(f"{emu.name}: controls as set up in the emulator")
     ini.save()
-    _save_state("eden", state)
+    _save_state(emu.name, state)
+    return {}
 
 
 # --- Ryujinx: Config.json -----------------------------------------------------
@@ -623,42 +695,46 @@ def _bool(v):
     return v in ("1", "true", "True")
 
 
-RYUJINX_OPTIONS = {
-    "ryujinx_console_mode": ("docked_mode", _bool),
-    "ryujinx_memory": ("dram_size", int),
-    "ryujinx_language": ("system_language", str),
-    "ryujinx_region": ("system_region", str),
-    "ryujinx_backend": ("graphics_backend", str),
-    "ryujinx_resolution": ("res_scale", int),
-    "ryujinx_vsync": ("vsync_mode", int),
-    "ryujinx_aspect_ratio": ("aspect_ratio", str),
-    "ryujinx_scaling_filter": ("scaling_filter", str),
-    "ryujinx_fsr_sharpness": ("scaling_filter_level", int),
-    "ryujinx_anti_aliasing": ("anti_aliasing", str),
-    "ryujinx_anisotropy": ("max_anisotropy", float),
-    "ryujinx_shader_cache": ("enable_shader_cache", _bool),
-    "ryujinx_texture_recompression": ("enable_texture_recompression", _bool),
-    "ryujinx_backend_threading": ("backend_threading", str),
-    "ryujinx_pptc": ("enable_ptc", _bool),
-    "ryujinx_memory_manager": ("memory_manager_mode", str),
+RYUJINX_COMMON = {
+    "console_mode": ("docked_mode", _bool),
+    "memory": ("dram_size", int),
+    "language": ("system_language", str),
+    "region": ("system_region", str),
+    "backend": ("graphics_backend", str),
+    "resolution": ("res_scale", int),
+    "vsync": ("vsync_mode", int),
+    "aspect_ratio": ("aspect_ratio", str),
+    "scaling_filter": ("scaling_filter", str),
+    "fsr_sharpness": ("scaling_filter_level", int),
+    "anti_aliasing": ("anti_aliasing", str),
+    "anisotropy": ("max_anisotropy", float),
+    "shader_cache": ("enable_shader_cache", _bool),
+    "texture_recompression": ("enable_texture_recompression", _bool),
+    "backend_threading": ("backend_threading", str),
+    "pptc": ("enable_ptc", _bool),
+    "memory_manager": ("memory_manager_mode", str),
 }
+
+RYUJINX_OPTIONS = _prefixed("ryujinx", RYUJINX_COMMON)
+RYUJINX_CANARY_OPTIONS = _prefixed("ryujinx_canary", RYUJINX_COMMON)
+KENJINX_OPTIONS = _prefixed("kenjinx", RYUJINX_COMMON)
 
 _MISSING = "__missing__"
 
 
-def ryujinx_load():
-    for path in (RYUJINX_JSON, RYUJINX_TEMPLATE):
+def ryujinx_load(emu):
+    for path, changes in ((emu.json, {}), (RYUJINX_TEMPLATE, emu.template)):
         try:
             with open(path, encoding="utf-8") as f:
-                return json.load(f)
+                return dict(json.load(f), **changes)
         except (OSError, ValueError):
             continue
     return None
 
 
-def ryujinx_options(conf, state, config):
+def ryujinx_options(emu, conf, state, config):
     options = state.setdefault("options", {})
-    for option, (key, convert) in RYUJINX_OPTIONS.items():
+    for option, (key, convert) in emu.options.items():
         raw = _get(config, option) if config is not None else None
         if raw in ("auto", "default"):
             raw = None
@@ -674,7 +750,7 @@ def ryujinx_options(conf, state, config):
             base = cur if saved is None or cur != saved["written"] else saved["base"]
             conf[key] = value
             options[option] = {"base": base, "written": value}
-            log(f"ryujinx: {key}={value} (from EmulationStation)")
+            log(f"{emu.name}: {key}={value} (from EmulationStation)")
         elif saved is not None:
             if cur == saved["written"]:
                 if saved["base"] == _MISSING:
@@ -693,7 +769,7 @@ def ryujinx_pad_id(guid, index):
     return f"{index}-0000{g[2:4]}{g[0:2]}-{g[10:12]}{g[8:10]}-{g[12:16]}-{g[16:20]}-{g[20:32]}"
 
 
-def _ryujinx_pad(pad_id, name, player):
+def _ryujinx_pad(pad_id, name, player, backend):
     # Ryujinx's own defaults for a gamepad (InputConfigDefaults), positional:
     # the Switch's A is the right face button
     return {
@@ -716,7 +792,7 @@ def _ryujinx_pad(pad_id, name, player):
                          "button_sl": "SingleLeftTrigger1", "button_sr": "SingleRightTrigger1",
                          "button_x": "Y", "button_b": "A", "button_y": "X", "button_a": "B"},
         "version": 1,
-        "backend": "GamepadSDL3",
+        "backend": backend,
         "id": pad_id,
         "name": name,
         "controller_type": "ProController",
@@ -725,7 +801,7 @@ def _ryujinx_pad(pad_id, name, player):
     }
 
 
-def ryujinx_controllers(conf, pads):
+def ryujinx_controllers(emu, conf, pads):
     entries = []
     seen = {}
     for n, pad in enumerate(pads, start=1):
@@ -736,7 +812,7 @@ def ryujinx_controllers(conf, pads):
         if pad_id is None:
             continue
         name = str(getattr(pad, "real_name", None) or getattr(pad, "name", "") or "Gamepad")
-        entries.append(_ryujinx_pad(pad_id, name, n))
+        entries.append(_ryujinx_pad(pad_id, name, n, emu.backend))
     conf["input_config"] = entries
     # Who plays with what: from input_config alone
     conf["player_input_assignments"] = []
@@ -770,11 +846,31 @@ def _sdl_db(pads):
     return "\n".join(lines)
 
 
-def ryujinx_defaults(conf):
+def _screen_size():
+    """The screen's (width, height) as shown, or None."""
+    try:
+        out = subprocess.run(["batocera-resolution", "currentResolution"],
+                             capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    found = re.search(r"(\d{3,5})x(\d{3,5})", out)
+    return (int(found[1]), int(found[2])) if found else None
+
+
+def ryujinx_defaults(conf, game):
     conf["enable_discord_integration"] = False
     conf["check_updates_on_start"] = False
     conf["show_confirm_exit"] = False
     conf["hide_cursor"] = 1  # on idle
+    # On Batocera 44 (labwc) --fullscreen leaves games in a window of the size
+    # it had last: that size is set to the screen's
+    size = _screen_size() if game else None
+    if size:
+        conf["remember_window_state"] = True
+        conf["window_startup"] = dict(conf.get("window_startup") or {},
+                                      window_size_width=size[0], window_size_height=size[1],
+                                      window_position_x=0, window_position_y=0,
+                                      window_maximized=False)
     game_dirs = conf.get("game_dirs") or []
     if ROMS not in game_dirs:
         conf["game_dirs"] = game_dirs + [ROMS]
@@ -784,43 +880,62 @@ def ryujinx_defaults(conf):
         conf["autoload_dirs"] = autoload + [UPDATES]
 
 
-def ryujinx_save(conf):
-    os.makedirs(RYUJINX_HOME, exist_ok=True)
-    tmp = RYUJINX_JSON + ".tmp"
+def ryujinx_save(emu, conf):
+    os.makedirs(emu.home, exist_ok=True)
+    tmp = emu.json + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(conf, f, indent=2)
-    os.replace(tmp, RYUJINX_JSON)
+    os.replace(tmp, emu.json)
 
 
-def configure_ryujinx(config, controllers, game):
-    prepare_ryujinx()
-    conf = ryujinx_load()
-    state = _load_state("ryujinx")
+def configure_ryujinx(emu, config, controllers, game):
+    prepare_ryujinx(emu)
+    conf = ryujinx_load(emu)
+    state = _load_state(emu.name)
     env = {}
     if conf is None:
-        # No Config.json and no template: Ryujinx makes its own
-        log("ryujinx: no Config.json yet, Ryujinx starts with its own settings")
+        # No Config.json and no template: it makes its own
+        log(f"{emu.name}: no Config.json yet, it starts with its own settings")
         return env
     before = json.dumps(conf, sort_keys=True)
-    ryujinx_options(conf, state, config if game else None)
+    ryujinx_options(emu, conf, state, config if game else None)
     if game is not None:
-        ryujinx_defaults(conf)
+        ryujinx_defaults(conf, game)
     if game:
         pads = players(controllers)
         current = conf.get("input_config") or []
         customized = any(str(e.get("backend", "")).startswith("Gamepad") for e in current)
         if pads and _decide(controller_mode(config), state.get("controls", {}), current, not customized, ryujinx_same):
-            state["controls"] = {"written": ryujinx_controllers(conf, pads)}
+            state["controls"] = {"written": ryujinx_controllers(emu, conf, pads)}
             db = _sdl_db(pads)
             if db:
                 env["SDL_GAMECONTROLLERCONFIG"] = db
-            log(f"ryujinx: {len(pads)} controller(s) from EmulationStation")
+            log(f"{emu.name}: {len(pads)} controller(s) from EmulationStation")
         else:
-            log("ryujinx: controls as set up in Ryujinx")
-    if json.dumps(conf, sort_keys=True) != before or not os.path.exists(RYUJINX_JSON):
-        ryujinx_save(conf)
-    _save_state("ryujinx", state)
+            log(f"{emu.name}: controls as set up in the emulator")
+    if json.dumps(conf, sort_keys=True) != before or not os.path.exists(emu.json):
+        ryujinx_save(emu, conf)
+    _save_state(emu.name, state)
     return env
+
+
+# --- the emulators ------------------------------------------------------------
+# By the add-on's id, which is also its program's name in the add-on's folder.
+# ES's name for each is "<id>-emu": the names an older Switch pack used for
+# Eden and Ryujinx, so each game's emulator chosen in ES carries over.
+
+EMULATORS = {e.name: e for e in (
+    Yuzu("eden", "eden", EDEN_OPTIONS),
+    Yuzu("eden-nightly", "eden", EDEN_NIGHTLY_OPTIONS, own_parent=True),
+    Yuzu("citron", "citron", CITRON_OPTIONS),
+    Yuzu("suyu", "suyu", SUYU_OPTIONS),
+    Ryujinx("ryujinx", "Ryujinx", RYUJINX_OPTIONS),
+    Ryujinx("ryujinx-canary", "Ryujinx-canary", RYUJINX_CANARY_OPTIONS),
+    # Kenji-NX is still on SDL2 and an older Config.json version; it refuses
+    # a newer one
+    Ryujinx("kenjinx", "Kenji-NX", KENJINX_OPTIONS, "GamepadSDL2",
+            {"version": 59, "audio_backend": "SDL2"}),
+)}
 
 
 # --- entry points -------------------------------------------------------------
@@ -829,43 +944,57 @@ def configure(es_name, config, controllers, rom):
     """For the launchers (configgen's generator, batocera-launch's emulator):
     sets the emulator up for the game, or for its own window when rom is
     "config" (F1 > Applications). Returns (command, env)."""
-    emulator = ES_NAMES.get(es_name, es_name)
+    emu = EMULATORS[es_name.removesuffix("-emu")]
     rom = str(rom or "")
     game = "" if rom == "config" else rom
-    if emulator == "ryujinx":
-        extra = configure_ryujinx(config, controllers, game)
-        command = [sys.executable, f"{ADDON}/as-user.py", f"{ADDON}/ryujinx/AppRun"]
+    extra = _configure(emu, config, controllers, game)
+    if isinstance(emu, Ryujinx):
+        command = [sys.executable, f"{ADDON}/as-user.py", f"{ADDON}/{emu.name}/AppRun"]
+        if emu.name != "ryujinx":
+            command += ["-r", emu.home]
         if game:
             command += ["--fullscreen", game]
     else:
-        emulator, extra = "eden", {}
-        configure_eden(config, controllers, game)
-        command = [f"{ADDON}/eden.AppImage"]
+        command = [f"{ADDON}/{emu.name}.AppImage"]
         if game:
             command += ["-f", "-g", game]
-    log(f"{emulator}: {game or 'its own window'}")
-    return command, dict(env(emulator), **extra)
+    log(f"{emu.name}: {game or 'its own window'}")
+    return command, dict(env(emu), **extra)
+
+
+def _configure(emu, config, controllers, game):
+    if isinstance(emu, Ryujinx):
+        return configure_ryujinx(emu, config, controllers, game)
+    return configure_yuzu(emu, config, controllers, game)
+
+
+def settings_file(emu):
+    return emu.json if isinstance(emu, Ryujinx) else emu.ini
 
 
 def adopt_controls():
-    for emulator in EMULATORS:
-        state = _load_state(emulator)
+    # The emulators the older pack set up
+    for name in ("eden", "ryujinx"):
+        state = _load_state(name)
         state["controls"] = {"adopt": True}
-        _save_state(emulator, state)
+        _save_state(name, state)
 
 
 def main():
     args = sys.argv[1:]
     if args == ["--setup"]:
         migrate()
-        prepare_eden()
-        prepare_ryujinx()
+        for emu in EMULATORS.values():
+            if isinstance(emu, Yuzu):
+                prepare_yuzu(emu)
+            else:
+                prepare_ryujinx(emu)
     elif args == ["--adopt-controls"]:
         adopt_controls()
     elif args == ["--restore"]:
-        configure_eden(None, [], None)
-        if os.path.exists(RYUJINX_JSON):
-            configure_ryujinx(None, [], None)
+        for emu in EMULATORS.values():
+            if os.path.exists(settings_file(emu)):
+                _configure(emu, None, [], None)
     else:
         sys.exit(f"usage: {sys.argv[0]} --setup|--adopt-controls|--restore")
 

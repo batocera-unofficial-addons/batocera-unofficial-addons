@@ -12,7 +12,7 @@
 # custom_service / custom.sh and its labwc window rules, the /usr/bin/xmlstarlet
 # link it points at its own copy, its emulators' desktop entries, the
 # batocera.conf lines it adds for those launchers, and the caches of emulators
-# the add-on doesn't use (yuzu, Citron, Sudachi, Suyu).
+# the pack used (yuzu, Citron, Sudachi, Suyu).
 #
 # Kept: keys and firmware (/userdata/bios/switch), saves (/userdata/saves/switch),
 # Eden's and Ryujinx's folders (/userdata/system/configs/yuzu, eden, Ryujinx;
@@ -119,11 +119,13 @@ remove_old_switch_pack() {
     bua_remove_service foclaswitch
 
     # Its settings for its launchers. A game's emulator chosen in ES stays;
-    # the pack's other Eden builds and Citron become Eden.
+    # Eden PGO is what the add-on's Eden is, and
+    # Eden Nightly and Citron are now the add-on's.
     if [ -f "${conf}" ]; then
         sed -i -E \
             -e '/^switch\["(ryujinx_config|citron_config|eden_config|eden_qlaunch)\.xci_config"\]\.(core|emulator)=/d' \
-            -e 's/^(switch(\["[^"]*"\])?\.(core|emulator))=(eden-pgo|eden-nightly|citron-emu)$/\1=eden-emu/' \
+            -e 's/^(switch(\["[^"]*"\])?\.(core|emulator))=eden-pgo$/\1=eden-emu/' \
+            -e 's/^(switch(\["[^"]*"\])?\.(core|emulator))=eden-nightly$/\1=eden-nightly-emu/' \
             "${conf}"
     fi
 

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "comment": "Where each add-on in app/apps_x86.json downloads its program from. CI looks these up hourly and writes app/updates.json; an add-on is offered an update when one of these changes, or when its BUA script (and the repo files it uses) changes. Types: 'github OWNER/REPO' latest release; 'github OWNER/REPO@newest' newest release including pre-releases; 'github OWNER/REPO@TAG' that tag's release; 'github OWNER/REPO@TAG/FILE' one file (glob) of it; 'branch OWNER/REPO@BRANCH' latest commit; 'folder OWNER/REPO@BRANCH/PATH' latest commit touching PATH; 'forgejo HOST/OWNER/REPO' latest release on a Forgejo/Gitea host; 'flatpak APP.ID' checked on the box; 'url URL' anything else; 'none' only script changes count.",
+  "comment": "Where each add-on in app/apps_x86.json downloads its program from. CI looks these up hourly and writes app/updates.json; an add-on is offered an update when one of these changes, or when its BUA script (and the repo files it uses) changes. Types: 'github OWNER/REPO' latest release; 'github OWNER/REPO@newest' newest release including pre-releases; 'github OWNER/REPO@TAG' that tag's release; 'github OWNER/REPO@TAG/FILE' one file (glob) of it; 'branch OWNER/REPO@BRANCH' latest commit; 'folder OWNER/REPO@BRANCH/PATH' latest commit touching PATH; 'forgejo HOST/OWNER/REPO' latest release on a Forgejo/Gitea host; 'forgejo HOST/OWNER/REPO@TAG' that tag's release; 'flatpak APP.ID' checked on the box; 'url URL' anything else; 'none' only script changes count.",
   "apps": {
     "7zip": ["none"],
     "Alpine XFCE (Webtop)": ["none"],
@@ -126,7 +126,7 @@
     "Super Smash Flash 2": ["github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/SSF2.wsquashfs"],
     "SuperTux": ["github SuperTux/supertux"],
     "SuperTuxKart": ["github supertuxkart/stk-code"],
-    "Switch": ["forgejo git.ryujinx.app/ryubing/ryujinx", "url https://stable.eden-emu.dev/latest/release.json"],
+    "Switch": ["forgejo git.ryujinx.app/ryubing/ryujinx", "url https://stable.eden-emu.dev/latest/release.json", "url https://nightly.eden-emu.dev/latest/release.json", "forgejo git.mythrax-rs.org/Citron-NEO/CI@nightly-linux", "github suyu-emu/suyu-main", "forgejo git.ryujinx.app/ryubing/canary", "forgejo git.ryujinx.app/projects/Kenji-NX"],
     "Switch 2": ["github Eglantine-Community/Eglantine", "github zortos293/Lichii"],
     "Tailscale": ["url https://pkgs.tailscale.com/stable/?mode=json"],
     "Telegraf": ["github influxdata/telegraf"],

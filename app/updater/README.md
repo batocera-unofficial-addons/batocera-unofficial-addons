@@ -20,6 +20,7 @@ BUA's Updater screen. It offers an update when an installed add-on's script
   | `branch OWNER/REPO@BRANCH` | the branch's latest commit |
   | `folder OWNER/REPO@BRANCH/PATH` | the latest commit to that folder, for an installer that runs another repo's code |
   | `forgejo HOST/OWNER/REPO` | the latest release on Codeberg or another Forgejo/Gitea host |
+  | `forgejo HOST/OWNER/REPO@TAG` | that tag's release there |
   | `flatpak APP.ID` | Flathub; checked on the box with `flatpak remote-ls --updates`; listed as not checked when that fails |
   | `url URL` | a file: its content when small, else its ETag or Last-Modified |
   | `none` | nothing upstream: only script changes count |
