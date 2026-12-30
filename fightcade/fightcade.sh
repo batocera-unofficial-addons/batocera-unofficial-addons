@@ -16,20 +16,16 @@ LOGS_DIR="/userdata/system/logs"
 GAME_LIST="/userdata/roms/ports/gamelist.xml"
 PORT_SCRIPT="${PORTS_DIR}/${APP_NAME}.sh"
 LOGO_PATH="${PORTS_DIR}/images/${APP_NAME,,}-logo.png"
-SYM_WINE_SCRIPT="${ADDONS_DIR}/${APP_NAME,,}/extra/sym_wine.sh"
-
-# Remove existing directory for a clean install
-if [ -d "$ADDONS_DIR/${APP_NAME,,}" ]; then
-  echo "Directory $ADDONS_DIR/${APP_NAME,,} exists. Removing it..."
-  rm -rf "$ADDONS_DIR/${APP_NAME,,}"
-  echo "Directory $ADDONS_DIR/${APP_NAME,,} has been removed."
-else
-  echo "Directory $ADDONS_DIR/${APP_NAME,,} does not exist. Continuing..."
-fi
+# Everything is downloaded and unpacked here first, so a failed download leaves
+# an installed Fightcade working
+STAGE_DIR="${ADDONS_DIR}/.fightcade-tmp"
+SYM_WINE_SCRIPT="${STAGE_DIR}/extra/sym_wine.sh"
 
 # Ensure directories exist
 echo "Creating necessary directories..."
-mkdir -p "$ADDONS_DIR/${APP_NAME,,}/extra"
+rm -rf "$STAGE_DIR"
+mkdir -p "$STAGE_DIR/extra"
+trap 'cd /; rm -rf "$STAGE_DIR"' EXIT
 
 # Step 1: Detect system architecture
 echo "Detecting system architecture..."
@@ -58,21 +54,20 @@ fi
 
 # Step 2: Download
 echo "Downloading $APP_NAME from $appimage_url..."
-mkdir -p "$ADDONS_DIR/${APP_NAME,,}"
-wget -q --show-progress -O "$ADDONS_DIR/${APP_NAME,,}/Fightcade-linux-latest.tar.gz" "$appimage_url"
+wget -q --show-progress -O "$STAGE_DIR/Fightcade-linux-latest.tar.gz" "$appimage_url"
 
 # Extract the downloaded tar.gz file
 echo "Extracting $APP_NAME tar.gz file..."
-tar -xzf "$ADDONS_DIR/${APP_NAME,,}/Fightcade-linux-latest.tar.gz" -C "$ADDONS_DIR/${APP_NAME,,}/"
+tar -xzf "$STAGE_DIR/Fightcade-linux-latest.tar.gz" -C "$STAGE_DIR/"
 
-if [ $? -ne 0 ]; then
+if [ $? -ne 0 ] || [ ! -f "$STAGE_DIR/$APP_NAME/${APP_NAME}2.sh" ] || [ ! -d "$STAGE_DIR/$APP_NAME/emulator" ]; then
     dialog --title "$APP_NAME" --msgbox "Failed to extract $APP_NAME tar.gz file." 8 60
     exit 1
 fi
 
 # Remove the tar.gz file after successful extraction
 echo "Cleaning up the tar.gz file..."
-rm "$ADDONS_DIR/${APP_NAME,,}/Fightcade-linux-latest.tar.gz"
+rm "$STAGE_DIR/Fightcade-linux-latest.tar.gz"
 
 if [ $? -ne 0 ]; then
     dialog --title "$APP_NAME" --msgbox "Failed to remove $APP_NAME tar.gz file." 8 60
@@ -87,7 +82,7 @@ if [ $? -ne 0 ]; then
 fi
 
 # Create the directory for the bin files
-BIN_DIR="$ADDONS_DIR/${APP_NAME,,}/usr/bin"
+BIN_DIR="$STAGE_DIR/usr/bin"
 mkdir -p "$BIN_DIR"
 
 # Download the wine AppImage and save it as "wine"
@@ -123,7 +118,7 @@ chmod +x "$SYM_WINE_SCRIPT"
 
 # Create wine.sh wrapper — the fcade binary invokes this at ../../Resources/wine.sh
 # relative to the emulator directory
-RESOURCES_DIR="$ADDONS_DIR/${APP_NAME,,}/Resources"
+RESOURCES_DIR="$STAGE_DIR/Resources"
 mkdir -p "$RESOURCES_DIR"
 cat > "$RESOURCES_DIR/wine.sh" << WINESH
 #!/bin/sh
@@ -135,7 +130,7 @@ chmod +x "$RESOURCES_DIR/wine.sh"
 echo "Created wine.sh wrapper in $RESOURCES_DIR."
 
 # Define the emulator directory
-EMULATOR_DIR="$ADDONS_DIR/${APP_NAME,,}/${APP_NAME}/emulator"
+EMULATOR_DIR="$STAGE_DIR/${APP_NAME}/emulator"
 cd "$EMULATOR_DIR"
 
 # Download the JSON file archive
@@ -176,19 +171,37 @@ fi
 echo "JSON files downloaded, extracted, moved, and cleaned up successfully in $EMULATOR_DIR."
 
 # Switchres wrapper for fcade:// (TEST GAME and ONLINE MATCH use the same URL path)
-SW_WRAP="${ADDONS_DIR}/${APP_NAME,,}/extra/switchres_fightcade_wrap.sh"
-mkdir -p "${ADDONS_DIR}/${APP_NAME,,}/extra"
+SW_WRAP="${STAGE_DIR}/extra/switchres_fightcade_wrap.sh"
 TEMPLATE="/tmp/switchres_fightcade_wrap.template.sh"
 echo "Downloading Switchres wrapper template..."
 wget -q --show-progress -O "$TEMPLATE" "$TEMPLATE_URL"
-if [ ! -r "$TEMPLATE" ]; then
+if [ ! -s "$TEMPLATE" ]; then
     dialog --title "$APP_NAME" --msgbox "ERROR: Failed to download switchres_fightcade_wrap.template.sh" 8 60
     exit 1
 fi
 sed "s|__FIGHTCADE_ADDON__|${ADDONS_DIR}/${APP_NAME,,}|g" "$TEMPLATE" > "$SW_WRAP"
 chmod +x "$SW_WRAP"
 rm -f "$TEMPLATE"
-echo "Installed Switchres fcade:// wrapper at $SW_WRAP"
+
+# Copy the new program files over the installed ones. Fightcade's folder is
+# also its HOME: the login (.config), Wine prefix (.wine), ROMs, replays and
+# savestates in it are kept. Emulator settings and saves that are already
+# there are not replaced by the ones in the download.
+APP_DIR="$ADDONS_DIR/${APP_NAME,,}"
+cd "$STAGE_DIR/${APP_NAME}/emulator" || exit 1
+find . -type f \( -ipath '*/config/*' -o -ipath '*/roms/*' -o -ipath '*/saves/*' \
+    -o -ipath './flycast/data/*' -o -iname '*.ini' -o -iname '*.cfg' -o -iname '*.conf' \) -print0 |
+    while IFS= read -r -d '' file; do
+        [ -e "$APP_DIR/${APP_NAME}/emulator/$file" ] && rm -f "$file"
+    done
+cd /
+mkdir -p "$APP_DIR"
+if ! cp -af "$STAGE_DIR/." "$APP_DIR/"; then
+    dialog --title "$APP_NAME" --msgbox "Failed to install $APP_NAME. Check the free space and install it again." 8 60
+    exit 1
+fi
+rm -rf "$STAGE_DIR"
+echo "Installed $APP_NAME in $APP_DIR."
 
 
 # Step 3: Create the app launch script
@@ -257,7 +270,7 @@ fi
 EOF
 
 chmod +x "$PORT_SCRIPT"
-curl -L -o "$PORTS_DIR/Fightcade.sh.keys" "$KEYS_URL"
+curl -fL -o "$PORTS_DIR/Fightcade.sh.keys" "$KEYS_URL"
 
 # Step 4: Refresh the Ports menu
 echo "Refreshing Ports menu..."
