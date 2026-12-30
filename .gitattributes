@@ -5,3 +5,5 @@ distrobox/extra/* text eol=lf
 distrobox/extra/*.png binary
 recomplauncher/extra/* text eol=lf
 recomplauncher/extra/*.png binary
+eglantine/extra/* text eol=lf
+eglantine/extra/*.png binary

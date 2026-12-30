@@ -40,6 +40,7 @@
     "Distrobox": ["github 89luca89/distrobox"],
     "Docker": ["github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/batocera-containers"],
     "Donkey Kong Advanced": ["github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/DK_Advanced.wtgz", "github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/DK_Advanced.wtgz.keys"],
+    "Eglantine (Switch 2)": ["github Eglantine-Community/Eglantine", "github zortos293/Lichii"],
     "EGGNOGG+": ["github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/eggnoggplus.zip"],
     "Emby": ["none"],
     "Endless Sky": ["github endless-sky/endless-sky"],
