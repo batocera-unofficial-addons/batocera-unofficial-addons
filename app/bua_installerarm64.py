@@ -123,10 +123,28 @@ TRANSLATION_DIRS = [
 # GitHub URL for translations
 TRANSLATION_BASE_URL = "https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/main/app/translation"
 
+class _IPv4HTTPSHandler(urllib.request.HTTPSHandler):
+    """https over IPv4 only: an IPv6 address can't be reached from an IPv4
+    source address, so the connection goes on to the IPv4 ones."""
+
+    def https_open(self, req):
+        import http.client
+
+        def connection(host, **kwargs):
+            return http.client.HTTPSConnection(host, source_address=("0.0.0.0", 0), **kwargs)
+        return self.do_open(connection, req)
+
+
+def _open_ipv4(request, timeout: float):
+    return urllib.request.build_opener(_IPv4HTTPSHandler()).open(request, timeout=timeout)
+
+
 def fetch_url_with_retry(url: str, headers: dict, timeout: int = 5, retries: int = 2) -> bytes:
     """
     Fetch URL with exponential backoff retry logic.
-    Returns the response bytes or raises an exception after all retries fail.
+    The last retry uses IPv4: on some home networks GitHub drops many IPv6
+    connections. Returns the response bytes or raises an exception after all
+    retries fail.
     Set retries=0 for a single attempt with no error logging (useful for silent fallbacks).
     """
     import time
@@ -142,7 +160,8 @@ def fetch_url_with_retry(url: str, headers: dict, timeout: int = 5, retries: int
                 time.sleep(wait_time)
 
             req = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(req, timeout=timeout) as response:
+            open_url = _open_ipv4 if retries and attempt == retries else urllib.request.urlopen
+            with open_url(req, timeout=timeout) as response:
                 return response.read()
         except urllib.error.HTTPError as e:
             last_error = e
@@ -6821,22 +6840,6 @@ def _check_updater_path(relative: str):
 # resets one connection out of many on Wi-Fi, and the Updater makes about 15
 # at each start: without retrying, one reset meant no Updater.
 UPDATER_RETRY_WAITS = (1, 2)
-
-
-class _IPv4HTTPSHandler(urllib.request.HTTPSHandler):
-    """https over IPv4 only: an IPv6 address can't be reached from an IPv4
-    source address, so the connection goes on to the IPv4 ones."""
-
-    def https_open(self, req):
-        import http.client
-
-        def connection(host, **kwargs):
-            return http.client.HTTPSConnection(host, source_address=("0.0.0.0", 0), **kwargs)
-        return self.do_open(connection, req)
-
-
-def _open_ipv4(request, timeout: float):
-    return urllib.request.build_opener(_IPv4HTTPSHandler()).open(request, timeout=timeout)
 
 
 def updater_read_url(url: str, max_bytes: int, timeout: float = 10) -> bytes:

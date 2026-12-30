@@ -95,6 +95,43 @@ cmd = g["update_command"](APP, found)
 check("only the Flatpak changed: offered, updated with flatpak update",
       needs and cmd == "flatpak update -y --noninteractive org.example.App", cmd)
 
+# A Flatpak check that fails
+answers, asked = {}, []
+
+
+def fake_flatpak(cmd, **_kwargs):
+    key = (cmd[1], "--user" if "--user" in cmd else "--system")
+    asked.append(key)
+    answer = answers.get(key, "")
+    if isinstance(answer, list):
+        answer = answer.pop(0) if len(answer) > 1 else answer[0]
+    if isinstance(answer, Exception):
+        raise answer
+    failed = answer is None
+    return type("Done", (), {"returncode": int(failed), "stdout": answer or "", "stderr": "no network" if failed else ""})()
+
+
+import subprocess  # noqa: E402
+real_run, real_sleep = subprocess.run, time.sleep
+subprocess.run, time.sleep = fake_flatpak, lambda _seconds: None
+for label, given, want in (
+        ("works", {("list", "--system"): "a.A\nb.B", ("remote-ls", "--system"): "b.B"}, ({"b.B"}, set())),
+        ("fails", {("list", "--system"): "a.A", ("remote-ls", "--system"): None}, (set(), {"a.A"})),
+        ("works the second time", {("list", "--system"): "a.A", ("remote-ls", "--system"): [None, "a.A"]}, ({"a.A"}, set())),
+        ("fails where nothing is installed", {("list", "--system"): "a.A", ("remote-ls", "--user"): None}, (set(), set())),
+        ("no flatpak", {("list", "--system"): FileNotFoundError("flatpak"), ("list", "--user"): FileNotFoundError("flatpak")},
+         (set(), set()))):
+    answers.clear()
+    answers.update(given)
+    got = g["_flatpak_updates"]()
+    check(f"Flatpak check, {label}", got == want, str(got))
+subprocess.run, time.sleep = real_run, real_sleep
+setup(dict(current), installed=NOW - 3 * 86400, flatpaks=["org.example.App"])
+found = g["check_app"](APP, set(), {"org.example.App"})
+status, needs, _d = g["describe"](found)
+check("a Flatpak that couldn't be checked: said so, not offered, not up to date",
+      not needs and status == g["tr"]("updater_flatpak_unchecked", "") and status != g["tr"]("updater_up_to_date", ""), status)
+
 setup(dict(old), installed=NOW - 3 * 86400, flatpaks=["org.example.App"])
 found, _ = run({"org.example.App"})
 check("script and Flatpak changed: the installer runs", g["update_command"](APP, found) == g["APPS"][APP])
@@ -209,6 +246,19 @@ try:
 except Exception as exc:
     data = exc
 request.urlopen, g["_open_ipv4"], g["UPDATER_RETRY_WAITS"] = real_open, real_ipv4, real_waits
+tries_updater, tries = tries, []
+request.urlopen, g["_open_ipv4"] = reset, over_ipv4
+real_sleep, time.sleep = time.sleep, lambda _seconds: None
+try:
+    listed_data = g["fetch_url_with_retry"]("https://example.invalid/x", {})
+    single = len(tries)
+    g["fetch_url_with_retry"]("https://example.invalid/x", {}, retries=0)
+except ConnectionResetError:
+    pass
+request.urlopen, g["_open_ipv4"], time.sleep = real_open, real_ipv4, real_sleep
+check("... for the add-on list too", listed_data == b"data" and tries[:single] == ["any", "any", "IPv4"], str(tries))
+check("... but a single try isn't IPv4 only", tries[single:] == ["any"], str(tries))
+tries = tries_updater
 check("dropped connections: the last try uses IPv4", data == b"data" and tries == ["any", "any", "IPv4"], f"{data} {tries}")
 
 # Install hooks

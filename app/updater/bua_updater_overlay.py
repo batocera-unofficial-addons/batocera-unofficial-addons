@@ -22,7 +22,8 @@ How updates are found:
   install already had it, and what it installed is saved instead). Add-ons
   installed before this Updater have nothing saved; the same rule decides
   for them.
-- Flatpak add-ons are checked on the box (flatpak remote-ls --updates).
+- Flatpak add-ons are checked on the box (flatpak remote-ls --updates). When
+  that fails they're listed as not checked, not as up to date.
 - An install that left no files, or an AppImage built for another
   processor, is offered a reinstall.
 - Updating runs the add-on's installer again, or flatpak update when only
@@ -166,17 +167,41 @@ def _install_time(app_name: str, record: Dict) -> float | None:
 _SETTLE = 10 * 60
 
 
-def _flatpak_updates() -> set:
-    """Flatpak app ids with an update waiting, system and user."""
-    found = set()
+def _flatpak_ids(*args) -> set | None:
+    """The app ids a flatpak command lists; None when it fails."""
+    try:
+        done = subprocess.run(["flatpak", *args, "--columns=application"],
+                              capture_output=True, text=True, timeout=90)
+    except Exception as exc:
+        print(f"[BUA] flatpak {args[0]}: {exc}")
+        return None
+    if done.returncode:
+        print(f"[BUA] flatpak {' '.join(args)}: {done.stderr.strip()[:300]}")
+        return None
+    return {line.strip() for line in done.stdout.splitlines() if line.strip()}
+
+
+def _flatpak_updates() -> Tuple[set, set]:
+    """(Flatpak app ids with an update waiting, installed ones that couldn't
+    be checked), system and user."""
+    found, unchecked = set(), set()
     for scope in ("--system", "--user"):
-        try:
-            out = subprocess.run(["flatpak", "remote-ls", "--updates", scope, "--columns=application"],
-                                 capture_output=True, text=True, timeout=90).stdout
-        except Exception:
+        # Nothing installed there (or no flatpak): nothing to check
+        installed = _flatpak_ids("list", "--app", scope)
+        if not installed:
             continue
-        found.update(line.strip() for line in out.splitlines() if line.strip())
-    return found
+        updates = None
+        for wait in (0, 2, 4):   # a dropped connection is tried again, a slow one isn't
+            time.sleep(wait)
+            started = time.time()
+            updates = _flatpak_ids("remote-ls", "--updates", scope)
+            if updates is not None or time.time() - started > 30:
+                break
+        if updates is None:
+            unchecked |= installed
+        else:
+            found |= updates
+    return found, unchecked - found
 
 
 # ------------------------------
@@ -264,9 +289,10 @@ def was_uninstalled(app_name: str) -> bool:
 # The check
 # ------------------------------
 
-def check_app(app_name: str, flatpak_updates: set) -> Dict:
+def check_app(app_name: str, flatpak_updates: set, flatpak_unchecked: set = frozenset()) -> Dict:
     """What's new for one installed add-on:
     {"tracked": bool, "script": bool, "releases": [labels], "flatpaks": [ids],
+     "unchecked": [ids of Flatpaks that couldn't be checked],
      "keeps_settings": bool, "missing": [folders], "wrong_processor": (file,
      processor) or None}. Saves the current fingerprint and ids when the
     install already has them."""
@@ -298,6 +324,7 @@ def check_app(app_name: str, flatpak_updates: set) -> Dict:
         if is_new(saved_sources.get(spec), source.get("id"), source.get("since")):
             result["releases"].append(source.get("label") or "")
     result["flatpaks"] = [i for i in entry.get("flatpaks") or [] if i in flatpak_updates]
+    result["unchecked"] = [i for i in entry.get("flatpaks") or [] if i in flatpak_unchecked]
 
     # Only for installs on record: a folder found on its own has files
     result["missing"] = missing_files(app_name) if is_installed(app_name) or record else []
@@ -377,6 +404,8 @@ def describe(found: Dict) -> Tuple[str, bool, str]:
                        if labels else tr("updater_new_download", "New download"))
     if found["flatpaks"]:
         reasons.append(tr("updater_flatpak_update", "Flatpak update"))
+    if not reasons and found.get("unchecked"):
+        return tr("updater_flatpak_unchecked", "Couldn't check its Flatpak for updates"), False, ""
     if not reasons:
         return tr("updater_up_to_date", "Up to date"), False, ""
     detail = ""
@@ -433,19 +462,19 @@ class UpdaterScreen(BaseScreen):
                     "Can't check for updates right now ({error}). Check the internet connection and try again.",
                     error=error[:160]))
             apps = self._installed_apps()
-            flatpaks = set()
+            flatpaks = set(), set()
             if any((_UPDATES.get(a) or {}).get("flatpaks") for a in apps):
                 self.progress = tr("updater_checking_flatpak", "Checking Flatpak apps...")
                 flatpaks = _flatpak_updates()
             items, found = [], {}
             for app in apps:
                 try:
-                    found[app] = check_app(app, flatpaks)
+                    found[app] = check_app(app, *flatpaks)
                 except Exception as exc:
                     print(f"[BUA] {app}: check failed: {exc}")
                     found[app] = {"tracked": False}
                 items.append((app, *describe(found[app])))
-            items.sort(key=lambda i: (not i[2], i[0].lower()))
+            items.sort(key=lambda i: (not i[2], not found[i[0]].get("unchecked"), i[0].lower()))
             self.found = found
             self.selected = {app: True for app, _s, needs, _d in items if needs and ticked(found[app])}
             self.items = items

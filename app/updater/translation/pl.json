@@ -14,6 +14,7 @@
   "updater_new_release": "Nowe wydanie {version}",
   "updater_new_download": "Nowe pobieranie",
   "updater_flatpak_update": "Aktualizacja Flatpak",
+  "updater_flatpak_unchecked": "Nie udało się sprawdzić aktualizacji Flatpaka",
   "updater_may_reset": "ponowna instalacja może zresetować ustawienia",
   "updater_up_to_date": "Aktualne",
   "updater_install_incomplete": "Instalacja niekompletna",
