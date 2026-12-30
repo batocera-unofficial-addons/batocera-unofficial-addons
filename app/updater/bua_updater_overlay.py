@@ -321,11 +321,24 @@ def record_install(app_name: str):
     set_package_state(app_name, record)
 
 
+def _with_retries(install: str) -> str:
+    """"curl <script> | bash", with the script downloaded up to 3 times. On
+    some home networks GitHub drops many IPv6 connections, so the last try
+    uses IPv4."""
+    download, pipe, shell = install.partition("|")
+    if not pipe or not re.match(r"curl\s", download):
+        return install
+    args = download.strip()[len("curl"):].strip()
+    return ('{ for net in "" "" -4; do script=$(curl $net ' + args + ') && [ -n "$script" ] && break; '
+            'script=""; sleep 2; done; [ -n "$script" ] && printf "%s\\n" "$script"; } |' + shell)
+
+
 def update_command(app_name: str, found: Dict) -> str | None:
     """flatpak update when only the Flatpak changed, else the installer."""
     if found.get("flatpaks") and not reinstalls(found):
         return "flatpak update -y --noninteractive " + " ".join(shlex.quote(i) for i in found["flatpaks"])
-    return APPS.get(app_name)
+    install = APPS.get(app_name)
+    return _with_retries(install) if install else None
 
 
 def describe(found: Dict) -> Tuple[str, bool, str]:

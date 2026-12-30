@@ -5218,9 +5218,10 @@ export -f desktop
         # Add debug markers to track execution
         debug_start = f"echo '[BUA] Starting installation: {name}'; "
         debug_end = "; echo '[BUA] Installation finished'"
-        # Uninstall jobs end with the uninstaller's exit code, so a cancelled
-        # or failed uninstall is shown as failed and stays in the history
-        exit_rc = "; exit $bua_rc" if "(Uninstall)" in name else ""
+        # Jobs end with the script's own exit code, so a failed install or
+        # update isn't saved as done, and a cancelled or failed uninstall
+        # stays in the history
+        exit_rc = "; exit $bua_rc"
         # Optional updater package: may add shell setup or swap the command
         cmd, hook_wrap = run_wrap_install_hooks(name, cmd)
 
@@ -5237,8 +5238,10 @@ export -f desktop
                 cmd = (
                     f"{debug_start}"
                     f"TMPSCRIPT=$(mktemp); "
-                    f"{curl_part} > \"$TMPSCRIPT\"; "
+                    # A failed download fails the job (an empty script would "succeed")
+                    f"if {curl_part} > \"$TMPSCRIPT\" && [ -s \"$TMPSCRIPT\" ]; then "
                     f"( {wrapper_code} source \"$TMPSCRIPT\" {script_args}); bua_rc=$?; "
+                    f"else echo '[BUA] Could not download the installer.'; bua_rc=1; fi; "
                     f"rm -f \"$TMPSCRIPT\""
                     f"{debug_end}{exit_rc}"
                 )

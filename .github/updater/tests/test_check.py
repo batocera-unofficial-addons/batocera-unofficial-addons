@@ -97,7 +97,7 @@ check("only the Flatpak changed: offered, updated with flatpak update",
 
 setup(dict(old), installed=NOW - 3 * 86400, flatpaks=["org.example.App"])
 found, _ = run({"org.example.App"})
-check("script and Flatpak changed: the installer runs", g["update_command"](APP, found) == g["APPS"][APP])
+check("script and Flatpak changed: the installer runs", "https://example.invalid/test.sh" in g["update_command"](APP, found))
 
 setup(old, installed=NOW - 3 * 86400, keeps=False)
 found, (status, needs, detail) = run()
@@ -106,6 +106,33 @@ check("may reset settings: offered with a warning", needs and detail, detail)
 updates.pop(APP)
 found, (status, needs, _d) = run()
 check("not in updates.json: not tracked, not offered", not found["tracked"] and not needs)
+
+# The installer's download is tried again
+retry = g["_with_retries"]
+check("other install commands stay as they are", retry("bash x.sh") == "bash x.sh" and retry("wget -O- u | bash") == "wget -O- u | bash")
+import shutil  # noqa: E402
+import subprocess  # noqa: E402
+if os.name != "nt" and shutil.which("bash"):
+    fake = os.path.join(work, "bin")
+    os.makedirs(fake)
+    with open(os.path.join(fake, "curl"), "w") as fh:   # fails until it's asked for IPv4
+        fh.write('#!/bin/bash\n[ "$1" = -4 ] || { echo half; exit 56; }\necho "echo got \\$1 $*"\n')
+    with open(os.path.join(fake, "sleep"), "w") as fh:
+        fh.write("#!/bin/bash\n")
+    for name in ("curl", "sleep"):
+        os.chmod(os.path.join(fake, name), 0o755)
+    env = dict(os.environ, PATH=fake + ":" + os.environ["PATH"])
+    ran = subprocess.run(["bash", "-c", retry("curl -Ls https://example.invalid/a.sh | bash -s -- --yes")],
+                         env=env, capture_output=True, text=True)
+    check("a dropped download is tried again, and half a script never runs",
+          ran.stdout.startswith("got --yes") and "-4 -Ls https://example.invalid/a.sh" in ran.stdout and "half" not in ran.stderr + ran.stdout,
+          ran.stdout + ran.stderr)
+    os.remove(os.path.join(fake, "curl"))
+    with open(os.path.join(fake, "curl"), "w") as fh:
+        fh.write("#!/bin/bash\nexit 6\n")
+    os.chmod(os.path.join(fake, "curl"), 0o755)
+    ran = subprocess.run(["bash", "-c", "set -o pipefail; " + retry("curl -L u | bash")], env=env, capture_output=True, text=True)
+    check("no download at all is a failure", ran.returncode != 0 and not ran.stdout)
 
 # Install hooks
 setup({"installed_at": "2020-01-01 00:00:00"}, installed=NOW - 3 * 86400)
@@ -148,7 +175,7 @@ broken(dict(current))
 os.makedirs(os.path.join(addons, "testapp", "empty"))
 found, (status, needs, detail) = run()
 check("installed but no files: offered, not ticked", needs and found["missing"] and not g["ticked"](found), status)
-check("... names the folder and reinstalls", "testapp" in detail and g["update_command"](APP, found) == g["APPS"][APP])
+check("... names the folder and reinstalls", "testapp" in detail and "https://example.invalid/test.sh" in g["update_command"](APP, found))
 broken(None)
 run()
 check("... and nothing is saved", g["get_package_state"](APP) == {})
@@ -244,6 +271,5 @@ try:
 except Exception as exc:
     check("the screen handles input", False, repr(exc))
 
-import shutil  # noqa: E402
 shutil.rmtree(work, ignore_errors=True)
 finish()
