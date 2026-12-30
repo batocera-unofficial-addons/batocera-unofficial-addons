@@ -1543,16 +1543,14 @@
    }
   },
   "Switch": {
+   "addon_dirs": [
+    "switch"
+   ],
    "folder": "switch",
    "keeps_settings": true,
-   "script": "3cad53b247fddf6f",
-   "script_since": "2026-12-12T22:48:28Z",
+   "script": "03b5ff5eee2b9d91",
+   "script_since": "2026-12-30T06:35:57Z",
    "sources": {
-    "folder KevoBato/sbua@main/switch": {
-     "id": "f2f9de28677df409",
-     "label": "f2f9de2",
-     "since": "2026-12-12T22:44:12Z"
-    },
     "forgejo git.ryujinx.app/ryubing/ryujinx": {
      "id": "73f1c60a672da10d",
      "label": "1.4.0",
