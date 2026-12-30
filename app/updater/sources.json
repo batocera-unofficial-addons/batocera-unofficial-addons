@@ -126,7 +126,7 @@
     "Super Smash Flash 2": ["github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/SSF2.wsquashfs"],
     "SuperTux": ["github SuperTux/supertux"],
     "SuperTuxKart": ["github supertuxkart/stk-code"],
-    "Switch": ["forgejo git.ryujinx.app/ryubing/ryujinx", "url https://stable.eden-emu.dev/latest/release.json", "folder KevoBato/sbua@main/switch"],
+    "Switch": ["forgejo git.ryujinx.app/ryubing/ryujinx", "url https://stable.eden-emu.dev/latest/release.json"],
     "Tailscale": ["url https://pkgs.tailscale.com/stable/?mode=json"],
     "Telegraf": ["github influxdata/telegraf"],
     "Tidal": ["github Mastermindzh/tidal-hifi"],

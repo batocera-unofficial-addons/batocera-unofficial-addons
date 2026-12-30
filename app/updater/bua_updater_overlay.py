@@ -1,8 +1,7 @@
-"""The Updater of BUA and SBUA: the Updater screen and what it checks.
+"""The Updater screen and what it checks.
 
-The two apps run the same file; config.json beside it holds what differs
-(repo, app lists, where saved installs go). Change it in KevoBato/sbua
-first, then copy it to BUA (.github/updater/check_shared.py compares them).
+config.json beside it holds the repo, the app lists and where saved
+installs go.
 
 Runs from the repo's main branch, like the app itself: at start the app
 (load_updater_package) downloads the files app/updater/files.json lists

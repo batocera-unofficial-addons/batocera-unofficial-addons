@@ -4,7 +4,7 @@ name: Updater
 # itself. It compares installs with the updates lists this workflow writes
 # (.github/updater/build_updates.py): a fingerprint of each add-on's script
 # and files, and the latest release of everything add-ons download
-# (app/updater/sources.json). BUA and SBUA use the same file.
+# (app/updater/sources.json).
 #
 # Pull requests: check the source lists cover every add-on, run the tests.
 # Pushes to main and on a schedule: rebuild the updates lists and commit
@@ -48,8 +48,6 @@ jobs:
         run: python .github/updater/build_updates.py --check
       - name: Test the Updater
         run: sudo env "PATH=$PATH" bash .github/updater/tests/run_tests.sh
-      - name: Compare with the other app's Updater
-        run: python .github/updater/check_shared.py
 
   updates:
     # Not in forks

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "comment": "What differs between BUA and SBUA; the rest of app/updater/ except the source lists is the same in both. repo: whose main branch the installers come from. state_file: where the app saves what it installed. lists: each app list, its sources and the updates list CI writes for it.",
+  "comment": "The Updater's settings. repo: whose main branch the installers come from. state_file: where the app saves what it installed. lists: each app list, its sources and the updates list CI writes for it.",
   "repo": "batocera-unofficial-addons/batocera-unofficial-addons",
   "state_file": "/userdata/system/add-ons/bua_updater.json",
   "lists": [
