@@ -53,7 +53,7 @@ app_url="${BUA_APP_URL:-https://github.com/batocera-unofficial-addons/batocera-u
 
 # Raise when installs made by an earlier version of this script need it run
 # again (new files, moved folders): BUA's updater then offers the update
-setup_revision=2
+setup_revision=3
 
 # The ids are switch_config.py's; each one's name in ES is "<id>-emu"
 EMULATORS=(eden eden-nightly citron suyu ryujinx ryujinx-canary kenjinx)
@@ -214,9 +214,10 @@ install_appimage() {
 }
 
 # app_icon <id>: the emulator's icon (the AppImage's .DirIcon), for
-# F1 > Applications: <id>.png, or <id>.svg
+# F1 > Applications: <id>.png. An SVG is converted, as Batocera's F1 window
+# can't show those.
 app_icon() {
-    local id="$1" tmp="" icon link=".DirIcon" root ext=png
+    local id="$1" tmp="" icon link=".DirIcon" root
     if [ -d "$install_dir/$id" ]; then
         # Unpacked
         icon=$(readlink -f "$install_dir/$id/.DirIcon")
@@ -232,9 +233,13 @@ app_icon() {
         done
     fi
     if [ -f "$icon" ]; then
-        head -c 512 "$icon" | grep -aq '<svg' && ext=svg
-        rm -f "$install_dir/$id.png" "$install_dir/$id.svg"
-        cp -f "$icon" "$install_dir/$id.$ext"
+        if head -c 4096 "$icon" | grep -aq '<svg'; then
+            rsvg-convert -a -w 256 -h 256 -o "$install_dir/$id.png" "$icon" ||
+                echo "The icon of ${NAME[$id]} could not be converted"
+        else
+            cp -f "$icon" "$install_dir/$id.png"
+        fi
+        rm -f "$install_dir/$id.svg"
     fi
     [ -z "$tmp" ] || rm -rf "$tmp"
 }
@@ -407,8 +412,6 @@ for id in "${EMULATORS[@]}"; do
         continue
     fi
     app_icon "$id"
-    icon="$install_dir/$id.png"
-    [ -f "$install_dir/$id.svg" ] && icon="$install_dir/$id.svg"
     cat > "$persistent_dir/$file" <<DESKTOP
 [Desktop Entry]
 Version=1.0
@@ -416,7 +419,7 @@ Type=Application
 Name=$name (Switch)
 Comment=Settings, controllers and firmware for the Switch games
 Exec=$install_dir/switch-config.sh $id-emu
-Icon=$icon
+Icon=$install_dir/$id.png
 Terminal=false
 Categories=Game;batocera.linux;
 DESKTOP
