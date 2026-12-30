@@ -1,14 +1,7 @@
-# The Updater of BUA and SBUA
+# The Updater
 
-The Updater screen of both apps. It offers an update when an installed
-add-on's script (or a file it uses) changed, or when what it downloads has a
-new release.
-
-**Both apps run the same files.** Change them in
-[KevoBato/sbua](https://github.com/KevoBato/sbua) first, test them there, then
-copy `app/updater/`, `.github/updater/` and `.github/workflows/updater.yml` to
-BUA. Only `config.json` and the source lists are each repo's own.
-`.github/updater/check_shared.py` warns when the rest differs.
+BUA's Updater screen. It offers an update when an installed add-on's script
+(or a file it uses) changed, or when what it downloads has a new release.
 
 ## How it works
 
@@ -45,9 +38,9 @@ BUA. Only `config.json` and the source lists are each repo's own.
 
 - **On the box**: when an install or update succeeds, the add-on's
   fingerprint and source ids are saved in
-  `/userdata/system/add-ons/sbua_updater.json` or `bua_updater.json`; each
-  app has its own. Opening the Updater downloads the updates list and compares: anything different is offered as
-  an update, unless the add-on was installed after it appeared (the
+  `/userdata/system/add-ons/bua_updater.json`. Opening the Updater downloads
+  the updates list and compares: anything different is offered as an update,
+  unless the add-on was installed after it appeared (the
   install already had it). Add-ons installed before this Updater have
   nothing saved; the same rule decides for them, and what they have is
   saved from then on.
