@@ -15,7 +15,7 @@
    ],
    "folder": "amazonluna",
    "keeps_settings": false,
-   "script": "3592f2bca8b9597e",
+   "script": "f293e6e3bcc8358e",
    "script_since": "2026-12-12T23:57:30Z",
    "sources": {
     "github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/luna.tar.xz": {
@@ -188,9 +188,6 @@
    "sources": {}
   },
   "F1": {
-   "addon_dirs": [
-    "f1"
-   ],
    "folder": "f1",
    "keeps_settings": true,
    "script": "1420dd9d5d8300bb",
@@ -203,7 +200,7 @@
    ],
    "folder": "firefox",
    "keeps_settings": true,
-   "script": "1b7057c4ddaa4dd5",
+   "script": "924248d2a459dc8b",
    "script_since": "2026-11-26T16:35:27Z",
    "sources": {}
   },
@@ -252,7 +249,7 @@
    ],
    "folder": "greenlight",
    "keeps_settings": false,
-   "script": "d9cbeb360fdef8db",
+   "script": "6f152a4c87b1001c",
    "script_since": "2026-12-12T23:57:30Z",
    "sources": {
     "github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/greenlight.tar.xz": {
@@ -287,7 +284,7 @@
    ],
    "folder": "inputleap",
    "keeps_settings": true,
-   "script": "af16b307f2ba0b1c",
+   "script": "bd58a7db3528e72b",
    "script_since": "2026-12-03T02:48:05Z",
    "sources": {}
   },
@@ -358,7 +355,7 @@
    ],
    "folder": "minecraft",
    "keeps_settings": true,
-   "script": "24767ee9d1da150d",
+   "script": "50cbf8d5fc9c3342",
    "script_since": "2026-12-12T23:57:30Z",
    "sources": {
     "github minecraft-linux/appimage-builder": {
@@ -558,7 +555,7 @@
    ],
    "folder": "stremio",
    "keeps_settings": true,
-   "script": "dd09f5850d82bfa9",
+   "script": "fa36dc19ee8bc75e",
    "script_since": "2026-12-03T02:48:05Z",
    "sources": {}
   },
@@ -568,7 +565,7 @@
    ],
    "folder": "sunshine",
    "keeps_settings": true,
-   "script": "36b0d6dca99b2ef4",
+   "script": "0882c5e441f5c18a",
    "script_since": "2026-12-06T22:36:02Z",
    "sources": {}
   },
@@ -772,6 +769,6 @@
    }
   }
  },
- "fingerprint": 2,
+ "fingerprint": 3,
  "schema": 2
 }

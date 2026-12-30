@@ -37,7 +37,7 @@
    ],
    "folder": "amazonluna",
    "keeps_settings": true,
-   "script": "3592f2bca8b9597e",
+   "script": "d645f0c1d9d0932f",
    "script_since": "2026-12-12T23:57:30Z",
    "sources": {}
   },
@@ -59,7 +59,6 @@
   },
   "Android": {
    "addon_dirs": [
-    "android-bua",
     "lunaria"
    ],
    "folder": "lunaria",
@@ -498,9 +497,6 @@
    }
   },
   "F1": {
-   "addon_dirs": [
-    "f1"
-   ],
    "folder": "f1",
    "keeps_settings": true,
    "script": "1420dd9d5d8300bb",
@@ -549,7 +545,7 @@
    ],
    "folder": "firefox",
    "keeps_settings": true,
-   "script": "1b7057c4ddaa4dd5",
+   "script": "e6e2c67d0c4350a1",
    "script_since": "2026-11-26T16:35:27Z",
    "sources": {
     "github srevinsaju/Firefox-AppImage@firefox-nightly": {
@@ -656,7 +652,7 @@
    ],
    "folder": "greenlight",
    "keeps_settings": true,
-   "script": "d9cbeb360fdef8db",
+   "script": "e60613f7a256bd80",
    "script_since": "2026-12-12T23:57:30Z",
    "sources": {
     "github unknownskl/greenlight": {
@@ -733,7 +729,7 @@
    ],
    "folder": "inputleap",
    "keeps_settings": true,
-   "script": "af16b307f2ba0b1c",
+   "script": "67094576cc8293b1",
    "script_since": "2026-12-03T02:48:05Z",
    "sources": {}
   },
@@ -1448,7 +1444,7 @@
    ],
    "folder": "stremio",
    "keeps_settings": true,
-   "script": "dd09f5850d82bfa9",
+   "script": "72294b6dc1faa6aa",
    "script_since": "2026-12-03T02:48:05Z",
    "sources": {}
   },
@@ -1458,7 +1454,7 @@
    ],
    "folder": "sunshine",
    "keeps_settings": true,
-   "script": "36b0d6dca99b2ef4",
+   "script": "586630035ae1a244",
    "script_since": "2026-12-06T22:36:02Z",
    "sources": {
     "github SunshineStream/Sunshine": {
@@ -1956,6 +1952,6 @@
    }
   }
  },
- "fingerprint": 2,
+ "fingerprint": 3,
  "schema": 2
 }
