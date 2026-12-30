@@ -7,8 +7,8 @@ name: Updater
 # (app/updater/sources.json). BUA and SBUA use the same file.
 #
 # Pull requests: check the source lists cover every add-on, run the tests.
-# Pushes to main and every hour: rebuild the updates lists and commit them
-#   if anything changed.
+# Pushes to main and on a schedule: rebuild the updates lists and commit
+#   them if anything changed.
 
 on:
   pull_request:
@@ -24,7 +24,9 @@ on:
       - "app/updates*.json"
       - "**.md"
   schedule:
-    - cron: "17 * * * *"  # hourly: new upstream releases
+    # New upstream releases. GitHub skips most of these: once an hour gave a
+    # run every 4 to 9 hours.
+    - cron: "11,31,51 * * * *"
   workflow_dispatch: {}
 
 concurrency:

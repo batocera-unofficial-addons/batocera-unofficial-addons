@@ -148,6 +148,31 @@ check("a failed uninstall keeps it", g["get_package_state"](APP) != {})
 g["_hook_job_finished"](APP + " (Uninstall)", True)
 check("an uninstall forgets it", g["get_package_state"](APP) == {})
 
+# Uninstalled with its saves kept: its folder is no install
+g["HISTORY_FILE"] = os.path.join(work, "history.json")
+root, g["ADDONS_ROOT"] = g["ADDONS_ROOT"], os.path.join(work, "kept")
+os.makedirs(os.path.join(work, "kept", "testkept"))
+setup(dict(current))
+updates[APP]["folder"] = "testkept"
+listed = lambda: APP in g["UpdaterScreen"]._installed_apps(None)
+check("an empty folder is no install", not listed())
+g["_hook_job_finished"](APP + " (Uninstall)", True)
+check("an uninstall that left nothing leaves no note", APP not in g["load_history"]())
+open(os.path.join(work, "kept", "testkept", "save.dat"), "w").close()
+check("a folder with files is an install", listed())
+g["mark_installed"](APP, True)
+g["mark_uninstalled"](APP)
+g["_hook_job_finished"](APP + " (Uninstall)", True)
+check("uninstalled with files kept: not an install", not listed() and not g["is_installed"](APP))
+g["mark_installed"](APP, False)
+check("... nor after a failed install", not listed())
+g["mark_installed"](APP, True)
+check("... until it's installed again", listed())
+g["ADDONS_ROOT"] = root
+
+setup(dict(old), installed=NOW + 400 * 86400)
+check("an install date in the future doesn't hide updates", run()[1][1])
+
 config = json.load(open(os.path.join(UPDATER, "config.json"), encoding="utf-8"))
 check("saved installs have a file of their own", not config["state_file"].endswith("bua_packages.json"))
 
