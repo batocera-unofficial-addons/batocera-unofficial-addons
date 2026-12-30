@@ -82,7 +82,7 @@ SOURCE = re.compile(
     r"|github [\w.-]+/[\w.-]+(?:@[^\s/]+(?:/\S+)?)?"
     r"|branch [\w.-]+/[\w.-]+@\S+"
     r"|folder [\w.-]+/[\w.-]+@[^\s/]+/\S+"
-    r"|forgejo [\w.-]+/[\w.-]+/[\w.-]+"
+    r"|forgejo [\w.-]+/[\w.-]+/[\w.-]+(?:@[^\s/]+)?"
     r"|flatpak [\w.-]+"
     r"|url https?://\S+)$")
 
@@ -359,8 +359,11 @@ def lookup_folder(spec: str) -> dict | None:
 
 
 def lookup_forgejo(spec: str) -> dict | None:
+    """spec: HOST/OWNER/REPO, or HOST/OWNER/REPO@TAG for that tag's release."""
     host, _, repo = spec.partition("/")
-    release = json.loads(http(f"https://{host}/api/v1/repos/{repo}/releases/latest",
+    repo, _, tag = repo.partition("@")
+    which = f"tags/{urllib.parse.quote(tag)}" if tag else "latest"
+    release = json.loads(http(f"https://{host}/api/v1/repos/{repo}/releases/{which}",
                               headers={"Accept": "application/json"})[2])
     if not release.get("tag_name"):
         return None

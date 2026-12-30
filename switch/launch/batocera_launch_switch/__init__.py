@@ -4,9 +4,9 @@ from batocera_common.dataclasses import cached_dataclass, cached_property
 from batocera_launch import Command, Emulator, HotkeysContext
 
 # batocera-launch emulators for the Switch emulators (Batocera 44 and later,
-# which have no configgen). The installer registers them as the "eden-emu" and
-# "ryujinx-emu" entry points. Before the game starts, they write the emulator's
-# settings from what Batocera resolved (options chosen in ES, the players'
+# which have no configgen). The installer registers each as an entry point under
+# its name in ES ("eden-emu", "ryujinx-emu", ...). Before the game starts, they
+# write the emulator's settings from what Batocera resolved (options chosen in ES, the players'
 # controllers) with the add-on's switch_config.py, shared with the configgen
 # generators of Batocera 43 and earlier, which also gives the command: the
 # game, or the emulator's own window for the rom "config" (F1 > Applications
@@ -40,3 +40,28 @@ class Eden(Emulator):
 @cached_dataclass
 class Ryujinx(Eden):
     es_name = 'ryujinx-emu'
+
+
+@cached_dataclass
+class EdenNightly(Eden):
+    es_name = 'eden-nightly-emu'
+
+
+@cached_dataclass
+class Citron(Eden):
+    es_name = 'citron-emu'
+
+
+@cached_dataclass
+class Suyu(Eden):
+    es_name = 'suyu-emu'
+
+
+@cached_dataclass
+class RyujinxCanary(Eden):
+    es_name = 'ryujinx-canary-emu'
+
+
+@cached_dataclass
+class KenjiNx(Eden):
+    es_name = 'kenjinx-emu'
