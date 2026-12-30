@@ -7277,9 +7277,7 @@ def check_symlink_manager_and_warn():
 # straight from main, the way this file does. At start BUA downloads the
 # files app/updater/files.json lists into a temporary folder, deleted when
 # BUA exits, and runs bua_updater_overlay.py from it. Nothing is installed
-# or kept on the box: boxes run exactly what was reviewed on main. Files
-# the Updater needs only sometimes (an add-on's registration adapter and
-# its helpers) are downloaded when they're used, with updater_fetch_file().
+# or kept on the box: boxes run exactly what was reviewed on main.
 UPDATER_BASE_URL = f"{BUA_BASE_URL}/app/updater"
 UPDATER_DIR = ""          # this run's temporary folder, once loaded
 UPDATER_LOADED = False

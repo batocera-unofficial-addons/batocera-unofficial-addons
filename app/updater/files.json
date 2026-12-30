@@ -1,11 +1,9 @@
 {
   "schema": 1,
-  "comment": "Files BUA downloads from main into a temporary folder each start, then runs bua_updater_overlay.py. Registration adapters (converted/), the helper files they name (catalog/*_identity.py, catalog/global/integration-configs/) are downloaded only when needed.",
+  "comment": "Files the app downloads from main into a temporary folder each start, then runs bua_updater_overlay.py.",
   "files": [
     "bua_updater_overlay.py",
-    "catalog/global/app-update-recipes.json",
-    "catalog/global/blocked-source-packages.json",
-    "tools/check_binary_arch.py",
+    "config.json",
     "translation/de.json",
     "translation/en.json",
     "translation/es.json",

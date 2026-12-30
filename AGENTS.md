@@ -108,6 +108,7 @@ myapp/
     myapp-logo.png       logo for EmulationStation and the BUA menu
     MyApp.sh.keys        controller mapping, if needed
 app/apps_x86.json        menu entry (and/or app/apps_arm64.json)
+app/updater/sources.json what the installer downloads (and/or sources_arm64.json)
 ```
 
 Use a short, lowercase folder name. **Copy the newest reference, not a random
@@ -221,19 +222,24 @@ subprocess.run(["bash", "-c", 'dialog "$@"', "dialog", "--msgbox", "Done", "0", 
   catch others, such as `batocera-es-swissknife --restart`.
 - **No GitHub API calls from launchers, services or boot scripts.** It allows
   only 60 requests an hour. One call in the installer is fine.
-- **Don't add a self-updater to a new add-on.** BUA has an Updater. Report the
-  installed version to it:
+- **Don't add a self-updater to a new add-on.** BUA has an Updater. It offers
+  an update when the add-on's script or what it downloads changes, and updates
+  by running the installer again. Tell it what the installer downloads: add the
+  add-on to `app/updater/sources.json` (and `sources_arm64.json` for an ARM64
+  entry). `app/updater/README.md` lists the kinds of sources:
 
-```bash
-if [ -n "$release_tag" ] && declare -F bua_register >/dev/null 2>&1; then
-    bua_register "$release_tag" "github_release" "$owner" "$repo" "custom" "" "" "" "$release_tag"
-fi
+```json
+"MyApp": ["github OWNER/REPO"],
 ```
+
+  List what the installer really downloads. If it installs a fixed version,
+  use that release's tag, not the latest release. If nothing upstream can
+  change, use `["none"]`.
 
 If BUA hosts the file (section 1, rule 3), write its full download URL, file
 name included, in one piece. Don't join it from parts (`"$base_url/myapp.zip"`):
-the Updater's catalog reads URLs from the script's text to know which file to
-check.
+CI reads URLs from the script's text to know which of this repo's files it uses.
+Its source is `github batocera-unofficial-addons/batocera-unofficial-addons@TAG/FILE`.
 
 Add the Ports entry only if it isn't there yet, and never write the file from
 scratch. Don't delete and re-add the entry: EmulationStation keeps the user's
@@ -345,13 +351,15 @@ main "$@"
 - Check the app lists and the open pull requests first. If BUA already has an
   add-on that does the same thing, don't add a second one. Tell your user.
 - Change only the files your add-on needs. Don't touch BUA itself (`app/*.py`,
-  `app/updater/`, `.github/`) in an add-on pull request.
+  `app/updater/` except its source lists, `.github/`) in an add-on pull request.
 - Don't reformat files or run an auto-formatter on code you aren't changing.
 - Don't edit generated files. Bots write them: `app/update-catalog.json`,
+  `app/updates.json`, `app/updates_arm64.json`,
   `app/latest-versions.json`, `app/repo-images.json`, `SCRIPT_DATES.md`.
 - Don't commit caches or leftovers such as `__pycache__`, `.pyc` files or logs.
 - **Don't make a check pass by weakening it.** Don't add your add-on to
-  `KNOWN_MISSING_UNINSTALL` or `no-update-tracking.txt`. Fix the add-on.
+  `KNOWN_MISSING_UNINSTALL`, and don't give it the source `none` when it
+  downloads something that changes. Fix the add-on.
 - Shell scripts need LF line endings.
 - Don't add AI co-author trailers to commit messages.
 - User guides go in the
@@ -368,11 +376,8 @@ python3 .github/scripts/check_apps_json.py
 python3 .github/scripts/check_uninstallers.py
 python3 .github/scripts/check_custom_sh.py
 
-# Every x86 add-on needs update tracking
-out="$(mktemp -d)"
-BUA_LOCAL_REPO="$PWD" BUA_CATALOG_OUTDIR="$out" BUA_REQUIRE_OFFICIAL_JSON=1 \
-    python3 .github/updater/build_update_catalog.py
-python3 .github/updater/check_update_catalog.py "$out/global-update-manifest.json"
+# Every add-on needs its sources in app/updater/sources.json
+python3 .github/updater/build_updates.py --check
 ```
 
 `check_uninstallers.py` also prints warnings about likely leftovers. Fix the
