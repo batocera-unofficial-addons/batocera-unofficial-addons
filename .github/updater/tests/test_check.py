@@ -135,6 +135,82 @@ if os.name != "nt" and shutil.which("bash"):
     ran = subprocess.run(["bash", "-c", retry("curl -L u")], env=env, capture_output=True, text=True)
     check("no download at all is a failure", ran.returncode != 0 and not ran.stdout)
 
+# The command a job runs: "| sh" installers are downloaded like the others
+ran_jobs = []
+
+
+class FakeRunner:
+    done, proc = False, None
+
+    def run(self, cmd):
+        ran_jobs.append(cmd)
+
+    def kill(self):
+        ran_jobs.append("killed")
+
+
+real_runner, g["Runner"] = g["Runner"], FakeRunner
+
+
+def job_command(install):
+    g["RunListScreen"]([("Job", install)]).start_next()
+    return ran_jobs[-1]
+
+
+if os.name != "nt" and shutil.which("bash"):
+    for shell in ("sh", "bash"):
+        ran = subprocess.run(["bash", "-c", job_command(f"curl -fsSL https://example.invalid/a.sh | {shell}")],
+                             env=env, capture_output=True, text=True)
+        check(f"curl | {shell}: a failed download fails the job", ran.returncode != 0, ran.stdout + ran.stderr)
+    script = os.path.join(work, "args.sh")
+    with open(script, "w") as fh:
+        fh.write('echo "args: $*"\nexit 3\n')
+    for install, args in ((f"curl -fsSL file://{script} | sh", ""),
+                          (f"curl -fsSL file://{script} | sh -s -- --a b", "--a b"),
+                          (f"curl -fsSL file://{script} | bash -s -- --a b", "--a b")):
+        ran = subprocess.run(["bash", "-c", job_command(install)], capture_output=True, text=True)
+        check(f"{install.split('|')[1].strip()}: runs with its arguments and exit code",
+              ran.returncode == 3 and f"args: {args}\n" in ran.stdout, ran.stdout + ran.stderr)
+
+# B on a running job: stopped, and the hooks hear it failed
+heard, real_hooks, real_pop = [], g["run_hooks"], g["pop_screen"]
+g["run_hooks"] = lambda *args: heard.append(args)
+g["pop_screen"] = lambda: heard.append("closed")
+running = g["RunListScreen"]([("Job", "true")])
+running.start_next()
+running.cancel()
+check("a cancelled job ends as failed", ran_jobs[-1] == "killed" and heard == [("job_finished", "Job", False), "closed"], str(heard))
+heard.clear()
+running.all_finished = True
+running.cancel()
+check("leaving after the last job isn't a failure", heard == ["closed"], str(heard))
+g["run_hooks"], g["pop_screen"], g["Runner"] = real_hooks, real_pop, real_runner
+
+# The Updater's own downloads: the last try is over IPv4
+request = g["urllib"].request
+real_open, real_ipv4, real_waits = request.urlopen, g["_open_ipv4"], g["UPDATER_RETRY_WAITS"]
+tries = []
+
+
+def reset(*_args, **_kwargs):
+    tries.append("any")
+    raise ConnectionResetError(104, "Connection reset by peer")
+
+
+def over_ipv4(*_args, **_kwargs):
+    import io
+    tries.append("IPv4")
+    return io.BytesIO(b"data")
+
+
+request.urlopen, g["_open_ipv4"], g["UPDATER_RETRY_WAITS"] = reset, over_ipv4, (0, 0)
+try:
+    data = g["updater_read_url"]("https://example.invalid/x", 100)
+except Exception as exc:
+    data = exc
+request.urlopen, g["_open_ipv4"], g["UPDATER_RETRY_WAITS"] = real_open, real_ipv4, real_waits
+check("dropped connections: the last try uses IPv4", data == b"data" and tries == ["any", "any", "IPv4"], f"{data} {tries}")
+
 # Install hooks
 setup({"installed_at": "2020-01-01 00:00:00"}, installed=NOW - 3 * 86400)
 g["_hook_job_finished"](APP, True)
