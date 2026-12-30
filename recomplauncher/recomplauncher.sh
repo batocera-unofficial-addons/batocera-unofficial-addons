@@ -44,7 +44,8 @@ mkdir -p "${APP_DIR}/tools" "${CONF_DIR}" "${ES_CONFIG_DIR}" "${ROMS_DIR}/images
 tmp="$(mktemp -d "${APP_DIR}/.install.XXXXXX")" || fail "Could not write to ${APP_DIR}."
 trap 'rm -rf "${tmp}"' EXIT
 for f in Launcher env.sh run-app.sh stop-app.sh wine recomp_sync.py recomp_settings.py \
-         RecompLauncher.sh.keys es_systems_recomp.cfg es_features_recomp.cfg recomplauncher-logo.png; do
+         RecompLauncher.sh.keys es_systems_recomp.cfg es_features_recomp.cfg recomplauncher-logo.png \
+         recomplauncher-wordmark.png theme.xml; do
     curl -fsSL --retry 3 -o "${tmp}/${f}" "${SRC}/${f}" || fail "Could not download ${f}. Check the network and try again."
 done
 python3 -c 'import ast,sys; [ast.parse(open(p,encoding="utf-8").read()) for p in sys.argv[1:]]' \
@@ -81,6 +82,9 @@ mv -f "${tmp}/wine" "${APP_DIR}/tools/wine" || fail "Could not write to ${APP_DI
 chmod 755 "${APP_DIR}/tools/wine"
 cp -f "${tmp}/recomplauncher-logo.png" "${ROMS_DIR}/images/recomplauncher-logo.png"
 mv -f "${tmp}/recomplauncher-logo.png" "${APP_DIR}/icon.png"
+# The Recomp system's logo: ES reads theme.xml on top of the chosen theme
+mv -f "${tmp}/recomplauncher-wordmark.png" "${ROMS_DIR}/images/recomplauncher-wordmark.png"
+mv -f "${tmp}/theme.xml" "${ROMS_DIR}/theme.xml"
 
 # Step 5: The Recomp system
 echo "Adding the Recomp system to EmulationStation..."
