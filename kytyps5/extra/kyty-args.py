@@ -62,7 +62,6 @@ DEFAULTS = {
 }
 ENUMS = {
     "present_mode": ("Fifo", "Mailbox", "Immediate"),
-    "shader_optimization_type": ("None", "Size", "Performance"),
     "shader_log_direction": ("Silent", "Console", "File"),
     "printf_direction": ("Silent", "Console", "File"),
 }
@@ -244,8 +243,7 @@ def main():
                          ("shader_validation_enabled", "--shader-validation")):
         if flag(name):
             args.append(option)
-    args += ["--shader-optimization-type", enum("shader_optimization_type"),
-             "--shader-log-direction", enum("shader_log_direction"),
+    args += ["--shader-log-direction", enum("shader_log_direction"),
              "--shader-log-folder", settings["shader_log_folder"]]
     if flag("command_buffer_dump_enabled"):
         args.append("--command-buffer-dump")
