@@ -5045,6 +5045,16 @@ def job_verb(name: str) -> str:
     return t("uninstalling") if name.endswith(UNINSTALL_SUFFIX) else t("installing")
 
 
+def download_with_retries(download: str) -> str:
+    """Shell that runs a "curl ... <script>" into $TMPSCRIPT, trying up to 3
+    times. On some home networks GitHub drops many IPv6 connections, so the
+    last try uses IPv4. $TMPSCRIPT is empty when every try failed."""
+    if re.match(r"curl\s", download):
+        download = "curl $net " + download[len("curl"):].strip()
+    return (f"for net in '' '' -4; do {download} > \"$TMPSCRIPT\" && [ -s \"$TMPSCRIPT\" ] && break; "
+            f": > \"$TMPSCRIPT\"; sleep 2; done; ")
+
+
 class RunListScreen(BaseScreen):
     def __init__(self, jobs: List[Tuple[str, str]], title: str = None):
         self.jobs = jobs
@@ -5218,9 +5228,10 @@ export -f desktop
         # Add debug markers to track execution
         debug_start = f"echo '[BUA] Starting installation: {name}'; "
         debug_end = "; echo '[BUA] Installation finished'"
-        # Uninstall jobs end with the uninstaller's exit code, so a cancelled
-        # or failed uninstall is shown as failed and stays in the history
-        exit_rc = "; exit $bua_rc" if "(Uninstall)" in name else ""
+        # Jobs end with the script's own exit code, so a failed install or
+        # update isn't saved as done, and a cancelled or failed uninstall
+        # stays in the history
+        exit_rc = "; exit $bua_rc"
         # Optional updater package: may add shell setup or swap the command
         cmd, hook_wrap = run_wrap_install_hooks(name, cmd)
 
@@ -5237,8 +5248,10 @@ export -f desktop
                 cmd = (
                     f"{debug_start}"
                     f"TMPSCRIPT=$(mktemp); "
-                    f"{curl_part} > \"$TMPSCRIPT\"; "
+                    # A failed download fails the job (an empty script would "succeed")
+                    f"{download_with_retries(curl_part)}if [ -s \"$TMPSCRIPT\" ]; then "
                     f"( {wrapper_code} source \"$TMPSCRIPT\" {script_args}); bua_rc=$?; "
+                    f"else echo '[BUA] Could not download the installer.'; bua_rc=1; fi; "
                     f"rm -f \"$TMPSCRIPT\""
                     f"{debug_end}{exit_rc}"
                 )
@@ -7277,9 +7290,7 @@ def check_symlink_manager_and_warn():
 # straight from main, the way this file does. At start BUA downloads the
 # files app/updater/files.json lists into a temporary folder, deleted when
 # BUA exits, and runs bua_updater_overlay.py from it. Nothing is installed
-# or kept on the box: boxes run exactly what was reviewed on main. Files
-# the Updater needs only sometimes (an add-on's registration adapter and
-# its helpers) are downloaded when they're used, with updater_fetch_file().
+# or kept on the box: boxes run exactly what was reviewed on main.
 UPDATER_BASE_URL = f"{BUA_BASE_URL}/app/updater"
 UPDATER_DIR = ""          # this run's temporary folder, once loaded
 UPDATER_LOADED = False

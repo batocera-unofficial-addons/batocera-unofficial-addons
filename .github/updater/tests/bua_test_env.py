@@ -1,13 +1,12 @@
-"""Shared setup for the Updater's headless tests.
+"""Shared setup for the Updater's headless tests, the same in BUA and SBUA.
 
-Loads BUA (app/bua_installerx86.py) with a stand-in pygame, then the
+Loads the app (app/bua_installerx86.py, or the one BUA_TEST_APP names) with a stand-in pygame, then the
 Updater through BUA's real loader, with every download pointed at this
 checkout instead of GitHub:
 
   BUA_BASE_URL / UPDATER_BASE_URL -> file://<repo>, file://<repo>/app/updater
-  app list                         -> <repo>/app/apps_x86.json
-  update catalog                   -> BUA_TEST_CATALOG (built by run_tests.sh)
-  latest versions                  -> BUA_TEST_LATEST
+  app list                         -> the app's own, in <repo>/app
+  updates list                     -> BUA_TEST_UPDATES (built by run_tests.sh)
 
 Usage: from bua_test_env import g, REPO, UPDATER, APPS, check, failures, finish
 """
@@ -19,14 +18,18 @@ REPO = os.environ.get("BUA_REPO") or os.path.dirname(os.path.dirname(os.path.dir
 UPDATER = os.path.join(REPO, "app", "updater")
 sys.path.insert(0, os.path.join(HERE, "stubs"))
 import pygame  # noqa: E402,F401  (stand-in)
+if os.name == "nt":  # a quick run on Windows: stand-ins for Linux-only modules
+    from unittest import mock
+    for _name in ("termios", "tty", "pty", "fcntl", "grp", "pwd", "resource"):
+        sys.modules.setdefault(_name, mock.MagicMock(name=_name))
 
-BUA = os.path.join(REPO, "app", "bua_installerx86.py")
+BUA = os.path.join(REPO, "app", os.environ.get("BUA_TEST_APP") or "bua_installerx86.py")
 g = {"__name__": "bua_test", "__file__": BUA}
 exec(compile(open(BUA, encoding="utf-8").read(), BUA, "exec"), g)
 g["run_hooks"] = lambda *a, **k: None   # keep startup hooks off this machine
 g["BUA_BASE_URL"] = "file://" + REPO
 g["UPDATER_BASE_URL"] = "file://" + UPDATER
-g["APPS_JSON_URL"] = "file://" + os.path.join(REPO, "app", "apps_x86.json")
+g["APPS_JSON_URL"] = "file://" + REPO + "/app/" + g["APPS_JSON_URL"].rsplit("/", 1)[-1]
 g["load_app_tables"]()
 APPS = g["APPS"]
 
@@ -34,8 +37,7 @@ APPS = g["APPS"]
 def load_updater():
     """Load the Updater the way BUA does, from this checkout."""
     assert g["load_updater_package"](), g["UPDATER_LOAD_ERROR"]
-    g["REPO_CATALOG_URL"] = "file://" + os.environ["BUA_TEST_CATALOG"]
-    g["LATEST_VERSIONS_URL"] = "file://" + os.environ["BUA_TEST_LATEST"]
+    g["UPDATES_URL"] = "file://" + os.environ["BUA_TEST_UPDATES"] + "/" + g["_updates_path"]()
     assert g["refresh_update_data"](timeout=5) is None
 
 
