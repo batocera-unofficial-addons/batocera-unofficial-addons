@@ -5045,6 +5045,16 @@ def job_verb(name: str) -> str:
     return t("uninstalling") if name.endswith(UNINSTALL_SUFFIX) else t("installing")
 
 
+def download_with_retries(download: str) -> str:
+    """Shell that runs a "curl ... <script>" into $TMPSCRIPT, trying up to 3
+    times. On some home networks GitHub drops many IPv6 connections, so the
+    last try uses IPv4. $TMPSCRIPT is empty when every try failed."""
+    if re.match(r"curl\s", download):
+        download = "curl $net " + download[len("curl"):].strip()
+    return (f"for net in '' '' -4; do {download} > \"$TMPSCRIPT\" && [ -s \"$TMPSCRIPT\" ] && break; "
+            f": > \"$TMPSCRIPT\"; sleep 2; done; ")
+
+
 class RunListScreen(BaseScreen):
     def __init__(self, jobs: List[Tuple[str, str]], title: str = None):
         self.jobs = jobs
@@ -5239,7 +5249,7 @@ export -f desktop
                     f"{debug_start}"
                     f"TMPSCRIPT=$(mktemp); "
                     # A failed download fails the job (an empty script would "succeed")
-                    f"if {curl_part} > \"$TMPSCRIPT\" && [ -s \"$TMPSCRIPT\" ]; then "
+                    f"{download_with_retries(curl_part)}if [ -s \"$TMPSCRIPT\" ]; then "
                     f"( {wrapper_code} source \"$TMPSCRIPT\" {script_args}); bua_rc=$?; "
                     f"else echo '[BUA] Could not download the installer.'; bua_rc=1; fi; "
                     f"rm -f \"$TMPSCRIPT\""
