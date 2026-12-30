@@ -1084,11 +1084,11 @@
    "tag": "nightly"
   },
   "openarcadeloader/openarcadeloader": {
-   "assets_updated_at": "2026-12-30T13:51:00Z",
-   "id": 503998011,
+   "assets_updated_at": "2026-12-30T18:45:49Z",
+   "id": 504370879,
    "prerelease": false,
-   "published_at": "2026-12-30T13:51:02Z",
-   "tag": "v0.52"
+   "published_at": "2026-12-30T18:45:49Z",
+   "tag": "v0.53"
   },
   "peazip/PeaZip": {
    "assets_updated_at": "2026-12-05T08:08:32Z",
