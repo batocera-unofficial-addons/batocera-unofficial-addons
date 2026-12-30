@@ -181,9 +181,9 @@
    "script_since": "2026-12-12T23:57:30Z",
    "sources": {
     "github srevinsaju/Brave-AppImage@newest": {
-     "id": "2b23951324eed990",
-     "label": "v1.104.37",
-     "since": "2026-12-30T08:24:22Z"
+     "id": "bbbc180db200957d",
+     "label": "v1.104.38",
+     "since": "2026-12-30T16:20:38Z"
     }
    }
   },
@@ -448,6 +448,27 @@
     }
    }
   },
+  "Eglantine (Switch 2)": {
+   "addon_dirs": [
+    "eglantine"
+   ],
+   "folder": "eglantine",
+   "keeps_settings": true,
+   "script": "d2fac5199437b1b2",
+   "script_since": "2026-12-30T19:24:54Z",
+   "sources": {
+    "github Eglantine-Community/Eglantine": {
+     "id": "dea12765a7554063",
+     "label": "v1.2.1",
+     "since": "2026-12-29T00:08:24Z"
+    },
+    "github zortos293/Lichii": {
+     "id": "d007c1846e5e4cee",
+     "label": "build-861",
+     "since": "2026-12-29T14:20:18Z"
+    }
+   }
+  },
   "Emby": {
    "addon_dirs": [
     "emby"
@@ -549,9 +570,9 @@
    "script_since": "2026-11-26T16:35:27Z",
    "sources": {
     "github srevinsaju/Firefox-AppImage@firefox-nightly": {
-     "id": "ec5a2f6207b7b755",
+     "id": "54564ec066d6b38a",
      "label": "firefox-nightly",
-     "since": "2026-12-30T00:30:57Z"
+     "since": "2026-12-30T12:16:25Z"
     }
    }
   },
