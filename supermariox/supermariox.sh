@@ -5,7 +5,7 @@ ARCH=$(uname -m)
 
 # Set download URL based on architecture
 if [ "$ARCH" == "x86_64" ]; then
-    URL="https://wohlsoft.ru/projects/TheXTech/_downloads/releases/super-mario-bros-x-thextech-v1.3.7.1-linux-generic-u24.04-amd64.tar.gz"
+    URL="https://github.com/TheXTech/TheXTech/releases/download/v1.7.4.3/super-mario-bros-x-thextech-v1.7.4.3-linux-generic-u22.04-amd64.tar.gz"
 elif [ "$ARCH" == "aarch64" ]; then
     URL="https://wohlsoft.ru/projects/TheXTech/_downloads/releases/super-mario-bros-x-thextech-v1.3.7.1-linux-generic-u20.04-aarch64.tar.gz"
 else
@@ -14,19 +14,27 @@ else
 fi
 
 DEST_DIR="/userdata/system/add-ons/mariox"
-ARCHIVE_NAME=$(basename "$URL")
+ARCHIVE_NAME="$DEST_DIR/$(basename "$URL")"
 
 # Create destination directory if it doesn't exist
 mkdir -p "$DEST_DIR"
 
 # Download the file
-wget "$URL" -O "$ARCHIVE_NAME"
+if ! wget -q --show-progress "$URL" -O "$ARCHIVE_NAME" || ! gzip -t "$ARCHIVE_NAME"; then
+    rm -f "$ARCHIVE_NAME"
+    dialog --title "Super Mario X" --msgbox "Failed to download Super Mario X." 8 60
+    exit 1
+fi
 
-# Extract the archive to the destination directory
-tar --strip-components=1 -xvzf "$ARCHIVE_NAME" -C "$DEST_DIR"
+# Extract the archive to the destination directory (settings and saves in it stay)
+if ! tar --strip-components=1 -xzf "$ARCHIVE_NAME" -C "$DEST_DIR"; then
+    rm -f "$ARCHIVE_NAME"
+    dialog --title "Super Mario X" --msgbox "Failed to unpack Super Mario X." 8 60
+    exit 1
+fi
 
 # Remove the downloaded archive
-rm "$ARCHIVE_NAME"
+rm -f "$ARCHIVE_NAME"
 
 # Create a launch script
 LAUNCH_SCRIPT="/userdata/roms/ports/SuperMarioX.sh"

@@ -54,7 +54,7 @@ chmod +x "$INSTALL_DIR/prismlauncher.AppImage"
 # Download icon and logo
 echo "Downloading icons..."
 wget -q -O "$INSTALL_DIR/extra/icon.png" \
-    "https://www.dockhunt.com/_next/image?url=https%3A%2F%2Fdockhunt-images.nyc3.cdn.digitaloceanspaces.com%2F5442e865-9ce3-46b2-b903-903e59bceb52&w=384&q=75"
+    "https://avatars.githubusercontent.com/u/116031705?v=4&s=256"
 wget -q -O "/userdata/roms/ports/images/PrismLauncher-logo.png" \
     "https://cdn2.steamgriddb.com/grid/3e07c460e84a27fa5b2426b05ad4b479.png"
 

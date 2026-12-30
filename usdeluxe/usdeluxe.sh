@@ -22,7 +22,7 @@ arch=$(uname -m)
 
 if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
-    appimage_url=$(curl -s https://api.github.com/repos/$REPO/releases/latest | jq -r ".assets[] | select(.name | endswith(\"$AMD_SUFFIX\")) | .browser_download_url")
+    appimage_url=$(curl -s https://api.github.com/repos/$REPO/releases/latest | jq -r ".assets[] | select(.name | endswith(\"$AMD_SUFFIX\") and (contains(\"aarch64\") | not)) | .browser_download_url" | head -n 1)
 elif [ "$arch" == "aarch64" ]; then
     echo "Architecture: arm64 detected."
     if [ -n "$ARM_SUFFIX" ]; then
@@ -44,9 +44,9 @@ fi
 # Step 2: Download the AppImage
 echo "Downloading $APP_NAME AppImage from $appimage_url..."
 mkdir -p "$ADDONS_DIR/${APP_NAME,,}"
-wget -q --show-progress -O "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage" "$appimage_url"
-
-if [ $? -ne 0 ]; then
+appimage="$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage"
+if ! wget -q --show-progress -O "$appimage.tmp" "$appimage_url" || ! mv "$appimage.tmp" "$appimage"; then
+    rm -f "$appimage.tmp"
     dialog --title "$APP_NAME" --msgbox "Failed to download $APP_NAME AppImage." 8 60
     exit 1
 fi
