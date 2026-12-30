@@ -14,6 +14,7 @@
 RULES="/userdata/system/add-ons/bua/window_rules.txt"
 LABWC_RC="/userdata/system/.config/labwc/rc.xml"
 LOG="/userdata/system/logs/bua_window_rules.log"
+BUA_XMLSTARLET="/userdata/system/add-ons/.dep/xmlstarlet"
 
 apply_rules() {
     # Not Batocera's Wayland desktop: nothing to do
@@ -50,7 +51,17 @@ apply_rules() {
     done < "$RULES"
     [ "$count" -gt 0 ] || return 0
 
-    if xmlstarlet ed -L "${edits[@]}" "$LABWC_RC"; then
+    # BUA's own xmlstarlet, not the /usr/bin link: at boot symlink_manager may
+    # not have made the link yet. The installer starts this service before it
+    # has downloaded xmlstarlet, so wait for it briefly.
+    local xml=""
+    for _ in $(seq 30); do
+        [ -x "$BUA_XMLSTARLET" ] && { xml="$BUA_XMLSTARLET"; break; }
+        command -v xmlstarlet >/dev/null && { xml=xmlstarlet; break; }
+        sleep 1
+    done
+    [ -n "$xml" ] || { echo "$(date): xmlstarlet is missing, labwc config unchanged" >> "$LOG"; return 0; }
+    if "$xml" ed -L "${edits[@]}" "$LABWC_RC"; then
         echo "$(date): applied $count window rules" >> "$LOG"
     else
         echo "$(date): xmlstarlet failed, labwc config unchanged" >> "$LOG"
