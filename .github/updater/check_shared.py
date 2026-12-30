@@ -14,7 +14,11 @@ import urllib.request
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 REPOS = ("KevoBato/sbua", "batocera-unofficial-addons/batocera-unofficial-addons")
 # Each repo's own
-OWN = ("app/updater/config.json", "app/updater/sources", ".github/updater/dev/")
+OWN = ("app/updater/config.json", "app/updater/sources", ".github/updater/dev/",
+       # BUA's old Updater, until it's removed
+       "app/updater/converted/", "app/updater/catalog/", "app/updater/tools/",
+       ".github/updater/build_update_catalog.py", ".github/updater/check_update_catalog.py",
+       ".github/updater/no-update-tracking.txt")
 
 
 def main():
