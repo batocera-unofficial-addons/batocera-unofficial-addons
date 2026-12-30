@@ -115,8 +115,13 @@ def env():
         "XDG_DATA_HOME": SAVES,
         "XDG_CACHE_HOME": CACHE,
         "QT_QPA_PLATFORM": "xcb",
-        # Pads by their plain SDL GUID, as ES knows them
+        # Pads by their plain SDL GUID, as ES knows them. The emulators turn
+        # these drivers on by name, which the general setting doesn't stop:
+        # the Steam one takes the Steam Controller away from Batocera
         "SDL_JOYSTICK_HIDAPI": "0",
+        "SDL_JOYSTICK_HIDAPI_STEAM": "0",
+        "SDL_JOYSTICK_HIDAPI_SWITCH": "0",
+        "SDL_JOYSTICK_HIDAPI_JOY_CONS": "0",
     }
 
 
