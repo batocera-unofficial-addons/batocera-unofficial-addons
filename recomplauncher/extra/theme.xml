@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  RecompLauncher's logo for its system in EmulationStation. ES reads a theme.xml in a
+  system's ROM folder before the theme's own files, so this loads whichever
+  theme is chosen in ES and then changes only the logo. The theme's files are
+  not touched.
+-->
+<theme>
+  <formatVersion>7</formatVersion>
+  <!-- Where the chosen theme is: Batocera's own, or one the user added -->
+  <variables>
+    <variable name="themePath" value="/userdata/themes/${settings.ThemeSet}"/>
+    <variable name="themePath" value="/usr/share/emulationstation/themes/${settings.ThemeSet}" if="exists(&quot;/usr/share/emulationstation/themes/&quot; + ${settings.ThemeSet} + &quot;/theme.xml&quot;)"/>
+    <variable name="root" value="${themePath}"/>
+  </variables>
+  <include>${themePath}/theme.xml</include>
+
+  <!-- The name in white, for dark backgrounds -->
+  <view name="system, basic, detailed, grid, gamecarousel">
+    <image name="logo">
+      <path>./images/recomplauncher-wordmark.png</path>
+    </image>
+  </view>
+  <!-- Carbon's own game list views; only changed if the theme has them -->
+  <customView name="Icons, Tiles, Boxes, Carousel, Content">
+    <image name="logo">
+      <path>./images/recomplauncher-wordmark.png</path>
+    </image>
+  </customView>
+  <!-- Carbon's system views with a light bar: the icon, as white text can't be read there -->
+  <view name="system" ifSubset="systemview:horizontal|legacy|vertical|simple">
+    <image name="logo">
+      <path>./images/recomplauncher-logo.png</path>
+    </image>
+  </view>
+</theme>

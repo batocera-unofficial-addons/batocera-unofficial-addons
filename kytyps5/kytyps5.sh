@@ -151,6 +151,19 @@ if [ "$launcher" = "batocera-launch" ]; then
     sed -i 's|<command>emulatorlauncher |<command>batocera-launch |' "$es_config_dir/es_systems_ps5.cfg"
 fi
 
+# PS5 logo for themes without one, such as Batocera's own: ES reads theme.xml
+# in the ROM folder on top of the chosen theme. theme.xml goes last, so a
+# failed download only means no logo.
+if [ -d "$rom_dir" ]; then
+    mkdir -p "$rom_dir/images"
+    for f in images/ps5-logo.svg images/ps5-logo-w.svg theme.xml; do
+        wget -q -O "$rom_dir/$f.tmp" "$base_url/extra/${f##*/}" && mv -f "$rom_dir/$f.tmp" "$rom_dir/$f" && continue
+        rm -f "$rom_dir/$f.tmp"
+        echo "Could not download the PS5 logo (${f##*/}); the PS5 system may show its name instead."
+        break
+    done
+fi
+
 # F1 > Applications entry for Kyty's launcher window. /usr/share/applications
 # is reset at boot, so a copy is kept in /userdata and put back by custom.sh.
 echo "Creating desktop entry..."
