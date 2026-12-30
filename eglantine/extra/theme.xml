@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Switch 2 logo for themes that have none, such as the Carbon that comes with
+  Batocera 44 and earlier. ES reads a theme.xml in a system's ROM folder before
+  the theme's own files, so this sets the logo and then loads whichever theme
+  is chosen in ES. A theme with its own Switch 2 logo replaces this one. The
+  theme's files are not touched.
+-->
+<theme>
+  <formatVersion>7</formatVersion>
+  <!-- Where the chosen theme is: Batocera's own, or one the user added -->
+  <variables>
+    <variable name="themePath" value="/userdata/themes/${settings.ThemeSet}"/>
+    <variable name="themePath" value="/usr/share/emulationstation/themes/${settings.ThemeSet}" if="exists(&quot;/usr/share/emulationstation/themes/&quot; + ${settings.ThemeSet} + &quot;/theme.xml&quot;)"/>
+    <variable name="root" value="${themePath}"/>
+  </variables>
+
+  <!-- Red, like Carbon's Switch logo: it reads on dark and light backgrounds -->
+  <view name="system, basic, detailed, grid, gamecarousel">
+    <image name="logo">
+      <path>./images/switch2-logo.svg</path>
+    </image>
+  </view>
+
+  <include>${themePath}/theme.xml</include>
+</theme>
