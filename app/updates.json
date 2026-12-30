@@ -1127,8 +1127,8 @@
    ],
    "folder": "prismlauncher",
    "keeps_settings": true,
-   "script": "1adc55c2587bb6b1",
-   "script_since": "2026-11-28T02:27:05Z",
+   "script": "468f45166c7f141d",
+   "script_since": "2026-12-30T05:33:47Z",
    "sources": {
     "github PrismLauncher/PrismLauncher": {
      "id": "1713846412b8912a",
@@ -1176,9 +1176,15 @@
    ],
    "folder": "rpi",
    "keeps_settings": true,
-   "script": "7d640a1396691b6a",
-   "script_since": "2026-12-07T14:34:04Z",
-   "sources": {}
+   "script": "7c8689cd63b246a8",
+   "script_since": "2026-12-30T05:33:47Z",
+   "sources": {
+    "github raspberrypi/rpi-imager": {
+     "id": "0cb9d9321a6de61d",
+     "label": "v2.1.0",
+     "since": "2026-12-14T14:00:10Z"
+    }
+   }
   },
   "RecompLauncher": {
    "addon_dirs": [
@@ -1480,9 +1486,15 @@
    ],
    "folder": "supermariox",
    "keeps_settings": true,
-   "script": "1084fd8a0e69e590",
-   "script_since": "2026-12-12T23:57:30Z",
-   "sources": {}
+   "script": "a2311de924800e02",
+   "script_since": "2026-12-30T05:33:47Z",
+   "sources": {
+    "github TheXTech/TheXTech@v1.7.4.3/super-mario-bros-x-thextech-v1.7.4.3-linux-generic-u22.04-amd64.tar.gz": {
+     "id": "9ba752f4b7b1a4c0",
+     "label": "2026-12-13",
+     "since": "2026-12-13T16:51:54Z"
+    }
+   }
   },
   "Super Smash Bros CMC+": {
    "keeps_settings": true,
@@ -1549,6 +1561,11 @@
      "id": "73f1c60a672da10d",
      "label": "1.4.0",
      "since": "2026-11-30T01:34:04Z"
+    },
+    "url https://stable.eden-emu.dev/latest/release.json": {
+     "id": "009e44e6618b59e5",
+     "label": "",
+     "since": "2026-12-24T01:00:08Z"
     }
    }
   },
@@ -1642,9 +1659,15 @@
    ],
    "folder": "usdeluxe",
    "keeps_settings": true,
-   "script": "5cf03365b59670ee",
-   "script_since": "2026-12-12T23:57:30Z",
-   "sources": {}
+   "script": "c71d9ea2faaf1218",
+   "script_since": "2026-12-30T05:33:47Z",
+   "sources": {
+    "github UltraStar-Deluxe/USDX": {
+     "id": "ffc4dc329f3d971b",
+     "label": "v2026.12.1",
+     "since": "2026-12-19T13:19:22Z"
+    }
+   }
   },
   "UmbrelOS": {
    "addon_dirs": [

@@ -443,8 +443,8 @@
    ],
    "folder": "prismlauncher",
    "keeps_settings": true,
-   "script": "1adc55c2587bb6b1",
-   "script_since": "2026-11-28T02:27:05Z",
+   "script": "468f45166c7f141d",
+   "script_since": "2026-12-30T05:33:47Z",
    "sources": {
     "github PrismLauncher/PrismLauncher": {
      "id": "1713846412b8912a",
@@ -485,8 +485,8 @@
    ],
    "folder": "rpi",
    "keeps_settings": true,
-   "script": "7d640a1396691b6a",
-   "script_since": "2026-12-07T14:34:04Z",
+   "script": "7c8689cd63b246a8",
+   "script_since": "2026-12-30T05:33:47Z",
    "sources": {}
   },
   "Riverhorse": {
@@ -578,8 +578,8 @@
    ],
    "folder": "supermariox",
    "keeps_settings": true,
-   "script": "1084fd8a0e69e590",
-   "script_since": "2026-12-12T23:57:30Z",
+   "script": "a2311de924800e02",
+   "script_since": "2026-12-30T05:33:47Z",
    "sources": {}
   },
   "SuperTuxKart": {
