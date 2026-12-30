@@ -1262,7 +1262,7 @@
     "spelunkr"
    ],
    "folder": "spelunkr",
-   "keeps_settings": false,
+   "keeps_settings": true,
    "script": "4a42a1b05d4cfc31",
    "script_since": "2026-12-19T18:23:38Z",
    "sources": {
@@ -1750,7 +1750,7 @@
     "wayvnc"
    ],
    "folder": "wayvnc",
-   "keeps_settings": false,
+   "keeps_settings": true,
    "script": "4e6cbb128532877a",
    "script_since": "2026-12-24T18:01:37Z",
    "sources": {}
@@ -1760,7 +1760,7 @@
     "wayvnc"
    ],
    "folder": "wayvnc_headless",
-   "keeps_settings": false,
+   "keeps_settings": true,
    "script": "056029fc7bd13593",
    "script_since": "2026-12-24T18:01:37Z",
    "sources": {}
@@ -1790,7 +1790,7 @@
   },
   "X11VNC": {
    "folder": "x11vnc",
-   "keeps_settings": false,
+   "keeps_settings": true,
    "script": "d959d65c2a6ab088",
    "script_since": "2026-12-24T18:01:37Z",
    "sources": {}

@@ -702,7 +702,7 @@
     "wayvnc"
    ],
    "folder": "wayvnc",
-   "keeps_settings": false,
+   "keeps_settings": true,
    "script": "4e6cbb128532877a",
    "script_since": "2026-12-24T18:01:37Z",
    "sources": {}
@@ -712,7 +712,7 @@
     "wayvnc"
    ],
    "folder": "wayvnc_headless",
-   "keeps_settings": false,
+   "keeps_settings": true,
    "script": "056029fc7bd13593",
    "script_since": "2026-12-24T18:01:37Z",
    "sources": {}
