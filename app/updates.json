@@ -181,9 +181,9 @@
    "script_since": "2026-12-12T23:57:30Z",
    "sources": {
     "github srevinsaju/Brave-AppImage@newest": {
-     "id": "f15ab12655023cbe",
-     "label": "v1.104.36",
-     "since": "2026-12-30T00:37:26Z"
+     "id": "2b23951324eed990",
+     "label": "v1.104.37",
+     "since": "2026-12-30T08:24:22Z"
     }
    }
   },
@@ -288,9 +288,9 @@
    "script_since": "2026-12-02T14:37:43Z",
    "sources": {
     "github ivan-hc/Chrome-appimage": {
-     "id": "5fd56a3457ae8be9",
+     "id": "47d3ada505953895",
      "label": "continuous",
-     "since": "2026-12-29T08:05:39Z"
+     "since": "2026-12-30T07:49:45Z"
     }
    }
   },
