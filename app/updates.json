@@ -448,27 +448,6 @@
     }
    }
   },
-  "Eglantine (Switch 2)": {
-   "addon_dirs": [
-    "eglantine"
-   ],
-   "folder": "eglantine",
-   "keeps_settings": true,
-   "script": "d2fac5199437b1b2",
-   "script_since": "2026-12-30T19:24:54Z",
-   "sources": {
-    "github Eglantine-Community/Eglantine": {
-     "id": "dea12765a7554063",
-     "label": "v1.2.1",
-     "since": "2026-12-29T00:08:24Z"
-    },
-    "github zortos293/Lichii": {
-     "id": "d007c1846e5e4cee",
-     "label": "build-861",
-     "since": "2026-12-29T14:20:18Z"
-    }
-   }
-  },
   "Emby": {
    "addon_dirs": [
     "emby"
@@ -1581,6 +1560,27 @@
      "id": "009e44e6618b59e5",
      "label": "",
      "since": "2026-12-24T01:00:08Z"
+    }
+   }
+  },
+  "Switch 2": {
+   "addon_dirs": [
+    "eglantine"
+   ],
+   "folder": "eglantine",
+   "keeps_settings": true,
+   "script": "d2fac5199437b1b2",
+   "script_since": "2026-12-30T19:24:54Z",
+   "sources": {
+    "github Eglantine-Community/Eglantine": {
+     "id": "dea12765a7554063",
+     "label": "v1.2.1",
+     "since": "2026-12-29T00:08:24Z"
+    },
+    "github zortos293/Lichii": {
+     "id": "d007c1846e5e4cee",
+     "label": "build-861",
+     "since": "2026-12-29T14:20:18Z"
     }
    }
   },
