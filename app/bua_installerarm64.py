@@ -4845,22 +4845,28 @@ export -f desktop
         # stays in the history
         exit_rc = "; exit $bua_rc"
 
+        # "curl ... | sh" installers: downloaded the same way, then run by sh.
+        # Piped, a failed download would leave sh nothing to run, a success.
+        piped_sh = re.match(r"\s*curl\s[^|]*\|\s*sh(?:\s+-s)?(?:\s+--)?(?P<args>(?:\s[^|;&]*)?)$", cmd)
+
         # Special handling for curl | bash commands - inject wrappers into the piped script
-        if "curl" in cmd and "|" in cmd and "bash" in cmd:
+        if piped_sh or ("curl" in cmd and "|" in cmd and "bash" in cmd):
             # Download script to temp file, prepend wrappers, then execute
             # This ensures the dialog wrapper is available to the downloaded script
             parts = cmd.split("|", 1)
             if len(parts) == 2:
                 curl_part = parts[0].strip()
                 # Arguments for the script: curl ... | bash -s -- <args>
-                script_args = re.sub(r"^\s*bash(\s+-s)?(\s+--)?", "", parts[1]).strip()
+                script_args = (piped_sh.group("args") if piped_sh else
+                               re.sub(r"^\s*bash(\s+-s)?(\s+--)?", "", parts[1])).strip()
+                run_script = "sh" if piped_sh else "source"
                 wrapper_code = f"{dialog_wrap}{es_wrap}{overlay_wrap}{interactive_wrap}{system_wrap}{hook_wrap}"
                 cmd = (
                     f"{debug_start}"
                     f"TMPSCRIPT=$(mktemp); "
                     # A failed download fails the job (an empty script would "succeed")
                     f"{download_with_retries(curl_part)}if [ -s \"$TMPSCRIPT\" ]; then "
-                    f"( {wrapper_code} source \"$TMPSCRIPT\" {script_args}); bua_rc=$?; "
+                    f"( {wrapper_code} {run_script} \"$TMPSCRIPT\" {script_args}); bua_rc=$?; "
                     f"else echo '[BUA] Could not download the installer.'; bua_rc=1; fi; "
                     f"rm -f \"$TMPSCRIPT\""
                     f"{debug_end}{exit_rc}"
@@ -4873,18 +4879,32 @@ export -f desktop
         self.runner.run(cmd)
         self.started = True
 
+    def cancel(self):
+        """B: stop the running job and leave. The hooks still hear that it
+        ended, so the Updater puts back what the job dropped from the Ports
+        list (favorites, play counts)."""
+        running = self.started and not self.all_finished
+        self.runner.kill()
+        if running:
+            try:   # let it stop writing first
+                self.runner.proc.wait(timeout=2)
+            except Exception:
+                pass
+            run_hooks("job_finished", self.jobs[self.current][0], False)
+        pop_screen()
+
     def handle(self, events):
         for e in events:
             if e.type == pygame.QUIT:
                 clean_exit(0)
             if e.type == pygame.KEYDOWN:
                 if e.key == pygame.K_ESCAPE:
-                    self.runner.kill(); pop_screen(); return
+                    self.cancel(); return
                 if e.key == pygame.K_x:  # X to toggle log view
                     self.show_log = not self.show_log
             if e.type == pygame.JOYBUTTONDOWN:
                 if e.button in (BTN_B, BTN_BACK):  # B/Back
-                    self.runner.kill(); pop_screen(); return
+                    self.cancel(); return
                 if e.button in (BTN_A, BTN_START):  # A/Start to continue
                     if self.all_finished:
                         pop_screen(); return
@@ -6803,9 +6823,27 @@ def _check_updater_path(relative: str):
 UPDATER_RETRY_WAITS = (1, 2)
 
 
+class _IPv4HTTPSHandler(urllib.request.HTTPSHandler):
+    """https over IPv4 only: an IPv6 address can't be reached from an IPv4
+    source address, so the connection goes on to the IPv4 ones."""
+
+    def https_open(self, req):
+        import http.client
+
+        def connection(host, **kwargs):
+            return http.client.HTTPSConnection(host, source_address=("0.0.0.0", 0), **kwargs)
+        return self.do_open(connection, req)
+
+
+def _open_ipv4(request, timeout: float):
+    return urllib.request.build_opener(_IPv4HTTPSHandler()).open(request, timeout=timeout)
+
+
 def updater_read_url(url: str, max_bytes: int, timeout: float = 10) -> bytes:
-    """GET url, at most max_bytes, tried up to 3 times. A 4xx answer or a
-    file that is too large is not tried again: those don't fix themselves."""
+    """GET url, at most max_bytes, tried up to 3 times. On some home networks
+    GitHub drops many IPv6 connections, so the last try uses IPv4 (as
+    download_with_retries does). A 4xx answer or a file that is too large is
+    not tried again: those don't fix themselves."""
     name = url.rsplit("/", 1)[-1]
     waits = (0,) + UPDATER_RETRY_WAITS
     for attempt, wait in enumerate(waits, 1):
@@ -6814,7 +6852,8 @@ def updater_read_url(url: str, max_bytes: int, timeout: float = 10) -> bytes:
         try:
             request = urllib.request.Request(
                 url, headers={"User-Agent": "BUA-Updater", "Cache-Control": "no-cache"})
-            with urllib.request.urlopen(request, timeout=timeout) as response:
+            open_url = _open_ipv4 if attempt == len(waits) else urllib.request.urlopen
+            with open_url(request, timeout=timeout) as response:
                 data = response.read(max_bytes + 1)
         except Exception as exc:
             permanent = isinstance(exc, urllib.error.HTTPError) and exc.code < 500

@@ -34,7 +34,9 @@ changes nothing.
 When a lookup fails, the source's entry from the last run is kept, so one
 network hiccup doesn't make every box see a change. A GitHub release that
 is missing or has no files (BUA replaces releases by deleting them and
-uploading again under the same tag) is treated the same way.
+uploading again under the same tag) is treated the same way. So is one that
+is still being uploaded, and files added to it later don't count as new: a
+release is one update, not one for each file.
 
 Usage: build_updates.py [--check] [--offline]
   --check    only check the source lists against the app lists
@@ -66,7 +68,7 @@ OUT_DIR = os.environ.get("BUA_UPDATES_DIR") or ROOT
 SCHEMA = 2
 # How "script" is made. When that changes every fingerprint does, though no
 # add-on did: raise this, and the "since" dates are kept for that one run.
-FINGERPRINT = 2
+FINGERPRINT = 3
 URL_HASH_LIMIT = 8 * 1024 * 1024
 # Installers are fetched with curl, and some sites (npsget, iso2zar) send
 # curl the script but anything else a web page that changes on every visit.
@@ -131,16 +133,17 @@ def tracked_files(folder: str) -> list:
     return [p for p in out.split("\0") if p]
 
 
-def script_files(installer: str, own_folder: bool) -> list:
+def script_files(installer: str, own_folder: bool, others: frozenset = frozenset()) -> list:
     """The repo files an installer uses: its folder when the add-on has it
     to itself, the installer, and repo files it links to (followed into
-    the scripts they are)."""
+    the scripts they are). Not others, the installers of the other app
+    lists (ARM64's beside x86's), unless it links to them."""
     files, todo = set(), [installer]
     if own_folder:
         # Files in git only: a local __pycache__ or editor file is no change
         folder = installer.split("/", 1)[0]
         for rel in tracked_files(folder):
-            if not _skip(rel):
+            if not _skip(rel) and rel not in others:
                 files.add(rel)
                 if rel.endswith(".sh"):
                     todo.append(rel)
@@ -193,7 +196,10 @@ def hours_between(earlier: str, later: str) -> float:
     """Hours from one UTC time to another; endless when it's negative."""
     from datetime import datetime
     form = "%Y-%m-%dT%H:%M:%SZ"
-    hours = (datetime.strptime(later, form) - datetime.strptime(earlier, form)).total_seconds() / 3600
+    try:
+        hours = (datetime.strptime(later, form) - datetime.strptime(earlier, form)).total_seconds() / 3600
+    except ValueError:
+        return float("inf")
     return hours if hours >= 0 else float("inf")
 
 
@@ -221,6 +227,8 @@ ADDON_WRITE = re.compile(
     r"(?:mkdir\s+(?:-p\s+)?|-o\s+|-O\s+|--output\s+|-d\s+|-C\s+|>\s*"
     r"|mv\s+(?:-f\s+)?\S+\s+|cp\s+(?:-[a-zA-Z]+\s+)?\S+\s+)"
     r"[\"']?/userdata/system/add-ons/([A-Za-z0-9][A-Za-z0-9._+-]*)")
+# "[ -d folder ]" only looks whether it's there
+CONDITION = re.compile(r"(?:^|(?<=[\s;&|(!]))(?:\[\[?\s.*?\s\]\]?(?=[\s;&|)]|$)|test\s[^;&|]*)")
 ASSIGNMENT = re.compile(r"""(?m)^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(["']?)([^"'\n;]*?)\2\s*$""")
 # Folders of add-ons/ that aren't one add-on's own
 SHARED_DIRS = {"bua", "bua_logos", "sbua", "sbua_logos", "tmp", "bin", "lib", "logs", "extra"}
@@ -247,7 +255,7 @@ def addon_dirs(script: str) -> list:
     found = set()
     for line in script.splitlines():
         if not line.lstrip().startswith("#"):
-            found.update(ADDON_WRITE.findall(expand(line)))
+            found.update(ADDON_WRITE.findall(expand(CONDITION.sub(" ", line))))
     return sorted(name for name in found - SHARED_DIRS if not ARCHIVE.search(name))
 
 
@@ -271,6 +279,11 @@ def github(path: str):
 
 def short_hash(value) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def files_end(files: list) -> str:
+    """When the last of a release's files was uploaded."""
+    return max((f[3] or "" for f in files), default="")
 
 
 def lookup_github(spec: str) -> dict | None:
@@ -304,12 +317,22 @@ def lookup_github(spec: str) -> dict | None:
     if pattern and not assets:
         return None  # emptied mid-replacement, or the file is gone
     files = sorted((a.get("name"), a.get("id"), a.get("size"), a.get("updated_at")) for a in assets)
+    published = release.get("published_at") or ""
+
+    def release_id(files: list) -> str:
+        return short_hash([release.get("id"), release.get("tag_name"), files])
+
+    # The ids it had while its files were being uploaded. Not for one that
+    # gets files long after it was published: a rolling release.
+    earlier = [] if tag and tag != "newest" else [
+        release_id([f for f in files if (f[3] or "") <= upto]) for upto in sorted({f[3] or "" for f in files})
+        if hours_between(utc(published), utc(files_end(files))) <= UPLOAD_HOURS]
     date = max((a.get("updated_at") or "" for a in assets), default="") or release.get("published_at") or ""
     # One file of a release that holds many (BUA's AppImages): its date
     label = date[:10] if pattern else release.get("tag_name") or ""
     # A draft's files can be older than the release itself
-    return {"id": short_hash([release.get("id"), release.get("tag_name"), files]), "label": label,
-            "date": max(date, release.get("published_at") or "")}
+    return {"id": release_id(files), "label": label, "date": max(date, published),
+            "earlier": earlier, "files": len(files), "published": "" if pattern else published}
 
 
 def lookup_branch(spec: str) -> dict | None:
@@ -381,6 +404,18 @@ LOOKUPS = {"github": lookup_github, "branch": lookup_branch, "folder": lookup_fo
 # it can be pushed long after it was made.
 RELEASES = ("github", "forgejo")
 RECENT_HOURS = 12
+# A release's files can be uploaded one by one, for hours (Brave's: 15). It
+# counts once it has been out this long,
+SETTLE_HOURS = 1
+# ... one without files a day later (some never have any: Telegraf),
+EMPTY_HOURS = 24
+# ... and files added within this long of publishing it are still the same one.
+UPLOAD_HOURS = 72
+
+
+def still_uploading(info: dict, now: str) -> bool:
+    age = hours_between(utc(info.get("published") or ""), now)
+    return age < (SETTLE_HOURS if info.get("files") else EMPTY_HOURS)
 
 
 # ---------------------------------------------------------------- main
@@ -401,6 +436,11 @@ def look_up(wanted: list, previous: dict, now: str, offline: bool) -> tuple:
             why = f"lookup failed ({exc})"
             failed.append(spec)
         old = previous.get(spec)
+        if info and old and old.get("id") != info["id"]:
+            if old.get("id") in info.get("earlier", ()):
+                info["id"] = old["id"]   # the same release, with more files
+            elif still_uploading(info, now):
+                info, why = None, "just published, may still be uploading"
         if info is None:
             print(f"::warning::{spec}: {why}" + ("; keeping last run's entry" if old else ""))
             if old:
@@ -420,8 +460,15 @@ def look_up(wanted: list, previous: dict, now: str, offline: bool) -> tuple:
     return found, failed
 
 
+def other_installers(apps: list, all_apps: list) -> frozenset:
+    """The installers only the other app lists use."""
+    def paths(entries):
+        return {p for entry in entries for p in installer_paths(entry)}
+    return frozenset(set().union(*(paths(a) for a in all_apps)) - paths(apps))
+
+
 def build_entry(entry: dict, lines: list, found: dict, folder_count: dict, old: dict,
-                same_fingerprint: bool, now: str) -> dict:
+                same_fingerprint: bool, now: str, others: frozenset = frozenset()) -> dict:
     """One add-on's entry in the updates list."""
     record = {"keeps_settings": True}
     installers = installer_paths(entry)
@@ -429,7 +476,7 @@ def build_entry(entry: dict, lines: list, found: dict, folder_count: dict, old: 
     if own:
         record["folder"] = own[0]
     files = sorted({f for path in installers
-                    for f in script_files(path, folder_count[path.split("/", 1)[0]] == 1)})
+                    for f in script_files(path, folder_count[path.split("/", 1)[0]] == 1, others)})
     if files:
         record["script"] = fingerprint(files)
         if old.get("script") and (old["script"] == record["script"] or not same_fingerprint):
@@ -492,10 +539,11 @@ def main() -> int:
             for path in installer_paths(entry):
                 folder = path.split("/", 1)[0]
                 folder_count[folder] = folder_count.get(folder, 0) + 1
+        others = other_installers(apps, [a for _item, a, _sources in lists])
         result = {entry["name"]: build_entry(
             entry, sources[entry["name"]], found, folder_count,
             (last.get("apps") or {}).get(entry["name"]) or {},
-            last.get("fingerprint", 1) == FINGERPRINT, now) for entry in apps}
+            last.get("fingerprint", 1) == FINGERPRINT, now, others) for entry in apps}
         out = os.path.join(OUT_DIR, item["updates"])
         os.makedirs(os.path.dirname(out), exist_ok=True)
         with open(out, "w", encoding="utf-8", newline="\n") as fh:
