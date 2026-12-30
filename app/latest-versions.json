@@ -988,10 +988,10 @@
    "tag": "v1.41.0"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-29T08:05:39Z",
-   "id": 502056067,
+   "assets_updated_at": "2026-12-30T07:49:45Z",
+   "id": 503592190,
    "prerelease": false,
-   "published_at": "2026-12-29T08:04:08Z",
+   "published_at": "2026-12-30T07:47:49Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
@@ -1084,11 +1084,11 @@
    "tag": "nightly"
   },
   "openarcadeloader/openarcadeloader": {
-   "assets_updated_at": "2026-12-29T19:45:11Z",
-   "id": 502930570,
+   "assets_updated_at": "2026-12-30T13:51:00Z",
+   "id": 503998011,
    "prerelease": false,
-   "published_at": "2026-12-29T19:45:12Z",
-   "tag": "v0.51"
+   "published_at": "2026-12-30T13:51:02Z",
+   "tag": "v0.52"
   },
   "peazip/PeaZip": {
    "assets_updated_at": "2026-12-05T08:08:32Z",
@@ -1127,13 +1127,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261229222836-x86_64.AppImage": "2026-12-30T00:30:56Z",
-    "firefox-nightly-164.0.r20261229222836-x86_64.AppImage.zsync": "2026-12-30T00:30:57Z"
+    "firefox-nightly-164.0.r20261230094627-x86_64.AppImage": "2026-12-30T12:16:24Z",
+    "firefox-nightly-164.0.r20261230094627-x86_64.AppImage.zsync": "2026-12-30T12:16:25Z"
    },
-   "assets_updated_at": "2026-12-30T00:30:57Z",
-   "id": 503225353,
+   "assets_updated_at": "2026-12-30T12:16:25Z",
+   "id": 503883724,
    "prerelease": false,
-   "published_at": "2026-12-30T00:30:35Z",
+   "published_at": "2026-12-30T12:16:19Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
