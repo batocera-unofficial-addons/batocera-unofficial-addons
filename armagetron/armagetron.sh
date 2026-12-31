@@ -24,11 +24,21 @@ mkdir -p /userdata/system/logs
 # Step 3: Create the Armagetron Advanced Launcher Script
 echo "Creating Armagetron Advanced launcher script in Ports..."
 mkdir -p /userdata/roms/ports
+# Older launchers kept saves and settings in /: copy what is still there
+for old in /.armagetronad; do
+    if [ -e "$old" ] && [ ! -L "$old" ] && [ ! -e "/userdata/system$old" ]; then
+        mkdir -p "/userdata/system${old%/*}" && cp -a "$old" "/userdata/system$old"
+    fi
+done
+
 cat << 'EOF' > /userdata/roms/ports/Armagetron.sh
 #!/bin/bash
 
 # Environment setup
 export $(cat /proc/1/environ | tr '\0' '\n')
+# init's HOME is /, on Batocera's small RAM disk (lost at reboot): saves and
+# settings belong in /userdata, like ES's own HOME
+export HOME=/userdata/system
 export DISPLAY=:0.0
 
 # Directories and file paths
