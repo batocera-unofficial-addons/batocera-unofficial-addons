@@ -23,6 +23,10 @@ pkill -f "${install_dir}/kyty_launcher" >/dev/null 2>&1
 rm -rf "${install_dir:?}"
 rm -f "${es_systems}" "${log_file}" /userdata/system/logs/kyty-launcher.log
 
+# The PS5 system's logo
+rm -f /userdata/roms/ps5/theme.xml /userdata/roms/ps5/images/ps5-logo.svg /userdata/roms/ps5/images/ps5-logo-w.svg
+rmdir /userdata/roms/ps5/images 2>/dev/null
+
 # F1 > Applications entry and its restore at boot
 rm -f /usr/share/applications/KytyPS5.desktop
 if [ -f /userdata/system/custom.sh ]; then

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PS5 logo for themes that have none, such as Batocera's own (Carbon). ES reads
+  a theme.xml in a system's ROM folder before the theme's own files, so this
+  sets the logo and then loads whichever theme is chosen in ES. A theme with
+  its own PS5 logo replaces this one. The theme's files are not touched.
+-->
+<theme>
+  <formatVersion>7</formatVersion>
+  <!-- Where the chosen theme is: Batocera's own, or one the user added -->
+  <variables>
+    <variable name="themePath" value="/userdata/themes/${settings.ThemeSet}"/>
+    <variable name="themePath" value="/usr/share/emulationstation/themes/${settings.ThemeSet}" if="exists(&quot;/usr/share/emulationstation/themes/&quot; + ${settings.ThemeSet} + &quot;/theme.xml&quot;)"/>
+    <variable name="root" value="${themePath}"/>
+  </variables>
+
+  <!-- White, for dark backgrounds -->
+  <view name="system, basic, detailed, grid, gamecarousel">
+    <image name="logo">
+      <path>./images/ps5-logo-w.svg</path>
+    </image>
+  </view>
+
+  <include>${themePath}/theme.xml</include>
+
+  <!-- Black, for Carbon's system views with a light bar -->
+  <view name="system" if="${settings.ThemeSet} == &quot;es-theme-carbon&quot; &amp;&amp; !exists(${themePath} + &quot;/art/logos/ps5.svg&quot;) &amp;&amp; !exists(${themePath} + &quot;/art/logos/ps5.png&quot;)" ifSubset="systemview:horizontal|legacy|vertical|simple">
+    <image name="logo">
+      <path>./images/ps5-logo.svg</path>
+    </image>
+  </view>
+</theme>

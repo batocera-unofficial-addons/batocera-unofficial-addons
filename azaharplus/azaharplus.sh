@@ -18,6 +18,13 @@ fail() {
     exit 1
 }
 
+# Download to a temporary file first, so a failed download keeps the installed one
+fetch() {
+    wget -q --show-progress -O "$1.tmp" "$2" && mv -f "$1.tmp" "$1" && return 0
+    rm -f "$1.tmp"
+    return 1
+}
+
 # Pick the launcher by Batocera version: 44 and later use batocera-launch,
 # 43 and earlier use configgen's emulatorlauncher.
 batocera_version=$(batocera-version 2>/dev/null)
@@ -48,7 +55,6 @@ fi
 
 # Prepare installation directory
 echo "Setting up installation directory at $install_dir..."
-rm -rf "$install_dir"
 mkdir -p "$install_dir" "$es_config_dir"
 
 # Get latest AzaharPlus AppImage release URL
@@ -81,14 +87,22 @@ chmod +x "$work_dir/azahar.AppImage"
 echo "Unpacking AzaharPlus..."
 (cd "$work_dir" && ./azahar.AppImage --appimage-extract >/dev/null 2>&1)
 # Newer AppImages unpack to AppDir, older ones to squashfs-root
+unpacked=""
 for dir in AppDir squashfs-root; do
     if [ -x "$work_dir/$dir/AppRun" ]; then
-        mv "$work_dir/$dir" "$install_dir/app"
+        rm -rf "$install_dir/app-tmp"
+        mv "$work_dir/$dir" "$install_dir/app-tmp" && unpacked=1
         break
     fi
 done
 rm -rf "$work_dir"
-[ -x "$install_dir/app/AppRun" ] || fail "Failed to unpack AzaharPlus."
+if [ -z "$unpacked" ]; then
+    rm -rf "$install_dir/app-tmp"
+    fail "Failed to unpack AzaharPlus."
+fi
+# Only now replace the installed program
+rm -rf "$install_dir/app"
+mv "$install_dir/app-tmp" "$install_dir/app" || fail "Failed to install AzaharPlus."
 
 # Download the launcher for this Batocera
 if [ "$launcher" = "batocera-launch" ]; then
@@ -97,21 +111,28 @@ if [ "$launcher" = "batocera-launch" ]; then
     plugin_dir="$user_site/batocera_launch_azaharplus"
     dist_info="$user_site/batocera_launch_azaharplus-1.0.dist-info"
     mkdir -p "$plugin_dir" "$dist_info"
-    wget -q --show-progress -O "$plugin_dir/__init__.py" "$base_url/launch/batocera_launch_azaharplus/__init__.py" \
+    fetch "$plugin_dir/__init__.py" "$base_url/launch/batocera_launch_azaharplus/__init__.py" \
         || fail "Failed to download the batocera-launch emulator."
     printf 'Metadata-Version: 2.1\nName: batocera-launch-azaharplus\nVersion: 1.0\n' > "$dist_info/METADATA"
     printf '[batocera_launch.emulators]\nazaharplus = batocera_launch_azaharplus:AzaharPlus\n' > "$dist_info/entry_points.txt"
+    rm -rf "$install_dir/generator"
 else
     echo "Downloading generator..."
     mkdir -p "$install_dir/generator/azaharplus"
-    wget -q --show-progress -O "$install_dir/generator/azaharplus/__init__.py" "$base_url/generator/azaharplus/__init__.py"
-    wget -q --show-progress -O "$install_dir/generator/azaharplus/azaharplusGenerator.py" "$base_url/generator/azaharplus/azaharplusGenerator.py"
+    fetch "$install_dir/generator/azaharplus/__init__.py" "$base_url/generator/azaharplus/__init__.py" \
+        || fail "Failed to download the generator."
+    fetch "$install_dir/generator/azaharplus/azaharplusGenerator.py" "$base_url/generator/azaharplus/azaharplusGenerator.py" \
+        || fail "Failed to download the generator."
 fi
+# Older installs ran this; older launchers don't look for app/
+rm -f "$install_dir/azahar.AppImage"
 
 # Download and deploy ES config files
 echo "Downloading ES configs..."
-wget -q --show-progress -O "$es_config_dir/es_systems_3ds.cfg" "$base_url/extra/es_systems_3ds.cfg"
-wget -q --show-progress -O "$es_config_dir/es_features_azaharplus.cfg" "$base_url/extra/es_features_azaharplus.cfg"
+fetch "$es_config_dir/es_systems_3ds.cfg" "$base_url/extra/es_systems_3ds.cfg" \
+    || fail "Failed to download the ES configs."
+fetch "$es_config_dir/es_features_azaharplus.cfg" "$base_url/extra/es_features_azaharplus.cfg" \
+    || fail "Failed to download the ES configs."
 
 # Controller-to-mouse mapping (right stick moves the touch-screen pointer, R3
 # clicks). evmapy looks it up by emulator name, and Batocera only ships it as

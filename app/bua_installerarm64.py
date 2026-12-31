@@ -45,6 +45,8 @@ import urllib.parse
 import time
 from typing import Dict, List, Tuple
 import hashlib
+import atexit
+import shutil
 
 # ------------------------------
 # Live Update Block
@@ -121,10 +123,28 @@ TRANSLATION_DIRS = [
 # GitHub URL for translations
 TRANSLATION_BASE_URL = "https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/main/app/translation"
 
+class _IPv4HTTPSHandler(urllib.request.HTTPSHandler):
+    """https over IPv4 only: an IPv6 address can't be reached from an IPv4
+    source address, so the connection goes on to the IPv4 ones."""
+
+    def https_open(self, req):
+        import http.client
+
+        def connection(host, **kwargs):
+            return http.client.HTTPSConnection(host, source_address=("0.0.0.0", 0), **kwargs)
+        return self.do_open(connection, req)
+
+
+def _open_ipv4(request, timeout: float):
+    return urllib.request.build_opener(_IPv4HTTPSHandler()).open(request, timeout=timeout)
+
+
 def fetch_url_with_retry(url: str, headers: dict, timeout: int = 5, retries: int = 2) -> bytes:
     """
     Fetch URL with exponential backoff retry logic.
-    Returns the response bytes or raises an exception after all retries fail.
+    The last retry uses IPv4: on some home networks GitHub drops many IPv6
+    connections. Returns the response bytes or raises an exception after all
+    retries fail.
     Set retries=0 for a single attempt with no error logging (useful for silent fallbacks).
     """
     import time
@@ -140,7 +160,8 @@ def fetch_url_with_retry(url: str, headers: dict, timeout: int = 5, retries: int
                 time.sleep(wait_time)
 
             req = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(req, timeout=timeout) as response:
+            open_url = _open_ipv4 if retries and attempt == retries else urllib.request.urlopen
+            with open_url(req, timeout=timeout) as response:
                 return response.read()
         except urllib.error.HTTPError as e:
             last_error = e
@@ -362,6 +383,7 @@ def t(key: str) -> str:
 
 # English for keys newer than the translation files on GitHub
 BUILTIN_STRINGS: Dict[str, str] = {
+    "updater_cannot_check": "Can't check for updates right now ({error}). Check the internet connection and try again.",
     "theme": "Theme",
     "theme_desc": "Change BUA's color palette",
     "theme_blue": "Blue",
@@ -3328,6 +3350,12 @@ class MenuScreen(BaseScreen):
             push_screen(SettingsScreen())
             return
         if name == t("updater"):
+            # The Updater runs from main. If it couldn't be downloaded when
+            # BUA started, try again now, and say so if it still can't.
+            if UPDATER_LOAD_ERROR and not load_updater_package():
+                push_screen(InfoDialog(t("updater"), [
+                    t("updater_cannot_check").replace("{error}", UPDATER_LOAD_ERROR[:160])]))
+                return
             push_screen(UpdaterScreen())
             return
         if name == t("doctor"):
@@ -4652,6 +4680,16 @@ def job_verb(name: str) -> str:
     return t("uninstalling") if name.endswith(UNINSTALL_SUFFIX) else t("installing")
 
 
+def download_with_retries(download: str) -> str:
+    """Shell that runs a "curl ... <script>" into $TMPSCRIPT, trying up to 3
+    times. On some home networks GitHub drops many IPv6 connections, so the
+    last try uses IPv4. $TMPSCRIPT is empty when every try failed."""
+    if re.match(r"curl\s", download):
+        download = "curl $net " + download[len("curl"):].strip()
+    return (f"for net in '' '' -4; do {download} > \"$TMPSCRIPT\" && [ -s \"$TMPSCRIPT\" ] && break; "
+            f": > \"$TMPSCRIPT\"; sleep 2; done; ")
+
+
 class RunListScreen(BaseScreen):
     def __init__(self, jobs: List[Tuple[str, str]], title: str = None):
         self.jobs = jobs
@@ -4816,38 +4854,63 @@ desktop() { echo "[BUA] Blocked desktop mode switch during installation"; return
 export -f desktop
 """
 
+        # Optional updater package: may add shell setup or swap the command
+        cmd, hook_wrap = run_wrap_install_hooks(name, cmd)
         # Add debug markers to track execution
         debug_start = f"echo '[BUA] Starting installation: {name}'; "
         debug_end = "; echo '[BUA] Installation finished'"
-        # Uninstall jobs end with the uninstaller's exit code, so a cancelled
-        # or failed uninstall is shown as failed and stays in the history
-        exit_rc = "; exit $bua_rc" if "(Uninstall)" in name else ""
+        # Jobs end with the script's own exit code, so a failed install or
+        # update isn't saved as done, and a cancelled or failed uninstall
+        # stays in the history
+        exit_rc = "; exit $bua_rc"
+
+        # "curl ... | sh" installers: downloaded the same way, then run by sh.
+        # Piped, a failed download would leave sh nothing to run, a success.
+        piped_sh = re.match(r"\s*curl\s[^|]*\|\s*sh(?:\s+-s)?(?:\s+--)?(?P<args>(?:\s[^|;&]*)?)$", cmd)
 
         # Special handling for curl | bash commands - inject wrappers into the piped script
-        if "curl" in cmd and "|" in cmd and "bash" in cmd:
+        if piped_sh or ("curl" in cmd and "|" in cmd and "bash" in cmd):
             # Download script to temp file, prepend wrappers, then execute
             # This ensures the dialog wrapper is available to the downloaded script
             parts = cmd.split("|", 1)
             if len(parts) == 2:
                 curl_part = parts[0].strip()
                 # Arguments for the script: curl ... | bash -s -- <args>
-                script_args = re.sub(r"^\s*bash(\s+-s)?(\s+--)?", "", parts[1]).strip()
-                wrapper_code = f"{dialog_wrap}{es_wrap}{overlay_wrap}{interactive_wrap}{system_wrap}"
+                script_args = (piped_sh.group("args") if piped_sh else
+                               re.sub(r"^\s*bash(\s+-s)?(\s+--)?", "", parts[1])).strip()
+                run_script = "sh" if piped_sh else "source"
+                wrapper_code = f"{dialog_wrap}{es_wrap}{overlay_wrap}{interactive_wrap}{system_wrap}{hook_wrap}"
                 cmd = (
                     f"{debug_start}"
                     f"TMPSCRIPT=$(mktemp); "
-                    f"{curl_part} > \"$TMPSCRIPT\"; "
-                    f"( {wrapper_code} source \"$TMPSCRIPT\" {script_args}); bua_rc=$?; "
+                    # A failed download fails the job (an empty script would "succeed")
+                    f"{download_with_retries(curl_part)}if [ -s \"$TMPSCRIPT\" ]; then "
+                    f"( {wrapper_code} {run_script} \"$TMPSCRIPT\" {script_args}); bua_rc=$?; "
+                    f"else echo '[BUA] Could not download the installer.'; bua_rc=1; fi; "
                     f"rm -f \"$TMPSCRIPT\""
                     f"{debug_end}{exit_rc}"
                 )
             else:
-                cmd = f"{dialog_wrap}{es_wrap}{overlay_wrap}{interactive_wrap}{system_wrap}{debug_start}{cmd}; bua_rc=$?{debug_end}{exit_rc}"
+                cmd = f"{dialog_wrap}{es_wrap}{overlay_wrap}{interactive_wrap}{system_wrap}{hook_wrap}{debug_start}{cmd}; bua_rc=$?{debug_end}{exit_rc}"
         else:
-            cmd = f"{dialog_wrap}{es_wrap}{overlay_wrap}{interactive_wrap}{system_wrap}{debug_start}{cmd}; bua_rc=$?{debug_end}{exit_rc}"
+            cmd = f"{dialog_wrap}{es_wrap}{overlay_wrap}{interactive_wrap}{system_wrap}{hook_wrap}{debug_start}{cmd}; bua_rc=$?{debug_end}{exit_rc}"
 
         self.runner.run(cmd)
         self.started = True
+
+    def cancel(self):
+        """B: stop the running job and leave. The hooks still hear that it
+        ended, so the Updater puts back what the job dropped from the Ports
+        list (favorites, play counts)."""
+        running = self.started and not self.all_finished
+        self.runner.kill()
+        if running:
+            try:   # let it stop writing first
+                self.runner.proc.wait(timeout=2)
+            except Exception:
+                pass
+            run_hooks("job_finished", self.jobs[self.current][0], False)
+        pop_screen()
 
     def handle(self, events):
         for e in events:
@@ -4855,12 +4918,12 @@ export -f desktop
                 clean_exit(0)
             if e.type == pygame.KEYDOWN:
                 if e.key == pygame.K_ESCAPE:
-                    self.runner.kill(); pop_screen(); return
+                    self.cancel(); return
                 if e.key == pygame.K_x:  # X to toggle log view
                     self.show_log = not self.show_log
             if e.type == pygame.JOYBUTTONDOWN:
                 if e.button in (BTN_B, BTN_BACK):  # B/Back
-                    self.runner.kill(); pop_screen(); return
+                    self.cancel(); return
                 if e.button in (BTN_A, BTN_START):  # A/Start to continue
                     if self.all_finished:
                         pop_screen(); return
@@ -4961,6 +5024,7 @@ export -f desktop
                     # Regular install - mark as installed (BUA Doctor is a
                     # check-up run from the main screen, not an add-on)
                     mark_installed(job_name, success)
+                run_hooks("job_finished", job_name, success)
                 # If the installer emitted a dialog message, show it as an in-app message box
                 if self.runner.last_dialog_title or self.runner.last_dialog_text:
                     title = self.runner.last_dialog_title or job_name
@@ -6751,10 +6815,226 @@ def setup_custom_service_handler():
         print(f"[BUA] Could not setup custom_service_handler: {e}")
 
 
+# ------------------------------
+# Updater (runs from BUA's main branch)
+# ------------------------------
+# The version-aware Updater lives in app/updater/ in this repo and runs
+# straight from main, the way this file does. At start BUA downloads the
+# files app/updater/files.json lists into a temporary folder, deleted when
+# BUA exits, and runs bua_updater_overlay.py from it. Nothing is installed
+# or kept on the box: boxes run exactly what was reviewed on main.
+UPDATER_BASE_URL = f"{BUA_BASE_URL}/app/updater"
+UPDATER_DIR = ""          # this run's temporary folder, once loaded
+UPDATER_LOADED = False
+UPDATER_LOAD_ERROR = ""   # why the Updater couldn't be loaded, if it couldn't
+_UPDATER_PATH = re.compile(r"[A-Za-z0-9_+.-]+(?:/[A-Za-z0-9_+.-]+)*")
+_UPDATER_MAX_BYTES = 4 * 1024 * 1024
+
+
+def _check_updater_path(relative: str):
+    if not _UPDATER_PATH.fullmatch(relative) or ".." in relative.split("/"):
+        raise ValueError(f"unsafe updater path: {relative}")
+
+
+# Waits before the second and third try of an Updater download. GitHub often
+# resets one connection out of many on Wi-Fi, and the Updater makes about 15
+# at each start: without retrying, one reset meant no Updater.
+UPDATER_RETRY_WAITS = (1, 2)
+
+
+def updater_read_url(url: str, max_bytes: int, timeout: float = 10) -> bytes:
+    """GET url, at most max_bytes, tried up to 3 times. On some home networks
+    GitHub drops many IPv6 connections, so the last try uses IPv4 (as
+    download_with_retries does). A 4xx answer or a file that is too large is
+    not tried again: those don't fix themselves."""
+    name = url.rsplit("/", 1)[-1]
+    waits = (0,) + UPDATER_RETRY_WAITS
+    for attempt, wait in enumerate(waits, 1):
+        if wait:
+            time.sleep(wait)
+        try:
+            request = urllib.request.Request(
+                url, headers={"User-Agent": "BUA-Updater", "Cache-Control": "no-cache"})
+            open_url = _open_ipv4 if attempt == len(waits) else urllib.request.urlopen
+            with open_url(request, timeout=timeout) as response:
+                data = response.read(max_bytes + 1)
+        except Exception as exc:
+            permanent = isinstance(exc, urllib.error.HTTPError) and exc.code < 500
+            if permanent or attempt == len(waits):
+                raise
+            print(f"[BUA] {name}: {exc}; trying again")
+            continue
+        if len(data) > max_bytes:
+            raise ValueError(f"{name} is too large")
+        return data
+    raise AssertionError("unreachable")
+
+
+def _updater_fetch(relative: str, timeout: float = 10) -> bytes:
+    """One file of app/updater/ from main."""
+    _check_updater_path(relative)
+    return updater_read_url(f"{UPDATER_BASE_URL}/{relative}", _UPDATER_MAX_BYTES, timeout)
+
+
+def _updater_write(base: str, relative: str, data: bytes) -> str:
+    path = os.path.join(base, *relative.split("/"))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".part", "wb") as fh:
+        fh.write(data)
+    os.replace(path + ".part", path)
+    return path
+
+
+def updater_fetch_file(relative: str) -> str:
+    """Download one file of app/updater/ into this run's folder, unless it's
+    already there, and return its path."""
+    _check_updater_path(relative)
+    if not UPDATER_DIR:
+        raise RuntimeError("the Updater isn't loaded")
+    path = os.path.join(UPDATER_DIR, *relative.split("/"))
+    if os.path.isfile(path):
+        return path
+    return _updater_write(UPDATER_DIR, relative, _updater_fetch(relative))
+
+
+def _remove_updater_dir():
+    if UPDATER_DIR:
+        shutil.rmtree(UPDATER_DIR, ignore_errors=True)
+
+
+atexit.register(_remove_updater_dir)
+
+# Standard library functions the updater package must not replace. It runs
+# inside BUA, so a replacement would change every download and command BUA
+# makes, not just the updater's (a GitHub answer cache once hid a newly
+# added logo for hours). Their originals are saved here, before the package
+# loads, and put back after it loads and after each of its hooks runs.
+PROTECTED_STDLIB = (
+    (urllib.request, ("urlopen", "urlretrieve", "build_opener", "install_opener", "OpenerDirector")),
+    (subprocess, ("run", "Popen", "call", "check_call", "check_output")),
+    (os, ("system", "popen")),
+)
+_STDLIB_ORIGINALS = {(module, attr): getattr(module, attr)
+                     for module, attrs in PROTECTED_STDLIB for attr in attrs
+                     if hasattr(module, attr)}
+
+
+def restore_stdlib(context: str):
+    """Put back any protected function the updater package replaced."""
+    for (module, attr), original in _STDLIB_ORIGINALS.items():
+        if getattr(module, attr, None) is not original:
+            setattr(module, attr, original)
+            print(f"[BUA] Updater package replaced {module.__name__}.{attr} ({context}); put back")
+
+
+BUA_HOOKS = {"wrap_install": [], "job_finished": [], "startup": []}
+
+
+def run_hooks(event: str, *args):
+    for hook in BUA_HOOKS.get(event, []):
+        try:
+            hook(*args)
+        except Exception as exc:
+            print(f"[BUA] {event} hook failed: {exc}")
+        finally:
+            restore_stdlib(f"{event} hook")
+
+
+def run_wrap_install_hooks(name: str, cmd: str):
+    """Returns (cmd, extra shell setup) after the wrap_install hooks."""
+    extra = ""
+    for hook in BUA_HOOKS.get("wrap_install", []):
+        try:
+            cmd, setup = hook(name, cmd)
+            extra += setup or ""
+        except Exception as exc:
+            print(f"[BUA] wrap_install hook failed: {exc}")
+        finally:
+            restore_stdlib("wrap_install hook")
+    return cmd, extra
+
+
+# What the installed updater package (updater-v1 to v4) left on boxes.
+# Nothing uses it once the Updater runs from main.
+OLD_UPDATER_LEFTOVERS = (
+    "/userdata/system/add-ons/bua/updater",
+    "/userdata/system/add-ons/bua/updater.previous",
+    "/userdata/system/add-ons/bua/.updater-cache/github-api",
+    "/userdata/system/add-ons/bua/.updater-cache/update-catalog.json",
+    # The hashes of the previous Switch pack, which the Updater checked
+    "/userdata/system/add-ons/bua/.updater-cache/switch-component-assets.json",
+    "/userdata/system/add-ons/bua/.bua-updater-failed",
+)
+
+
+def _remove_old_updater_package():
+    for path in OLD_UPDATER_LEFTOVERS:
+        try:
+            if os.path.isdir(path) and not os.path.islink(path):
+                shutil.rmtree(path)
+            elif os.path.lexists(path):
+                os.remove(path)
+            else:
+                continue
+            print(f"[BUA] Removed the old updater package's {path}")
+        except OSError as exc:
+            print(f"[BUA] Could not remove {path}: {exc}")
+
+
+def load_updater_package() -> bool:
+    """Download the Updater from main (app/updater/files.json) and load it.
+    If that fails, everything it changed is put back and UPDATER_LOAD_ERROR
+    says why; the Updater menu then tries again. Standard library functions
+    it replaces (PROTECTED_STDLIB) are put back either way."""
+    global UPDATER_DIR, UPDATER_LOADED, UPDATER_LOAD_ERROR
+    if UPDATER_LOADED:
+        return True
+    import tempfile
+    saved = dict(globals())
+    saved_hooks = {k: list(v) for k, v in BUA_HOOKS.items()}
+    work = tempfile.mkdtemp(prefix="bua-updater-")
+    try:
+        listing = json.loads(_updater_fetch("files.json").decode("utf-8"))
+        files = listing.get("files") if isinstance(listing, dict) else None
+        if not isinstance(files, list) or "bua_updater_overlay.py" not in files:
+            raise ValueError("app/updater/files.json lists no updater")
+        # Downloaded side by side: one after another they took 7-10 s,
+        # and BUA's start waited for them. The Updater itself is still
+        # loaded here, before BUA starts, so its hooks are in place for
+        # every install.
+        from concurrent.futures import ThreadPoolExecutor
+        names = [str(relative) for relative in files]
+        with ThreadPoolExecutor(max_workers=min(8, len(names))) as pool:
+            for relative, data in zip(names, pool.map(_updater_fetch, names)):
+                _updater_write(work, relative, data)
+        with open(os.path.join(work, "bua_updater_overlay.py"), encoding="utf-8") as fh:
+            code = compile(fh.read(), f"{UPDATER_BASE_URL}/bua_updater_overlay.py", "exec")
+        UPDATER_DIR = work
+        exec(code, globals())
+    except Exception as exc:
+        print(f"[BUA] Updater not loaded: {exc}")
+        globals().clear()
+        globals().update(saved)
+        BUA_HOOKS.clear()
+        BUA_HOOKS.update(saved_hooks)
+        restore_stdlib("failed load")
+        shutil.rmtree(work, ignore_errors=True)
+        UPDATER_DIR = ""
+        UPDATER_LOAD_ERROR = str(exc) or exc.__class__.__name__
+        return False
+    UPDATER_LOADED = True
+    UPDATER_LOAD_ERROR = ""
+    _remove_old_updater_package()
+    restore_stdlib("load")
+    run_hooks("startup")
+    return True
+
+
 if __name__ == "__main__":
     try:
         # Run live update block before anything else
         live_update_block()
+        load_updater_package()
 
         play_splash_and_load()
         main()

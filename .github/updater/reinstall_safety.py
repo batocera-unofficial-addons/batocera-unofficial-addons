@@ -33,7 +33,8 @@ _DATA_ROOTS = re.compile(
 # Names of throwaway folders: deleting them is harmless.
 _SCRATCH = re.compile(
     r"(^|/|_|-)(tmp|temp|cache|caches|extract\w*|download\w*|work|build|staging|"
-    r"squashfs-root|unpack\w*|old|backup|bak)(/|_|-|$)",
+    r"squashfs-root|unpack\w*|old|backup|bak)(/|_|-|$)"
+    r"|/\.[\w-]+-install(/|$)",  # .wayvnc-install: where an installer unpacks
     re.I,
 )
 # Variable names that, when unresolved, almost always mean the app folder.
@@ -43,8 +44,8 @@ _FILE_EXT = re.compile(r"\.(appimage|tar|gz|xz|zst|bz2|zip|7z|deb|rpm|sh|py|json
 _ASSIGN = re.compile(r"""^\s*(?:export\s+|local\s+|readonly\s+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)$""")
 _RM = re.compile(r"(?:^|[;&|({]\s*|\bthen\s+|\bdo\s+|\belse\s+|&&\s*|\|\|\s*)(?:sudo\s+)?rm\s+((?:-[a-zA-Z]+\s+)+)(.+)")
 _NESTED = re.compile(
-    r"https://(?:raw\.githubusercontent\.com|github\.com)/batocera-unofficial-addons/"
-    r"batocera-unofficial-addons/[^\s\"'|;)]+?\.sh"
+    r"https://(?:raw\.githubusercontent\.com|github\.com)/(?:KevoBato/sbua|batocera-unofficial-addons/"
+    r"batocera-unofficial-addons)/[^\s\"'|;)]+?\.sh"
 )
 _RUNS = re.compile(r"\|\s*(?:sudo\s+)?(?:ba)?sh\b|\b(?:ba)?sh\s+(?:-s\s+)?<\(|\b(?:ba)?sh\s+-c\s+[\"']?\$\(")
 _VAR = re.compile(r"\$(?:\{([A-Za-z_][A-Za-z0-9_]*)([^}]*)\}|([A-Za-z_][A-Za-z0-9_]*))")
@@ -78,7 +79,7 @@ def _expand(text: str, env: dict, depth: int = 0):
     def sub(m):
         name = m.group(1) or m.group(3)
         full = m.group(0)
-        if m.group(2) and not m.group(2).startswith((",", "^", ":-")):
+        if m.group(2) and not m.group(2).startswith((",", "^", ":-", ":?")):
             # ${x##*/}, ${x%/*} and similar: an unknown piece of the value.
             unresolved.append(name)
             return "\x00" + name + "\x00"

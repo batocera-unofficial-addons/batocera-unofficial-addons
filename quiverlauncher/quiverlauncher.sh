@@ -10,9 +10,11 @@ REPO="QuiverLauncher/quiver-launcher"
 # and has no arm64 AppImage (yet).
 AMD_PATTERN='linux-x64.AppImage _amd64.AppImage _x86_64.AppImage'
 ARM_PATTERN='linux-arm64.AppImage _arm64.AppImage _aarch64.AppImage'
-# Quiver's official icon, linked from its repo at a fixed commit (its trademark
-# terms don't allow copying it into this repo; the file moved once already)
-LOGO_URL="https://raw.githubusercontent.com/QuiverLauncher/quiver-launcher/93b2dcbdd0a5cc8a8fb30171b4484a7f733e635c/apps/launcher/src-tauri/icons/icon.png"
+# Quiver's official icon and name logo, linked from its repo at a fixed commit
+# (v4.4.1): its trademark terms don't allow copying them into this repo, and the
+# icon moved once already
+LOGO_URL="https://raw.githubusercontent.com/QuiverLauncher/quiver-launcher/142da11a5ec1d9e80cb287064ce71846a95ca183/apps/launcher/src-tauri/icons/icon.png"
+WORDMARK_URL="https://raw.githubusercontent.com/QuiverLauncher/quiver-launcher/142da11a5ec1d9e80cb287064ce71846a95ca183/apps/launcher/src-tauri/steam-art/logo.png"
 SCRIPTS_BASE_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/quiverlauncher/extra"
 
 # -----------------------------------------------------------------------------------------------------------------
@@ -24,6 +26,7 @@ ROMS_DIR="/userdata/roms/quiver"
 GAME_LIST="${ROMS_DIR}/gamelist.xml"
 MAIN_SCRIPT="${ROMS_DIR}/${APP_NAME}.sh"
 LOGO_PATH="${ROMS_DIR}/images/${APP_NAME,,}-logo.png"
+WORDMARK_PATH="${ROMS_DIR}/images/${APP_NAME,,}-wordmark.png"
 ES_CONFIG_DIR="/userdata/system/configs/emulationstation"
 BATOCERA_CONF="/userdata/system/batocera.conf"
 
@@ -196,6 +199,11 @@ curl -fL -o "${MAIN_SCRIPT}.keys" "${SCRIPTS_BASE_URL}/${APP_NAME}.sh.keys"
 
 echo "Downloading $DISPLAY_NAME logo..."
 curl -fL -o "$LOGO_PATH" "$LOGO_URL" || rm -f "$LOGO_PATH"
+# The quiver system's logo: ES reads theme.xml on top of the chosen theme.
+# Without these files the system keeps the theme's Linux logo.
+curl -fL --retry 3 --retry-all-errors -o "$WORDMARK_PATH.tmp" "$WORDMARK_URL" && mv -f "$WORDMARK_PATH.tmp" "$WORDMARK_PATH"
+curl -fL --retry 3 --retry-all-errors -o "$ROMS_DIR/theme.xml.tmp" "${SCRIPTS_BASE_URL}/theme.xml" && mv -f "$ROMS_DIR/theme.xml.tmp" "$ROMS_DIR/theme.xml"
+rm -f "$WORDMARK_PATH.tmp" "$ROMS_DIR/theme.xml.tmp"
 
 echo "Adding $DISPLAY_NAME to gamelist.xml..."
 if [[ ! -f "$GAME_LIST" ]]; then
