@@ -181,9 +181,9 @@
    "script_since": "2026-12-12T23:57:30Z",
    "sources": {
     "github srevinsaju/Brave-AppImage@newest": {
-     "id": "bbbc180db200957d",
-     "label": "v1.104.38",
-     "since": "2026-12-30T16:20:38Z"
+     "id": "8e108f6d43bb349c",
+     "label": "v1.104.42",
+     "since": "2026-12-31T16:21:40Z"
     }
    }
   },
@@ -1984,9 +1984,9 @@
    "script_since": "2026-12-29T04:13:30Z",
    "sources": {
     "github crazyriddler/xbased": {
-     "id": "ec2272de1dc213da",
-     "label": "v1.4.13",
-     "since": "2026-12-31T03:13:06Z"
+     "id": "88d825ab3db9906a",
+     "label": "v1.4.14",
+     "since": "2026-12-31T18:08:33Z"
     }
    }
   }
