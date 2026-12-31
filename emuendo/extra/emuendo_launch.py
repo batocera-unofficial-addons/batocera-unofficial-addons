@@ -89,6 +89,14 @@ HELPER_WAIT = 10
 ACCOUNT = f"{ADDON}/account.json"                    # the last account the server gave (for offline starts)
 ACCOUNT_NAME = "nextendo_account.txt"
 ACCOUNT_STORE = f"{HOME}/nextendo_accounts"          # the build's list of accounts (<pid>.txt)
+# Its hosts file (Atmosphere's, in its sdcard; "%" is the network environment, lp1). Signed in, the build
+# sends Mario Kart's and Splatoon 2's game servers to NEXTENDO_NAT_IP (Nextendo ran them there) and NAT
+# check 1 to NEXTENDO_SERVER_IP; these lines put them back where its private-server setting sends them:
+# both NAT checks to the local helper, every game server to the server.
+AMS_HOSTS = f"{HOME}/sdcard/atmosphere/hosts/default.txt"
+AMS_MARK = "# emuendo"
+NAT_CHECK_HOSTS = "nncs1-%.n.n.srv.nintendo.net nncs2-%.n.n.srv.nintendo.net"
+GAME_HOSTS = "g2b309e01-%.s.n.srv.nintendo.net g2df33d01-%.p.srv.nintendo.net"
 
 # BCAT: what Nintendo's servers sent each game (Splatoon 2's stage schedule and Salmon Run data, Smash's
 # event data). The games need it to go online.
@@ -619,6 +627,26 @@ def write_account(acct):
             + (f" (country {acct['country']})" if acct.get("country") else " (no country chosen yet: Ports > Emuendo)"))
 
 
+def set_ams_hosts(ip):
+    """Emuendo's lines in the build's hosts file (see AMS_HOSTS); None takes them out. Other lines kept."""
+    try:
+        with open(AMS_HOSTS, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        lines = []
+    keep = [line for line in lines if AMS_MARK not in line]
+    if ip:
+        keep += [f"{NAT_IP} {NAT_CHECK_HOSTS} {AMS_MARK}", f"{ip} {GAME_HOSTS} {AMS_MARK}"]
+    if keep == lines:
+        return
+    if not keep:
+        os.remove(AMS_HOSTS)
+        return
+    os.makedirs(os.path.dirname(AMS_HOSTS), exist_ok=True)
+    with open(AMS_HOSTS, "w", encoding="utf-8") as f:
+        f.write("\n".join(keep) + "\n")
+
+
 def pick_server(inv):
     """(the server for the helper, the address the game uses). On the host's own home network, the
     server's home addresses; everywhere else its public name."""
@@ -800,6 +828,7 @@ def _play(command):
         log("No Emuendo invite on this device yet (Ports > Emuendo): Ryujinx starts without the server")
         write_override(None)
         set_hosts(None)
+        set_ams_hosts(None)
         _bcat()
         return _run(command, env)
     server, ip = pick_server(inv)
@@ -819,8 +848,10 @@ def _play(command):
             # pointed at the server the way it was at Nextendo: signed in, with the account's country
             write_override(None)
             write_account(acct)
+            set_ams_hosts(ip)
             env.update({"NEXTENDO_SERVER_IP": ip, "NEXTENDO_NAT_IP": NAT_IP})
         else:
+            set_ams_hosts(None)
             write_override(ip)
         set_hosts(ip)
         log(f"online with the Emuendo server at {ip}")
@@ -828,6 +859,7 @@ def _play(command):
         return _run(command, env)
     finally:
         set_hosts(None)
+        set_ams_hosts(None)
         stop_helper(helper[0] if helper else None)
         log("game closed: server line and helper removed")
 
