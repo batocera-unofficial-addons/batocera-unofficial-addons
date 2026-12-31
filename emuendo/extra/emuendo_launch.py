@@ -90,13 +90,13 @@ ACCOUNT = f"{ADDON}/account.json"                    # the last account the serv
 ACCOUNT_NAME = "nextendo_account.txt"
 ACCOUNT_STORE = f"{HOME}/nextendo_accounts"          # the build's list of accounts (<pid>.txt)
 # Its hosts file (Atmosphere's, in its sdcard; "%" is the network environment, lp1). Signed in, the build
-# sends Mario Kart's and Splatoon 2's game servers to NEXTENDO_NAT_IP (Nextendo ran them there) and NAT
-# check 1 to NEXTENDO_SERVER_IP; these lines put them back where its private-server setting sends them:
-# both NAT checks to the local helper, every game server to the server.
+# sends Mario Kart's and Splatoon 2's game servers to NEXTENDO_NAT_IP (Nextendo ran them there); these
+# lines put them back where its private-server setting sends them: NAT check 1 and every game server to
+# the server, NAT check 2 to the local helper (which answers it with what check 1 saw at the server).
 AMS_HOSTS = f"{HOME}/sdcard/atmosphere/hosts/default.txt"
 AMS_MARK = "# emuendo"
-NAT_CHECK_HOSTS = "nncs1-%.n.n.srv.nintendo.net nncs2-%.n.n.srv.nintendo.net"
-GAME_HOSTS = "g2b309e01-%.s.n.srv.nintendo.net g2df33d01-%.p.srv.nintendo.net"
+NAT_CHECK_HOSTS = "nncs2-%.n.n.srv.nintendo.net"
+GAME_HOSTS = "nncs1-%.n.n.srv.nintendo.net g2b309e01-%.s.n.srv.nintendo.net g2df33d01-%.p.srv.nintendo.net"
 
 # BCAT: what Nintendo's servers sent each game (Splatoon 2's stage schedule and Salmon Run data, Smash's
 # event data). The games need it to go online.
