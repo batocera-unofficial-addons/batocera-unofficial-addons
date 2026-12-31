@@ -27,7 +27,7 @@ apply_rules() {
     done
     [ -f "$LABWC_RC" ] || { echo "$(date): no $LABWC_RC" >> "$LOG"; return 0; }
 
-    local id mode decoration action count=0
+    local id mode decoration action last_id count=0
     local edits=()
     local last="/labwc_config/windowRules/windowRule[last()]"
     while read -r id mode _; do
@@ -47,6 +47,7 @@ apply_rules() {
                 -s "$last" -t attr -n serverDecoration -v "$decoration"
                 -s "$last" -t elem -n action -v ""
                 -s "$last/action" -t attr -n name -v "$action")
+        last_id="$id"
         count=$((count + 1))
     done < "$RULES"
     [ "$count" -gt 0 ] || return 0
@@ -61,15 +62,30 @@ apply_rules() {
         sleep 1
     done
     [ -n "$xml" ] || { echo "$(date): xmlstarlet is missing, labwc config unchanged" >> "$LOG"; return 0; }
-    if "$xml" ed -L "${edits[@]}" "$LABWC_RC"; then
-        echo "$(date): applied $count window rules" >> "$LOG"
-    else
-        echo "$(date): xmlstarlet failed, labwc config unchanged" >> "$LOG"
-        return 0
-    fi
-    # Reload labwc if it is already running (otherwise it reads them at start)
-    local pid
-    pid=$(pgrep -o -x labwc) && LABWC_PID="$pid" labwc --reconfigure >/dev/null 2>&1
+
+    # At boot, Batocera's display setup reads and rewrites the same file until
+    # it starts EmulationStation. Editing it meanwhile loses one side's changes.
+    for _ in $(seq 30); do
+        pidof emulationstation >/dev/null && break
+        sleep 1
+    done
+
+    local try pid
+    for try in 1 2 3; do
+        if ! "$xml" ed -L "${edits[@]}" "$LABWC_RC"; then
+            echo "$(date): xmlstarlet failed, labwc config unchanged" >> "$LOG"
+            return 0
+        fi
+        # Reload labwc if it is already running (otherwise it reads them at start)
+        pid=$(pgrep -o -x labwc) && LABWC_PID="$pid" labwc --reconfigure >/dev/null 2>&1
+        # Make sure nothing else wrote the file at the same moment
+        sleep 3
+        if grep -qF "identifier=\"$last_id\"" "$LABWC_RC"; then
+            echo "$(date): applied $count window rules" >> "$LOG"
+            return 0
+        fi
+    done
+    echo "$(date): the window rules were overwritten, labwc config unchanged" >> "$LOG"
     return 0
 }
 
