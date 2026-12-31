@@ -179,5 +179,7 @@
   "theme_purple": "Lila",
   "theme_yellow": "Gelb",
   "theme_gray": "Grau",
-  "theme_white": "Weiß"
+  "theme_white": "Weiß",
+  "stop_job_title": "Abbrechen?",
+  "stop_job_message": "Der Vorgang läuft noch. Wenn du ihn jetzt abbrichst, bleibt er möglicherweise unvollständig."
 }

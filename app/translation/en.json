@@ -181,5 +181,7 @@
   "theme_purple": "Purple",
   "theme_yellow": "Yellow",
   "theme_gray": "Gray",
-  "theme_white": "White"
+  "theme_white": "White",
+  "stop_job_title": "Stop it?",
+  "stop_job_message": "It is still running. Stopping now can leave it half done."
 }

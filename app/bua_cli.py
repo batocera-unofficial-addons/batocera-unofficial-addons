@@ -264,7 +264,7 @@ def remove_all(apps: list, ignore_warning: bool) -> int:
         return 0
 
     if not ignore_warning:
-        print("This removes every installed app:")
+        print("This removes every installed app, with its settings and saves:")
         for app in chosen:
             print(f"  {app['name']}")
         if not confirm("Remove them all?", False):
@@ -289,7 +289,7 @@ def cmd_update(args) -> int:
 
 def cmd_uninstall(args) -> int:
     # Every app's and BUA's own warnings are answered yes; this is the only question.
-    if not confirm("This removes every installed app and BUA itself. Continue?", args.ignore_warning):
+    if not confirm("This removes every installed app, with its settings and saves, and BUA itself. Continue?", args.ignore_warning):
         print("Nothing was removed.")
         return 1
 

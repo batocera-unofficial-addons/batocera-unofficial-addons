@@ -176,5 +176,7 @@
   "theme_purple": "Viola",
   "theme_yellow": "Giallo",
   "theme_gray": "Grigio",
-  "theme_white": "Bianco"
+  "theme_white": "Bianco",
+  "stop_job_title": "Interrompere?",
+  "stop_job_message": "L'operazione è ancora in corso. Interromperla ora può lasciarla incompleta."
 }

@@ -374,6 +374,8 @@ def t(key: str) -> str:
 
 # English for keys newer than the translation files on GitHub
 BUILTIN_STRINGS: Dict[str, str] = {
+    "stop_job_title": "Stop it?",
+    "stop_job_message": "It is still running. Stopping now can leave it half done.",
     "updater_cannot_check": "Can't check for updates right now ({error}). Check the internet connection and try again.",
     "theme": "Theme",
     "theme_desc": "Change BUA's color palette",
@@ -5133,7 +5135,7 @@ class RunListScreen(BaseScreen):
                 "if [ -n \"$dtype\" ]; then "
                 "  echo '[BUA] Detected dtype:' \"$dtype\" 'title:' \"$title\" >&9; "
                 "  echo '[BUA] Menu items:' \"$menu_items\" >&9; "
-                "  local resp_file=\"/tmp/bua_dialog_$$.resp\"; rm -f \"$resp_file\"; "
+                "  local resp_file=\"/tmp/bua_dialog_$$_$RANDOM$RANDOM.resp\"; rm -f \"$resp_file\"; "
                 "  if command -v base64 >/dev/null 2>&1; then "
                 "    t_b64=$(printf %s \"$title\" | base64 -w0 2>/dev/null || printf %s \"$title\" | base64); "
                 "    m_b64=$(printf %s \"$text\" | base64 -w0 2>/dev/null || printf %s \"$text\" | base64); "
@@ -5147,7 +5149,9 @@ class RunListScreen(BaseScreen):
                 "    echo '[BUA] Infobox - continuing immediately' >&9; "
                 "    echo 0 > \"$resp_file\"; sleep 0.05; rm -f \"$resp_file\"; return 0; "
                 "  fi; "
-                "  while [ ! -f \"$resp_file\" ]; do sleep 0.1; done; "
+                # If BUA is gone nobody can answer: count it as closed, No or Cancel
+                f"  while [ ! -f \"$resp_file\" ]; do [ -d /proc/{os.getpid()} ] || break; sleep 0.1; done; "
+                "  if [ ! -f \"$resp_file\" ]; then [ \"$dtype\" = \"msgbox\" ]; return; fi; "
                 "  local result=$(cat \"$resp_file\"); rm -f \"$resp_file\"; "
                 "  if [ \"$dtype\" = \"yesno\" ]; then "
                 "    if [ \"$result\" = \"0\" ]; then return 0; else return 1; fi; "
@@ -5302,18 +5306,33 @@ export -f desktop
             run_hooks("job_finished", self.jobs[self.current][0], False)
         pop_screen()
 
+    def ask_cancel(self):
+        """B/Back: leave, asking first while a job is still running."""
+        if not self.started or self.all_finished:
+            self.cancel()
+            return
+
+        def stop():
+            # It may have ended while the question was open
+            if not self.all_finished and not self.runner.done:
+                self.cancel()
+
+        push_screen(ConfirmDialog(t("stop_job_title"),
+                                  [job_label(self.jobs[self.current][0]), "", t("stop_job_message")],
+                                  stop, lambda: None))
+
     def handle(self, events):
         for e in events:
             if e.type == pygame.QUIT:
                 clean_exit(0)
             if e.type == pygame.KEYDOWN:
                 if e.key == pygame.K_ESCAPE:
-                    self.cancel(); return
+                    self.ask_cancel(); return
                 if e.key == pygame.K_x:  # X to toggle log view
                     self.show_log = not self.show_log
             if e.type == pygame.JOYBUTTONDOWN:
                 if e.button in (BTN_B, BTN_BACK):  # B/Back
-                    self.cancel(); return
+                    self.ask_cancel(); return
                 if e.button in (BTN_A, BTN_START):  # A/Start to continue
                     if self.all_finished:
                         pop_screen(); return
@@ -5359,7 +5378,12 @@ export -f desktop
             text = self.runner.last_dialog_text or ""
             resp_file = self.runner.last_dialog_resp_file
 
+            # An infobox's script doesn't wait for an answer
+            wants_answer = self.runner.last_dialog_type == "msgbox"
+
             def on_close_msgbox():
+                if not wants_answer:
+                    return
                 # Write "0" to response file when user closes msgbox
                 try:
                     with open(resp_file, "w") as f:
@@ -7204,7 +7228,23 @@ def setup_custom_service_handler():
     except Exception as e:
         print(f"[BUA] Could not setup custom_service_handler: {e}")
 
+def ensure_usercustomize():
+    """Install BUA's Python hook for add-on generators when it is missing, such
+    as after a Batocera update that brings a new Python version."""
+    usercustomize_path = f"/userdata/system/.local/lib/python{sys.version_info.major}.{sys.version_info.minor}/site-packages/usercustomize.py"
+    if not os.path.exists(usercustomize_path):
+        try:
+            os.makedirs(os.path.dirname(usercustomize_path), exist_ok=True)
+            subprocess.run(
+                ["curl", "-fLs", "-o", usercustomize_path,
+                 "https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/main/app/usercustomize.py"],
+                check=False
+            )
+        except Exception as e:
+            print(f"[BUA] Failed to install usercustomize.py: {e}")
+
 def live_update():
+    ensure_usercustomize()
     symlink_manager_path = "/userdata/system/services/symlink_manager"
     update_tag = "# Updated 11/12/25"
 
@@ -7227,18 +7267,6 @@ def live_update():
     except Exception as e:
         print(f"[BUA] Failed to reinstall BUA from install.batoaddons.app: {e}")
 
-    # Ensure usercustomize.py is present (BUA Python hook for add-on generators)
-    usercustomize_path = f"/userdata/system/.local/lib/python{sys.version_info.major}.{sys.version_info.minor}/site-packages/usercustomize.py"
-    if not os.path.exists(usercustomize_path):
-        try:
-            os.makedirs(os.path.dirname(usercustomize_path), exist_ok=True)
-            subprocess.run(
-                ["curl", "-fLs", "-o", usercustomize_path,
-                 "https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/main/app/usercustomize.py"],
-                check=False
-            )
-        except Exception as e:
-            print(f"[BUA] Failed to install usercustomize.py: {e}")
 def check_symlink_manager_and_warn():
     symlink_manager_path = "/userdata/system/services/symlink_manager"
 
@@ -7488,32 +7516,50 @@ def _remove_old_updater_package():
             print(f"[BUA] Could not remove {path}: {exc}")
 
 
+def _download_updater_files() -> Dict[str, bytes]:
+    """Every file app/updater/files.json lists. Downloaded side by side: one
+    after another they took 7-10 s, and BUA's start waited for them."""
+    from concurrent.futures import ThreadPoolExecutor
+    listing = json.loads(_updater_fetch("files.json").decode("utf-8"))
+    files = listing.get("files") if isinstance(listing, dict) else None
+    if not isinstance(files, list) or "bua_updater_overlay.py" not in files:
+        raise ValueError("app/updater/files.json lists no updater")
+    names = [str(relative) for relative in files]
+    with ThreadPoolExecutor(max_workers=min(8, len(names))) as pool:
+        return dict(zip(names, pool.map(_updater_fetch, names)))
+
+
+UPDATER_PREFETCH = None  # the download started before the splash, if any
+
+
+def prefetch_updater_package():
+    """Start downloading the Updater while the splash plays, so the screen
+    doesn't stay black meanwhile. load_updater_package waits for it."""
+    global UPDATER_PREFETCH
+    from concurrent.futures import ThreadPoolExecutor
+    pool = ThreadPoolExecutor(max_workers=1)
+    UPDATER_PREFETCH = pool.submit(_download_updater_files)
+    pool.shutdown(wait=False)
+
+
 def load_updater_package() -> bool:
     """Download the Updater from main (app/updater/files.json) and load it.
     If that fails, everything it changed is put back and UPDATER_LOAD_ERROR
     says why; the Updater menu then tries again. Standard library functions
     it replaces (PROTECTED_STDLIB) are put back either way."""
-    global UPDATER_DIR, UPDATER_LOADED, UPDATER_LOAD_ERROR
+    global UPDATER_DIR, UPDATER_LOADED, UPDATER_LOAD_ERROR, UPDATER_PREFETCH
     if UPDATER_LOADED:
         return True
     import tempfile
+    prefetch, UPDATER_PREFETCH = UPDATER_PREFETCH, None  # a retry downloads again
     saved = dict(globals())
     saved_hooks = {k: list(v) for k, v in BUA_HOOKS.items()}
     work = tempfile.mkdtemp(prefix="bua-updater-")
     try:
-        listing = json.loads(_updater_fetch("files.json").decode("utf-8"))
-        files = listing.get("files") if isinstance(listing, dict) else None
-        if not isinstance(files, list) or "bua_updater_overlay.py" not in files:
-            raise ValueError("app/updater/files.json lists no updater")
-        # Downloaded side by side: one after another they took 7-10 s,
-        # and BUA's start waited for them. The Updater itself is still
-        # loaded here, before BUA starts, so its hooks are in place for
-        # every install.
-        from concurrent.futures import ThreadPoolExecutor
-        names = [str(relative) for relative in files]
-        with ThreadPoolExecutor(max_workers=min(8, len(names))) as pool:
-            for relative, data in zip(names, pool.map(_updater_fetch, names)):
-                _updater_write(work, relative, data)
+        # Loaded here, before BUA's menu starts, so its hooks are in place for
+        # every install
+        for relative, data in (prefetch.result() if prefetch else _download_updater_files()).items():
+            _updater_write(work, relative, data)
         with open(os.path.join(work, "bua_updater_overlay.py"), encoding="utf-8") as fh:
             code = compile(fh.read(), f"{UPDATER_BASE_URL}/bua_updater_overlay.py", "exec")
         UPDATER_DIR = work
@@ -7541,9 +7587,10 @@ if __name__ == "__main__":
     try:
         # Run live update block before anything else
         live_update_block()
-        load_updater_package()
+        prefetch_updater_package()
 
         play_splash_and_load()
+        load_updater_package()
         main()
     except KeyboardInterrupt:
         pass

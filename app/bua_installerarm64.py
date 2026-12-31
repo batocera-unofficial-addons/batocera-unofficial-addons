@@ -4745,7 +4745,7 @@ class RunListScreen(BaseScreen):
                 "if [ -n \"$dtype\" ]; then "
                 "  echo '[BUA] Detected dtype:' \"$dtype\" 'title:' \"$title\" >&2; "
                 "  echo '[BUA] Menu items:' \"$menu_items\" >&2; "
-                "  local resp_file=\"/tmp/bua_dialog_$$.resp\"; rm -f \"$resp_file\"; "
+                "  local resp_file=\"/tmp/bua_dialog_$$_$RANDOM$RANDOM.resp\"; rm -f \"$resp_file\"; "
                 "  if command -v base64 >/dev/null 2>&1; then "
                 "    t_b64=$(printf %s \"$title\" | base64 -w0 2>/dev/null || printf %s \"$title\" | base64); "
                 "    m_b64=$(printf %s \"$text\" | base64 -w0 2>/dev/null || printf %s \"$text\" | base64); "
@@ -4759,7 +4759,9 @@ class RunListScreen(BaseScreen):
                 "    echo '[BUA] Infobox - continuing immediately' >&2; "
                 "    echo 0 > \"$resp_file\"; sleep 0.05; rm -f \"$resp_file\"; return 0; "
                 "  fi; "
-                "  while [ ! -f \"$resp_file\" ]; do sleep 0.1; done; "
+                # If BUA is gone nobody can answer: count it as closed, No or Cancel
+                f"  while [ ! -f \"$resp_file\" ]; do [ -d /proc/{os.getpid()} ] || break; sleep 0.1; done; "
+                "  if [ ! -f \"$resp_file\" ]; then [ \"$dtype\" = \"msgbox\" ]; return; fi; "
                 "  local result=$(cat \"$resp_file\"); rm -f \"$resp_file\"; "
                 "  if [ \"$dtype\" = \"yesno\" ]; then "
                 "    if [ \"$result\" = \"0\" ]; then return 0; else return 1; fi; "
@@ -4969,7 +4971,12 @@ export -f desktop
             text = self.runner.last_dialog_text or ""
             resp_file = self.runner.last_dialog_resp_file
 
+            # An infobox's script doesn't wait for an answer
+            wants_answer = self.runner.last_dialog_type == "msgbox"
+
             def on_close_msgbox():
+                if not wants_answer:
+                    return
                 # Write "0" to response file when user closes msgbox
                 try:
                     with open(resp_file, "w") as f:

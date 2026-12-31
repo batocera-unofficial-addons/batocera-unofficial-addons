@@ -180,5 +180,7 @@
   "theme_purple": "Violet",
   "theme_yellow": "Jaune",
   "theme_gray": "Gris",
-  "theme_white": "Blanc"
+  "theme_white": "Blanc",
+  "stop_job_title": "Arrêter ?",
+  "stop_job_message": "L'opération est encore en cours. L'arrêter maintenant peut la laisser incomplète."
 }

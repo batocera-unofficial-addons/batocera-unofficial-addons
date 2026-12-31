@@ -181,5 +181,7 @@
   "theme_purple": "Fioletowy",
   "theme_yellow": "Żółty",
   "theme_gray": "Szary",
-  "theme_white": "Biały"
+  "theme_white": "Biały",
+  "stop_job_title": "Zatrzymać?",
+  "stop_job_message": "Operacja nadal trwa. Zatrzymanie jej teraz może pozostawić ją niedokończoną."
 }
