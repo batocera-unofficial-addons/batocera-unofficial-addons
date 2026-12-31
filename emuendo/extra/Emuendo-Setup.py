@@ -62,7 +62,7 @@ CA_PEM = """"""
 # Emuendo Ryujinx build in BUA_ADDON and adds "Emuendo: NetPlay" to the Switch emulators, and
 # emuendo_launch.py (next to this file) points it at the server while a game runs. It gets the server's
 # certificate and home addresses from the server as data (/emuendo/client-config), never code.
-BUA_EDITION = True  # Emuendo 0.22.1, BUA edition
+BUA_EDITION = True  # Emuendo 0.22.2, BUA edition
 BUA_ADDON = "/userdata/system/add-ons/emuendo"
 BUA_HOME = "/userdata/system/configs/emuendo/Ryujinx"  # Emuendo's own Ryujinx settings
 OVERRIDE_NAME = "nextendo_server_override.json"
@@ -700,6 +700,12 @@ def bua_test(L):
         L.stop_helper(helper)
 
 
+def player_name():
+    """The name to greet the player by: their username, else (setups from before usernames)
+    their invite's name."""
+    return _store_read().get("username") or PLAYER
+
+
 def bua_set_up():
     say("\nStep 1/6  Checking the Emuendo Ryujinx build")
     L = bua_launch()
@@ -718,7 +724,7 @@ def bua_set_up():
     bua_pick_games()
     say("\nStep 6/6  Testing the connection")
     bua_test(L)
-    say("\nAll set, %s. Start Mario Kart 8 Deluxe, Smash or Splatoon 2 with the Emuendo emulator and go online." % PLAYER)
+    say("\nAll set, %s. Start Mario Kart 8 Deluxe, Smash or Splatoon 2 with the Emuendo emulator and go online." % player_name())
 
 
 def bua_check_and_fix():
