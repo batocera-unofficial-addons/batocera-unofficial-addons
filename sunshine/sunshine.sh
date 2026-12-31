@@ -73,6 +73,10 @@ fi
 # Environment setup
 export $(cat /proc/1/environ | tr '\0' '\n')
 export DISPLAY=:0.0
+# Since Batocera 44, X only lets in clients that have its cookie. ES gets it
+# from here; init's environment, copied above, does not have it. Harmless on
+# older versions, where the file does not exist and X lets everyone in.
+export XAUTHORITY=/var/lib/.Xauthority
 export HOME=/userdata/system/add-ons/sunshine
 # Never set at boot; kept unset in case init's environment ever has it
 unset WAYLAND_DISPLAY
@@ -219,6 +223,14 @@ case "$1" in
             : > "${log_file}"
             # Run Sunshine under a small supervisor so a crash does not leave it dead
             (
+                # Wait until EmulationStation is up (X running, resolution set) before
+                # Sunshine touches the display: started during X startup on NVIDIA it
+                # wedged X and EmulationStation never came up. Give up after 90 s.
+                for _ in $(seq 90); do
+                    pgrep -f "^emulationstation " > /dev/null && break
+                    sleep 1
+                done
+                sleep 5
                 crashes=0
                 while true; do
                     started=$(date +%s)
