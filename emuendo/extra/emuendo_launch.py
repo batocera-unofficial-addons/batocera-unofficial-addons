@@ -26,8 +26,8 @@ Used by:
   Emuendo-Setup.py    (Ports > Emuendo) the invite, Emuendo's settings and the connection test.
 
 Nothing here downloads or runs code. The server is only asked about the invite (by the setup and the
-helper), for the games' BCAT data (files the games read, never run here), and carries the game's own
-network traffic.
+helper), for the player's account (a player id and token, see ACCOUNT) and the games' BCAT data (files
+the games read, never run here), and carries the game's own network traffic.
 """
 import importlib.util
 import json
@@ -75,12 +75,20 @@ ES_NAME, ES_CORE = "Emuendo", "NetPlay"   # shown in ES as "Emuendo: NetPlay"
 
 HOSTS = "/etc/hosts"
 HOSTS_MARK = "# emuendo"
-HOST_NAMES = "nat.nextendo.network nex.nextendo.network"
+HOST_NAMES = "nat.nextendo.network nex.nextendo.network nextendo.network"   # the last: its web API
 NAT_IP = "127.0.0.1"   # NAT check 2 is answered on this machine by the local helper
 SYSTEM_CA = "/etc/ssl/certs/ca-certificates.crt"
 MAX_MAP_COUNT = "/proc/sys/vm/max_map_count"
 MAP_COUNT_NEEDED = 524288   # below it this build stops before the game with a warning
 HELPER_WAIT = 10
+
+# The player's account on the server (pid and token, from /emuendo/account): with it this build counts
+# the player as signed in to its network, which it only does when it is pointed at the server the way it
+# was pointed at Nextendo (NEXTENDO_SERVER_IP / NEXTENDO_NAT_IP, its web API through /etc/hosts) instead
+# of its private-server setting. Then it gives games the account's country (Smash needs it online).
+ACCOUNT = f"{ADDON}/account.json"                    # the last account the server gave (for offline starts)
+ACCOUNT_NAME = "nextendo_account.txt"
+ACCOUNT_STORE = f"{HOME}/nextendo_accounts"          # the build's list of accounts (<pid>.txt)
 
 # BCAT: what Nintendo's servers sent each game (Splatoon 2's stage schedule and Salmon Run data, Smash's
 # event data). The games need it to go online.
@@ -520,6 +528,97 @@ def _tls_ok(ip, ca, timeout):
         return False
 
 
+# --- the account (see ACCOUNT) -------------------------------------------------
+
+def fetch_account(server, inv, ca, timeout=6):
+    """The player's account from the server, or None (a server from before accounts, or not reachable:
+    then the last one it gave, if any)."""
+    saved = read_json(ACCOUNT) or {}
+    try:
+        import urllib.request
+        req = urllib.request.Request(f"https://{server}/emuendo/account",
+                                     headers={"X-Emuendo-Invite": inv["code"], "User-Agent": "emuendo-launcher"})
+        with urllib.request.urlopen(req, context=_ssl_context(ca), timeout=timeout) as r:
+            data = json.loads(r.read().decode())
+    except Exception as e:   # old server (404), offline, certificate: the saved one
+        code = getattr(e, "code", None)
+        if code in (403, 404):
+            if code == 404:
+                log("the server has no accounts yet (update it): online with its private-server setting")
+            if os.path.exists(ACCOUNT):
+                os.remove(ACCOUNT)
+            return None
+        if saved.get("pid"):
+            log(f"could not ask the server for the account ({e}): using the saved one")
+        return saved if saved.get("pid") else None
+    if not data.get("ok") or not str(data.get("pid", "")).isdigit() or not re.fullmatch(r"[0-9a-f]{16,128}", str(data.get("token", ""))):
+        return None
+    acct = {"pid": int(data["pid"]), "token": data["token"], "username": str(data.get("username") or ""),
+            "country": str(data.get("country") or "")}
+    if acct != saved:
+        write_json(ACCOUNT, acct, private=True)
+    return acct
+
+
+def _profile_user_id():
+    """The Ryujinx user the player plays as (system/Profiles.json, last opened)."""
+    data = read_json(f"{HOME}/system/Profiles.json") or {}
+    last = str(data.get("last_opened") or data.get("LastOpened") or "")
+    if last:
+        return last
+    profiles = data.get("profiles") or data.get("Profiles") or []
+    return str(profiles[0].get("user_id") or profiles[0].get("UserId") or "") if len(profiles) == 1 else ""
+
+
+def account_file():
+    """Where this build keeps the signed-in account: system/nextendo/ once it organized its files
+    (text-layout-v1.json), else its folder itself."""
+    organized = f"{HOME}/system/nextendo"
+    return f"{organized}/{ACCOUNT_NAME}" if os.path.exists(f"{organized}/text-layout-v1.json") else f"{HOME}/{ACCOUNT_NAME}"
+
+
+def _write_private(path, text):
+    try:
+        with open(path, encoding="utf-8") as f:
+            if f.read() == text:
+                return False
+    except OSError:
+        pass
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, path)
+    return True
+
+
+def write_account(acct):
+    """The account as this build writes it when a player signs in (plain text on Linux)."""
+    name = re.sub(r"[\r\n=]", "", acct.get("username") or (read_json(INVITE) or {}).get("username") or "")
+    text = (f"pid={acct['pid']}\nusername={name}\nfriend_code=\nnex_token={acct['token']}\n"
+            f"profile_user_id={_profile_user_id()}\nmii_data=\nis_guest=0\n")
+    changed = _write_private(account_file(), text)
+    changed = _write_private(f"{ACCOUNT_STORE}/{acct['pid']}.txt", text) or changed
+    # an account the server gave before for the same Ryujinx user (a new invite code): this build would
+    # pick the first one for that user, so the old one goes
+    me = _profile_user_id().lower()
+    try:
+        for f in os.listdir(ACCOUNT_STORE):
+            path = f"{ACCOUNT_STORE}/{f}"
+            if not (f.endswith(".txt") and f[:-4].isdigit()) or f == f"{acct['pid']}.txt" or os.path.getsize(path) > 4096:
+                continue
+            with open(path, encoding="utf-8") as g:
+                fields = dict(line.split("=", 1) for line in g.read().splitlines() if "=" in line)
+            if me and fields.get("profile_user_id", "").lower() == me:
+                os.remove(path)
+    except (OSError, ValueError):
+        pass
+    if changed:
+        log(f"signed in to the server as {name or acct['pid']}"
+            + (f" (country {acct['country']})" if acct.get("country") else " (no country chosen yet: Ports > Emuendo)"))
+
+
 def pick_server(inv):
     """(the server for the helper, the address the game uses). On the host's own home network, the
     server's home addresses; everywhere else its public name."""
@@ -715,7 +814,14 @@ def _play(command):
         env["SSL_CERT_FILE"] = _ca_bundle(ca)
     helper = []
     try:
-        write_override(ip)
+        acct = fetch_account(server, inv, ca)
+        if acct:
+            # pointed at the server the way it was at Nextendo: signed in, with the account's country
+            write_override(None)
+            write_account(acct)
+            env.update({"NEXTENDO_SERVER_IP": ip, "NEXTENDO_NAT_IP": NAT_IP})
+        else:
+            write_override(ip)
         set_hosts(ip)
         log(f"online with the Emuendo server at {ip}")
         start_helper(helper_settings(server, ip, inv["code"], ca), started=helper)
