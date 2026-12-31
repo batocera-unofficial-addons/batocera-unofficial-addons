@@ -34,7 +34,8 @@ mkdir -p "${LOGS_DIR}"
 
 # Download AppImage
 echo "Downloading ${APP_NAME} (${arch})..."
-if ! wget -q --show-progress -O "${APP_INSTALL_DIR}/JellyfinPlayer.AppImage" "${APPIMAGE_URL}"; then
+if ! { wget -q --show-progress -O "${APP_INSTALL_DIR}/JellyfinPlayer.AppImage.new" "${APPIMAGE_URL}" && mv -f "${APP_INSTALL_DIR}/JellyfinPlayer.AppImage.new" "${APP_INSTALL_DIR}/JellyfinPlayer.AppImage"; }; then
+    rm -f "${APP_INSTALL_DIR}/JellyfinPlayer.AppImage.new"
     dialog --title "$APP_NAME" --msgbox "Failed to download ${APP_NAME}. Exiting." 8 60
     exit 1
 fi

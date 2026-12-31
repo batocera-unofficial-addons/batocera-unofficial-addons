@@ -51,7 +51,11 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
-unzip -o "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.zip" -d "$ADDONS_DIR/${APP_NAME,,}/"
+if ! unzip -o "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.zip" -d "$ADDONS_DIR/${APP_NAME,,}/"; then
+    rm -f "${ADDONS_DIR:?}/${APP_NAME,,}/${APP_NAME,,}.zip"
+    dialog --title "$APP_NAME" --msgbox "Failed to unpack $APP_NAME." 8 60
+    exit 1
+fi
 chmod a+x "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME}"
 rm "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.zip"
 echo "$APP_NAME downloaded, extracted, and marked as executable."

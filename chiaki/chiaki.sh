@@ -34,7 +34,8 @@ ICON_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addo
 INSTALL_DIR="/userdata/system/add-ons/chiaki"
 # Step 3: Download the AppImage
 echo "Downloading Chiaki AppImage..."
-if ! wget -q --show-progress -O /userdata/system/add-ons/chiaki/Chiaki.AppImage "$appimage_url"; then
+if ! { wget -q --show-progress -O "/userdata/system/add-ons/chiaki/Chiaki.AppImage.new" "$appimage_url" && mv -f "/userdata/system/add-ons/chiaki/Chiaki.AppImage.new" "/userdata/system/add-ons/chiaki/Chiaki.AppImage"; }; then
+    rm -f "/userdata/system/add-ons/chiaki/Chiaki.AppImage.new"
     dialog --title "Chiaki" --msgbox "Failed to download Chiaki AppImage. Exiting." 8 60
     exit 1
 fi

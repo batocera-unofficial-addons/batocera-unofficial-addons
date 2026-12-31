@@ -10,9 +10,10 @@ fi
 # Step 2: Download the AppImage
 echo "Downloading Moonlight AppImage from $latest_release_url..."
 mkdir -p /userdata/system/add-ons/moonlight
-wget -q -O /userdata/system/add-ons/moonlight/moonlight.AppImage "$latest_release_url"
+wget -q -O "/userdata/system/add-ons/moonlight/moonlight.AppImage.new" "$latest_release_url" && mv -f "/userdata/system/add-ons/moonlight/moonlight.AppImage.new" "/userdata/system/add-ons/moonlight/moonlight.AppImage"
 
 if [ $? -ne 0 ]; then
+    rm -f "/userdata/system/add-ons/moonlight/moonlight.AppImage.new"
     dialog --title "Moonlight" --msgbox "Failed to download the Moonlight AppImage." 8 60
     exit 1
 fi

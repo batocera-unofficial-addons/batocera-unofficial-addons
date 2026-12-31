@@ -20,8 +20,11 @@ mkdir -p "$extradir"
 # Download and install the app
 cd "$extradir"
 echo "Downloading $APPNAME..."
-curl --progress-bar -O "$APPLINK"
-unzip -oq 7zip.zip -d "$appdir"
+if ! curl --progress-bar -fL -O "$APPLINK" || ! unzip -oq 7zip.zip -d "$appdir"; then
+    rm -f 7zip.zip
+    dialog --title "$APPNAME" --msgbox "Failed to download or unpack $APPNAME." 8 60
+    exit 1
+fi
 curl --progress-bar -L -o "icon.png" "$ICON"
 
 # Create Desktop Shortcut

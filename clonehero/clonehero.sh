@@ -27,8 +27,12 @@ rm -rf "$APPDIR/*"
 TEMP_DIR="/tmp/${APPNAME,,}_download"
 mkdir -p "$TEMP_DIR"
 cd "$TEMP_DIR"
-wget -q --show-progress -O "clonehero.tar" "$APPLINK"
-tar $TARFLAGS "clonehero.tar" -C "$APPDIR" --strip-components=1
+if ! wget -q --show-progress -O "clonehero.tar" "$APPLINK" \
+    || ! tar $TARFLAGS "clonehero.tar" -C "$APPDIR" --strip-components=1; then
+    rm -rf "${TEMP_DIR:?}"
+    dialog --title "Clone Hero" --msgbox "Failed to download or unpack Clone Hero." 8 60
+    exit 1
+fi
 chmod +x "$APPDIR/${APPNAME,,}" 2>/dev/null || chmod +x "$APPDIR/CloneHero" 2>/dev/null
 rm -rf "$TEMP_DIR"
 

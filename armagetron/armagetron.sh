@@ -7,9 +7,10 @@ keys_url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addo
 
 # Step 2: Download the AppImage
 mkdir -p /userdata/system/add-ons/armagetron
-wget -q -O /userdata/system/add-ons/armagetron/ArmagetronAdvanced.AppImage "$appimage_url"
+wget -q -O "/userdata/system/add-ons/armagetron/ArmagetronAdvanced.AppImage.new" "$appimage_url" && mv -f "/userdata/system/add-ons/armagetron/ArmagetronAdvanced.AppImage.new" "/userdata/system/add-ons/armagetron/ArmagetronAdvanced.AppImage"
 
 if [ $? -ne 0 ]; then
+    rm -f "/userdata/system/add-ons/armagetron/ArmagetronAdvanced.AppImage.new"
     dialog --title "Armagetron" --msgbox "Failed to download the Armagetron Advanced AppImage." 8 60
     exit 1
 fi

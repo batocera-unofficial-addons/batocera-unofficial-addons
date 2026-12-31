@@ -34,7 +34,7 @@ cd /userdata/system/add-ons/$APPNAME/extra/downloads
 
 if [ "$arch" == "x86_64" ]; then
     for part in java.tar.bz2.partaa java.tar.bz2.partab; do
-        curl -s --progress-bar --remote-name --location \
+        curl -f --progress-bar --remote-name --location \
             "${REPO_URL}/extra/${part}" || { dialog --title "Java" --msgbox "Download failed! Exiting..." 8 60; exit 1; }
     done
 
@@ -61,7 +61,8 @@ fi
 
 # Extract Java Files (bin, lib, ... straight into /userdata/system/add-ons/java)
 if [ "$arch" == "x86_64" ]; then
-    tar -xjf java.tar.gz --strip-components=2 -C /userdata/system/add-ons/java
+    tar -xjf java.tar.gz --strip-components=2 -C /userdata/system/add-ons/java || { rm -f java.tar.gz java.tar.bz2.partaa java.tar.bz2.partab; dialog --title "Java" --msgbox "Extracting Java failed! Exiting..." 8 60; exit 1; }
+    rm -f java.tar.gz java.tar.bz2.partaa java.tar.bz2.partab
 else
     tar -xzf java-aarch64.tar.gz --strip-components=1 -C /userdata/system/add-ons/java || { dialog --title "Java" --msgbox "Extracting Java failed! Exiting..." 8 60; exit 1; }
     rm -f java-aarch64.tar.gz
@@ -106,6 +107,13 @@ Name=$APPNAME
 EOF
 chmod +x $DESKTOP_ENTRY
 cp $DESKTOP_ENTRY /usr/share/applications/ 2>/dev/null
+
+# Puts the shortcut back at boot: /usr is reset at every start
+cat <<EOF > /userdata/system/add-ons/$APPNAME/extra/startup
+#!/bin/bash
+[ -f /usr/share/applications/$APPNAME.desktop ] || cp $DESKTOP_ENTRY /usr/share/applications/
+EOF
+chmod +x /userdata/system/add-ons/$APPNAME/extra/startup
 
 # Auto-run on Boot
 CUSTOM_SH=/userdata/system/custom.sh

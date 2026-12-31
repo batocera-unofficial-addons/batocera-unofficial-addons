@@ -19,9 +19,10 @@ fi
 # Step 2: Download the AppImage
 echo "Downloading Vesktop AppImage from $appimage_url..."
 mkdir -p /userdata/system/add-ons/vesktop
-wget -q --show-progress -O /userdata/system/add-ons/vesktop/Vesktop.AppImage "$appimage_url"
+wget -q --show-progress -O "/userdata/system/add-ons/vesktop/Vesktop.AppImage.new" "$appimage_url" && mv -f "/userdata/system/add-ons/vesktop/Vesktop.AppImage.new" "/userdata/system/add-ons/vesktop/Vesktop.AppImage"
 
 if [ $? -ne 0 ]; then
+    rm -f "/userdata/system/add-ons/vesktop/Vesktop.AppImage.new"
     dialog --title "Vesktop" --msgbox "Failed to download the Vesktop AppImage." 8 60
     exit 1
 fi

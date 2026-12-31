@@ -15,8 +15,9 @@ mkdir -p "$DEST_DIR"
 mkdir -p "$(dirname "$LOGO_PATH")"
 
 # Download the main .wsquashfs file
-wget -q --show-progress --no-check-certificate -O "$DEST_DIR/CMC+.wsquashfs" "$URL"
+wget -q --show-progress --no-check-certificate -O "$DEST_DIR/CMC+.wsquashfs.new" "$URL" && mv -f "$DEST_DIR/CMC+.wsquashfs.new" "$DEST_DIR/CMC+.wsquashfs"
 if [[ $? -ne 0 ]]; then
+  rm -f "$DEST_DIR/CMC+.wsquashfs.new"
   dialog --title "$APP_NAME" --msgbox "Error downloading $URL" 8 60
   exit 1
 fi

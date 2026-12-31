@@ -14,13 +14,17 @@ mkdir -p $TEMP_DIR
 
 # Faz o download do arquivo drl 
 echo "Fazendo download do arquivo winemanager.drl..."
-curl -L -o $DRL_FILE "https://github.com/DRLEdition19/batocera-unofficial-addons.add/raw/refs/heads/main/winemanager/extra/winemanager.zip"
+if ! curl -fL -o $DRL_FILE "https://github.com/DRLEdition19/batocera-unofficial-addons.add/raw/refs/heads/main/winemanager/extra/winemanager.zip" || ! unzip -tq $DRL_FILE; then
+    rm -rf /userdata/tmp/winemanager
+    dialog --title "Wine Manager" --msgbox "Failed to download Wine Manager." 8 60
+    exit 1
+fi
 
 # Extrai o arquivo drl com barra de progresso e altera permissões de cada arquivo extraído
 echo "Extraindo o arquivo drl e definindo permissões para cada arquivo..."
 unzip -o $DRL_FILE -d $TEMP_DIR | while IFS= read -r file; do
     if [ -f "$TEMP_DIR/$file" ]; then
-        chmod 777 "$TEMP_DIR/$file"
+        chmod a+x "$TEMP_DIR/$file"
     fi
 done
 

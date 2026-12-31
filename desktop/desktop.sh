@@ -35,7 +35,12 @@ if ! command -v docker >/dev/null 2>&1; then
     mkdir -p "$directory"
     cd "$directory"
 
-    wget -q --show-progress "$url" -O "$filename"
+    if ! wget -q --show-progress "$url" -O "$filename.new"; then
+        rm -f "${filename:?}.new"
+        dialog --title "Docker" --msgbox "Failed to download Docker." 8 60
+        exit 1
+    fi
+    mv -f "$filename.new" "$filename"
     chmod +x "$filename"
 
     custom_startup="/userdata/system/custom.sh"
@@ -153,7 +158,12 @@ case "$arch" in
     *) echo "Unsupported architecture: $arch. Exiting." && exit 1 ;;
 esac
 
-wget -q --show-progress -O "$bin_path" "$url"
+if ! wget -q --show-progress -O "$bin_path.new" "$url"; then
+    rm -f "${bin_path:?}.new"
+    dialog --title "Desktop" --msgbox "Failed to download the Desktop app." 8 60
+    exit 1
+fi
+mv -f "$bin_path.new" "$bin_path"
 chmod +x "$bin_path"
 
 # Step 7: Create launcher

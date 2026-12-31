@@ -69,9 +69,10 @@ if [ "$edition_choice" == "2" ] || [ "$edition_choice" == "3" ] || [ "$edition_c
 else
     echo "Downloading AppImage from $appimage_url..."
     mkdir -p "$app_dir"
-    wget -q --show-progress -O "$app_dir/Minecraft_Launcher.AppImage" "$appimage_url"
+    wget -q --show-progress -O "$app_dir/Minecraft_Launcher.AppImage.new" "$appimage_url" && mv -f "$app_dir/Minecraft_Launcher.AppImage.new" "$app_dir/Minecraft_Launcher.AppImage"
 
     if [ $? -ne 0 ]; then
+        rm -f "$app_dir/Minecraft_Launcher.AppImage.new"
         dialog --title "Minecraft" --msgbox "Failed to download the AppImage. Exiting." 8 60
         exit 1
     fi

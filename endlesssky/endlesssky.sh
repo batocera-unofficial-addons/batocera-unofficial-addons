@@ -16,9 +16,10 @@ fi
 # Step 2: Download the AppImage
 echo "Downloading Endless Sky AppImage from $appimage_url..."
 mkdir -p /userdata/system/add-ons/endless-sky
-wget -q --show-progress -O /userdata/system/add-ons/endless-sky/EndlessSky.AppImage "$appimage_url"
+wget -q --show-progress -O "/userdata/system/add-ons/endless-sky/EndlessSky.AppImage.new" "$appimage_url" && mv -f "/userdata/system/add-ons/endless-sky/EndlessSky.AppImage.new" "/userdata/system/add-ons/endless-sky/EndlessSky.AppImage"
 
 if [ $? -ne 0 ]; then
+    rm -f "/userdata/system/add-ons/endless-sky/EndlessSky.AppImage.new"
     dialog --title "Endless Sky" --msgbox "Failed to download Endless Sky AppImage." 8 60
     exit 1
 fi

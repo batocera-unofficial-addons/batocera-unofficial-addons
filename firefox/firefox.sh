@@ -15,9 +15,10 @@ fi
 # Step 2: Download the AppImage
 echo "Downloading Firefox AppImage from $appimage_url..."
 mkdir -p /userdata/system/add-ons/firefox/extra
-wget -q --show-progress -O /userdata/system/add-ons/firefox/Firefox.AppImage "$appimage_url"
+wget -q --show-progress -O "/userdata/system/add-ons/firefox/Firefox.AppImage.new" "$appimage_url" && mv -f "/userdata/system/add-ons/firefox/Firefox.AppImage.new" "/userdata/system/add-ons/firefox/Firefox.AppImage"
 
 if [ $? -ne 0 ]; then
+    rm -f "/userdata/system/add-ons/firefox/Firefox.AppImage.new"
     dialog --title "Firefox" --msgbox "Failed to download Firefox AppImage." 8 60
     exit 1
 fi

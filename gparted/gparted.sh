@@ -41,7 +41,8 @@ case "$arch" in
 esac
 
 # Download the AppImage
-if ! wget -q --show-progress -O "$ADDONS_DIR/${APPNAME,,}/${APPNAME,,}.AppImage" "$appimage_url"; then
+if ! { wget -q --show-progress -O "$ADDONS_DIR/${APPNAME,,}/${APPNAME,,}.AppImage.new" "$appimage_url" && mv -f "$ADDONS_DIR/${APPNAME,,}/${APPNAME,,}.AppImage.new" "$ADDONS_DIR/${APPNAME,,}/${APPNAME,,}.AppImage"; }; then
+    rm -f "$ADDONS_DIR/${APPNAME,,}/${APPNAME,,}.AppImage.new"
     dialog --title "$APPNAME" --msgbox "Failed to download $APPNAME AppImage. Exiting." 8 60
     exit 1
 fi

@@ -35,8 +35,9 @@ mkdir -p "/userdata/roms/windows/images"
 
 # Download the main .wsquashfs file
 echo "Downloading $APP_NAME..."
-wget -q --show-progress -O "$DEST_DIR/$URL_SUFFIX" "$URL"
+wget -q --show-progress -O "$DEST_DIR/$URL_SUFFIX.new" "$URL" && mv -f "$DEST_DIR/$URL_SUFFIX.new" "$DEST_DIR/$URL_SUFFIX"
 if [[ $? -ne 0 ]]; then
+  rm -f "$DEST_DIR/$URL_SUFFIX.new"
   dialog --title "$APP_NAME" --msgbox "Error downloading $URL" 8 60
   exit 1
 fi

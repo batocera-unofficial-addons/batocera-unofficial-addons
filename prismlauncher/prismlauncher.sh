@@ -20,10 +20,8 @@ fi
 
 # Prepare directories
 echo "Setting up Prism Launcher..."
-# Replace only the program files: $DATA_DIR holds your instances, worlds,
-# accounts and settings and is kept on reinstall.
-rm -f "$INSTALL_DIR/prismlauncher.AppImage" "$INSTALL_DIR/launch.sh"
-rm -rf "$INSTALL_DIR/extra"
+# Only the program files are replaced, once the new version is complete:
+# $DATA_DIR holds your instances, worlds, accounts and settings.
 mkdir -p "$INSTALL_DIR/extra"
 mkdir -p "$DATA_DIR"
 mkdir -p "/userdata/system/configs/prismlauncher"
@@ -44,8 +42,9 @@ if [ -z "$APPIMAGE_URL" ]; then
 fi
 
 echo "Downloading Prism Launcher..."
-wget -q --show-progress -O "$INSTALL_DIR/prismlauncher.AppImage" "$APPIMAGE_URL"
+wget -q --show-progress -O "$INSTALL_DIR/prismlauncher.AppImage.new" "$APPIMAGE_URL" && mv -f "$INSTALL_DIR/prismlauncher.AppImage.new" "$INSTALL_DIR/prismlauncher.AppImage"
 if [ $? -ne 0 ] || [ ! -s "$INSTALL_DIR/prismlauncher.AppImage" ]; then
+    rm -f "$INSTALL_DIR/prismlauncher.AppImage.new"
     dialog --title "Prism Launcher" --msgbox "Download failed." 8 60
     exit 1
 fi

@@ -40,12 +40,17 @@ mkdir -p "$LOGS_DIR"
 echo "Downloading $APP_NAME for architecture $ARCH..."
 wget -q --show-progress -O "${TUX_DIR}/SuperTuxKart.tar.gz" "$ARCHIVE_URL"
 if [ $? -ne 0 ]; then
+    rm -f "${TUX_DIR:?}/SuperTuxKart.tar.gz"
     dialog --title "$APP_NAME" --msgbox "Failed to download $APP_NAME. Exiting." 8 60
     exit 1
 fi
 
 echo "Extracting $APP_NAME..."
-tar --strip-components=1 -xf "${TUX_DIR}/SuperTuxKart.tar.gz" -C "$TUX_DIR"
+if ! tar --strip-components=1 -xf "${TUX_DIR}/SuperTuxKart.tar.gz" -C "$TUX_DIR"; then
+    rm -f "${TUX_DIR:?}/SuperTuxKart.tar.gz"
+    dialog --title "$APP_NAME" --msgbox "Failed to unpack $APP_NAME. Exiting." 8 60
+    exit 1
+fi
 rm "${TUX_DIR}/SuperTuxKart.tar.gz"
 chmod -R a+x "$TUX_DIR"
 echo "$APP_NAME extracted to $TUX_DIR."
