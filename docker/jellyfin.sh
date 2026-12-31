@@ -24,12 +24,6 @@ find_available_port() {
     done
 }
 
-# Find available ports for each Jellyfin service
-PORT_UI=$(find_available_port 8096 "TCP")       # Web UI
-PORT_HTTPS=$(find_available_port 8920 "TCP")    # HTTPS
-PORT_DISCOVERY=$(find_available_port 7359 "UDP") # Discovery
-PORT_DLNA=$(find_available_port 1900 "UDP")     # DLNA
-
 # Check for Docker and install if missing
 if ! command -v docker &> /dev/null || ! docker info &> /dev/null; then
     dialog --title "Docker Required" --infobox "Docker is not installed or not running. Installing Docker..." 10 50
@@ -41,6 +35,24 @@ if ! command -v docker &> /dev/null || ! docker info &> /dev/null; then
         exit 1
     fi
 fi
+
+# Installed before: get the newest version first, then replace the container.
+# Jellyfin's settings and library are in $data_dir, not in the container.
+if docker container inspect jellyfin &> /dev/null; then
+    if ! docker pull lscr.io/linuxserver/jellyfin; then
+        dialog --title "${APPNAME}" --msgbox "Could not download the newest ${APPNAME}. The installed one was left as it is." 10 50
+        clear
+        exit 1
+    fi
+    docker stop jellyfin > /dev/null
+    docker rm jellyfin > /dev/null
+fi
+
+# Find available ports for each Jellyfin service
+PORT_UI=$(find_available_port 8096 "TCP")       # Web UI
+PORT_HTTPS=$(find_available_port 8920 "TCP")    # HTTPS
+PORT_DISCOVERY=$(find_available_port 7359 "UDP") # Discovery
+PORT_DLNA=$(find_available_port 1900 "UDP")     # DLNA
 
 # Create Jellyfin directory structure
 mkdir -p "$data_dir/config"
@@ -73,7 +85,7 @@ docker run -d \
   lscr.io/linuxserver/jellyfin
 
 # Final message
-if docker ps -q -f name=jellyfin &> /dev/null; then
+if [ -n "$(docker ps -q -f name=^jellyfin$)" ]; then
     MSG="${APPNAME} container has been started successfully!
 
 \n\nAccess Jellyfin at: http://<your-ip>:${PORT_UI}

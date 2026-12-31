@@ -24,10 +24,6 @@ find_available_port() {
     done
 }
 
-# Dynamically get available ports for Emby
-PORT_HTTP=$(find_available_port 8096 "TCP")
-PORT_HTTPS=$(find_available_port 8920 "TCP")
-
 # Check for Docker and install if missing
 if ! command -v docker &> /dev/null || ! docker info &> /dev/null; then
     dialog --title "Docker Required" --infobox "Docker is not installed or not running. Installing Docker..." 10 50
@@ -39,6 +35,22 @@ if ! command -v docker &> /dev/null || ! docker info &> /dev/null; then
         exit 1
     fi
 fi
+
+# Installed before: get the newest version first, then replace the container.
+# Emby's settings and library are in $data_dir, not in the container.
+if docker container inspect emby &> /dev/null; then
+    if ! docker pull lscr.io/linuxserver/emby:latest; then
+        dialog --title "${APPNAME}" --msgbox "Could not download the newest ${APPNAME}. The installed one was left as it is." 10 50
+        clear
+        exit 1
+    fi
+    docker stop emby > /dev/null
+    docker rm emby > /dev/null
+fi
+
+# Dynamically get available ports for Emby
+PORT_HTTP=$(find_available_port 8096 "TCP")
+PORT_HTTPS=$(find_available_port 8920 "TCP")
 
 # Create Emby directory structure
 mkdir -p "$data_dir/config"
@@ -69,7 +81,7 @@ docker run -d \
   lscr.io/linuxserver/emby:latest
 
 # Final message
-if docker ps -q -f name=emby &> /dev/null; then
+if [ -n "$(docker ps -q -f name=^emby$)" ]; then
     MSG="${APPNAME} container has been started successfully!
 
 \n\nAccess Emby at: http://<your-ip>:${PORT_HTTP}

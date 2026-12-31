@@ -12,7 +12,8 @@ is_port_in_use() {
 }
 
 # Check if port 8080 is in use
-if is_port_in_use 8080; then
+# (its own container may be the one using it)
+if ! docker container inspect casa &> /dev/null && is_port_in_use 8080; then
     dialog --title "Port Conflict" --msgbox "Port 8080 is already in use. Please ensure it is available before installing ${APPNAME}." 10 50
     clear
     exit 1
@@ -35,17 +36,23 @@ mkdir -p "$data_dir"
 
 # Start CasaOS Docker container
 dialog --title "Starting ${APPNAME}" --infobox "Launching ${APPNAME} using Docker..." 10 50
-docker run -d \
-  --name=casa \
-  -p 8080:8080 \
-  -v "$data_dir:/DATA" \
-  -v /var/run/docker.sock:/var/run/docker.sock \
-  --stop-timeout 60 \
-  dockurr/casa
+if docker container inspect casa &> /dev/null; then
+    # Already installed: start it again
+    docker start casa
+    NOTE="\n\n${APPNAME} was already installed, so its container was kept."
+else
+    docker run -d \
+      --name=casa \
+      -p 8080:8080 \
+      -v "$data_dir:/DATA" \
+      -v /var/run/docker.sock:/var/run/docker.sock \
+      --stop-timeout 60 \
+      dockurr/casa
+fi
 
 # Final message
-if docker ps -q -f name=casa &> /dev/null; then
-    MSG="${APPNAME} Docker container has been set up successfully.\n\nAccess it at: http://<your-ip>:8080\n\nData directory: $data_dir"
+if [ -n "$(docker ps -q -f name=^casa$)" ]; then
+    MSG="${APPNAME} Docker container has been set up successfully.\n\nAccess it at: http://<your-ip>:8080\n\nData directory: $data_dir${NOTE}"
 else
     MSG="Failed to start ${APPNAME} Docker container. Please check Docker logs for more information."
 fi
