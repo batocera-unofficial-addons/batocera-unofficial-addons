@@ -288,9 +288,9 @@
    "script_since": "2026-12-02T14:37:43Z",
    "sources": {
     "github ivan-hc/Chrome-appimage": {
-     "id": "47d3ada505953895",
+     "id": "cf94a55abeb8eb47",
      "label": "continuous",
-     "since": "2026-12-30T07:49:45Z"
+     "since": "2026-12-31T07:54:28Z"
     }
    }
   },
@@ -549,9 +549,9 @@
    "script_since": "2026-11-26T16:35:27Z",
    "sources": {
     "github srevinsaju/Firefox-AppImage@firefox-nightly": {
-     "id": "991e08f7bd0078dc",
+     "id": "07ee11bab6f33db5",
      "label": "firefox-nightly",
-     "since": "2026-12-31T00:29:02Z"
+     "since": "2026-12-31T12:16:34Z"
     }
    }
   },
@@ -1003,9 +1003,9 @@
    "script_since": "2026-12-28T04:36:34Z",
    "sources": {
     "github openarcadeloader/openarcadeloader": {
-     "id": "9b6f12b61a5aa743",
-     "label": "v0.53",
-     "since": "2026-12-30T18:45:49Z"
+     "id": "048b11ee53676ac9",
+     "label": "v0.55",
+     "since": "2026-12-31T12:55:59Z"
     }
    }
   },
