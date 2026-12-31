@@ -121,16 +121,65 @@ def invite():
 
 # --- Emuendo's Ryujinx settings ---------------------------------------------
 
-def _switch_config():
+class _Switch:
     """The Switch add-on's switch_config.py, pointed at Emuendo's folder: its Ryujinx setup (shared
-    saves and keys, controllers, the options chosen in ES) then goes into Emuendo's settings."""
-    spec = importlib.util.spec_from_file_location("switch_config", SWITCH_CONFIG)
-    sc = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(sc)
-    sc.RYUJINX_HOME = HOME
-    sc.RYUJINX_JSON = f"{HOME}/Config.json"
-    sc.STATE_FILE = f"{ADDON}/state-{{}}.json"
-    return sc
+    saves and keys, controllers, the options chosen in ES) then goes into Emuendo's settings. Its
+    record of what it wrote goes in Emuendo's folder too (STATE_FILE), never in the Switch add-on's.
+
+    Both versions of switch_config.py are handled: the one with a single Ryujinx (RYUJINX_HOME), and
+    the one with an object per emulator (Switch add-on with Eden Nightly, Citron, suyu, Ryujinx
+    Canary and Kenji-NX). For the latter, Emuendo is a Ryujinx named "ryujinx" (the same options
+    from ES and the same record name as that Ryujinx) with its own folder and that Ryujinx's saves."""
+
+    def __init__(self):
+        spec = importlib.util.spec_from_file_location("switch_config", SWITCH_CONFIG)
+        sc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sc)
+        sc.STATE_FILE = f"{ADDON}/state-{{}}.json"
+        self.sc = sc
+        self.emu = None
+        if hasattr(sc, "Ryujinx") and not hasattr(sc, "RYUJINX_HOME"):
+            emu = sc.Ryujinx("ryujinx", os.path.relpath(HOME, sc.CONFIGS), getattr(sc, "RYUJINX_OPTIONS", {}))
+            emu.bis = f"{sc.SAVES}/ryujinx/bis"   # the Switch add-on Ryujinx's saves, firmware and installed content
+            self.emu = emu
+        else:
+            sc.RYUJINX_HOME = HOME
+            sc.RYUJINX_JSON = f"{HOME}/Config.json"
+        self.json = f"{HOME}/Config.json"
+
+    def _call(self, name, *args):
+        fn = getattr(self.sc, name)
+        return fn(self.emu, *args) if self.emu is not None else fn(*args)
+
+    def prepare_ryujinx(self):
+        return self._call("prepare_ryujinx")
+
+    def ryujinx_load(self):
+        return self._call("ryujinx_load")
+
+    def ryujinx_defaults(self, conf, game=None):
+        if self.emu is not None:
+            return self.sc.ryujinx_defaults(conf, game)
+        return self.sc.ryujinx_defaults(conf)
+
+    def ryujinx_save(self, conf):
+        return self._call("ryujinx_save", conf)
+
+    def configure_ryujinx(self, config, controllers, game):
+        return self._call("configure_ryujinx", config, controllers, game)
+
+    def env(self):
+        return self.sc.env(self.emu if self.emu is not None else "ryujinx")
+
+    def players(self, controllers):
+        return self.sc.players(controllers)
+
+    def ryujinx_pad_id(self, guid, index):
+        return self.sc.ryujinx_pad_id(guid, index)
+
+
+def _switch_config():
+    return _Switch()
 
 
 def _copy_profiles():
@@ -377,7 +426,7 @@ def prepare():
     os.makedirs(HOME, exist_ok=True)
     sc.prepare_ryujinx()
     _copy_profiles()
-    if not os.path.exists(sc.RYUJINX_JSON):
+    if not os.path.exists(sc.json):
         conf = sc.ryujinx_load()   # the Switch add-on's settings template
         if conf is not None:
             sc.ryujinx_defaults(conf)
@@ -406,7 +455,7 @@ def configure(config, controllers, rom):
     os.makedirs(HOME, exist_ok=True)
     _copy_profiles()
     _apply_username()
-    if not os.path.exists(sc.RYUJINX_JSON):
+    if not os.path.exists(sc.json):
         prepare()
     _copy_controls()
     _share_updates_dlc()
@@ -415,7 +464,7 @@ def configure(config, controllers, rom):
     _follow_controllers(sc, controllers)
     _wanted()
     _skip_wizard()
-    env = dict(sc.env("ryujinx"), **extra)
+    env = dict(sc.env(), **extra)
     db = _nintendo_layout(controllers, env.get("SDL_GAMECONTROLLERCONFIG", ""), nintendo)
     if db:
         env["SDL_GAMECONTROLLERCONFIG"] = db
