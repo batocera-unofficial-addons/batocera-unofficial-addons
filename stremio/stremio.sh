@@ -105,16 +105,20 @@ add_stremio_to_ports_gamelist() {
         echo "<gameList />" > "${PORTS_GAMELIST}"
     fi
 
-    xmlstarlet ed --inplace \
-        -s "/gameList" -t elem -n game \
-        -s "/gameList/game[last()]" -t elem -n path -v "./${APPNAME,,}.sh" \
-        -s "/gameList/game[last()]" -t elem -n name -v "${APPNAME}" \
-        -s "/gameList/game[last()]" -t elem -n desc -v "Stremio" \
-        -s "/gameList/game[last()]" -t elem -n image -v "./images/${APPNAME,,}.png" \
-        -s "/gameList/game[last()]" -t elem -n rating -v "0" \
-        -s "/gameList/game[last()]" -t elem -n releasedate -v "19700101T010000" \
-        -s "/gameList/game[last()]" -t elem -n hidden -v "false" \
-        "${PORTS_GAMELIST}"
+    # Skip the entry on an update, so it isn't listed twice
+    [ -f "${PORTS_GAMELIST}" ] || printf '<?xml version="1.0"?>\n<gameList/>\n' > "${PORTS_GAMELIST}"
+    if ! grep -qF "./${APPNAME,,}.sh<" "${PORTS_GAMELIST}"; then
+        xmlstarlet ed --inplace \
+            -s "/gameList" -t elem -n game \
+            -s "/gameList/game[last()]" -t elem -n path -v "./${APPNAME,,}.sh" \
+            -s "/gameList/game[last()]" -t elem -n name -v "${APPNAME}" \
+            -s "/gameList/game[last()]" -t elem -n desc -v "Stremio" \
+            -s "/gameList/game[last()]" -t elem -n image -v "./images/${APPNAME,,}.png" \
+            -s "/gameList/game[last()]" -t elem -n rating -v "0" \
+            -s "/gameList/game[last()]" -t elem -n releasedate -v "19700101T010000" \
+            -s "/gameList/game[last()]" -t elem -n hidden -v "false" \
+            "${PORTS_GAMELIST}"
+    fi
     echo "Stremio entry added to ports gamelist.xml."
 }
 

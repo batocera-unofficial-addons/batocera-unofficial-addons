@@ -44,9 +44,15 @@ fi
 # Step 2: Download the AppImage
 echo "Downloading $APP_NAME AppImage from $appimage_url..."
 mkdir -p "$ADDONS_DIR/${APP_NAME,,}"
-wget -q --show-progress -O "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage" "$appimage_url"
+# Batocera 43 doesn't know this server's certificate authority, so the file is
+# checked by its SHA256 instead (the version is fixed)
+APPIMAGE_SHA256="dd8d6dab4b6afc5d71b39ec0a5dff553ca3e6499cdb39ee55ad88b389c94bc48"
+wget -q --show-progress --no-check-certificate -O "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage.new" "$appimage_url" \
+    && echo "$APPIMAGE_SHA256  ""$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage.new" | sha256sum -c - \
+    && mv -f "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage.new" "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage"
 
 if [ $? -ne 0 ]; then
+    rm -f "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage.new"
     dialog --title "$APP_NAME" --msgbox "Failed to download $APP_NAME AppImage." 8 60
     exit 1
 fi

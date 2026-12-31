@@ -122,11 +122,15 @@ mkdir -p "${PORTS_DIR}/images"
 curl -fL -o "$LOGO_PATH" "$ICON_URL" || rm -f "$LOGO_PATH"
 
 echo "Adding YARG to gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
-  -s "/gameList/game[last()]" -t elem -n "path" -v "./${APP_NAME}.sh" \
-  -s "/gameList/game[last()]" -t elem -n "name" -v "$APP_NAME" \
-  -s "/gameList/game[last()]" -t elem -n "image" -v "./images/yarg-logo.png" \
-  "$GAME_LIST" > "$GAME_LIST.tmp" && mv "$GAME_LIST.tmp" "$GAME_LIST"
+# Skip the entry on an update, so it isn't listed twice
+[ -f "$GAME_LIST" ] || printf '<?xml version="1.0"?>\n<gameList/>\n' > "$GAME_LIST"
+if ! grep -qF "./${APP_NAME}.sh<" "$GAME_LIST"; then
+    xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+      -s "/gameList/game[last()]" -t elem -n "path" -v "./${APP_NAME}.sh" \
+      -s "/gameList/game[last()]" -t elem -n "name" -v "$APP_NAME" \
+      -s "/gameList/game[last()]" -t elem -n "image" -v "./images/yarg-logo.png" \
+      "$GAME_LIST" > "$GAME_LIST.tmp" && mv "$GAME_LIST.tmp" "$GAME_LIST"
+fi
 
 curl http://127.0.0.1:1234/reloadgames
 

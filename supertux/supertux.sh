@@ -22,7 +22,16 @@ arch=$(uname -m)
 
 if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
-    appimage_url=$(curl -s https://api.github.com/repos/$REPO/releases/latest | jq -r ".assets[] | select(.name | endswith(\"$AMD_SUFFIX\")) | .browser_download_url")
+    # The AppImages are named after the glibc they need, and the newest one can
+    # need a newer glibc than Batocera has: take the newest that runs here
+    system_glibc=$(python3 -c 'import os; print(os.confstr("CS_GNU_LIBC_VERSION").split()[1])')
+    while read -r url; do
+        needed=$(grep -o 'glibc[0-9.]*[0-9]' <<< "$url" | sed 's/glibc//')
+        if [ -z "$needed" ] || [ "$(printf '%s\n' "$needed" "$system_glibc" | sort -V | tail -n1)" = "$system_glibc" ]; then
+            appimage_url="$url"
+            break
+        fi
+    done < <(curl -s https://api.github.com/repos/$REPO/releases | jq -r ".[] | select((.prerelease or .draft) | not) | .assets[] | select(.name | endswith(\"$AMD_SUFFIX\")) | .browser_download_url")
 elif [ "$arch" == "aarch64" ]; then
     echo "Architecture: arm64 detected."
     if [ -n "$ARM_SUFFIX" ]; then
@@ -44,9 +53,10 @@ fi
 # Step 2: Download the AppImage
 echo "Downloading $APP_NAME AppImage from $appimage_url..."
 mkdir -p "$ADDONS_DIR/${APP_NAME,,}"
-wget -q --show-progress -O "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage" "$appimage_url"
+wget -q --show-progress -O "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage.new" "$appimage_url" && mv -f "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage.new" "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage"
 
 if [ $? -ne 0 ]; then
+    rm -f "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage.new"
     dialog --title "$APP_NAME" --msgbox "Failed to download $APP_NAME AppImage." 8 60
     exit 1
 fi

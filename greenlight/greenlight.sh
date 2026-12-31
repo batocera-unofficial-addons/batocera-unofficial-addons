@@ -145,11 +145,15 @@ curl http://127.0.0.1:1234/reloadgames
 echo "Downloading Greenlight logo..."
 curl -L -o /userdata/roms/ports/images/greenlight.png https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/greenlight/extra/greenlight.png
 echo "Adding logo to Greenlight entry in gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
-  -s "/gameList/game[last()]" -t elem -n "path" -v "./Greenlight.sh" \
-  -s "/gameList/game[last()]" -t elem -n "name" -v "Greenlight" \
-  -s "/gameList/game[last()]" -t elem -n "image" -v "./images/greenlight.png" \
-  /userdata/roms/ports/gamelist.xml > /userdata/roms/ports/gamelist.xml.tmp && mv /userdata/roms/ports/gamelist.xml.tmp /userdata/roms/ports/gamelist.xml
+# Skip the entry on an update, so it isn't listed twice
+[ -f /userdata/roms/ports/gamelist.xml ] || printf '<?xml version="1.0"?>\n<gameList/>\n' > /userdata/roms/ports/gamelist.xml
+if ! grep -qF "./Greenlight.sh<" /userdata/roms/ports/gamelist.xml; then
+    xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+      -s "/gameList/game[last()]" -t elem -n "path" -v "./Greenlight.sh" \
+      -s "/gameList/game[last()]" -t elem -n "name" -v "Greenlight" \
+      -s "/gameList/game[last()]" -t elem -n "image" -v "./images/greenlight.png" \
+      /userdata/roms/ports/gamelist.xml > /userdata/roms/ports/gamelist.xml.tmp && mv /userdata/roms/ports/gamelist.xml.tmp /userdata/roms/ports/gamelist.xml
+fi
   
 curl http://127.0.0.1:1234/reloadgames
 

@@ -7,7 +7,7 @@ APPPATH="$APPDIR/GoogleChrome.AppImage"
 CHROME_INSTALLER_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/chrome/chrome.sh"
 PORT_SCRIPT="/userdata/roms/ports/YouTubeTV.sh"
 ICON_PATH="/userdata/roms/ports/images/youtubetv-logo.jpg"
-KEYS_PATH="/userdata/roms/ports/YoutubeTV.sh.keys"
+KEYS_PATH="${PORT_SCRIPT}.keys"
 LOGO_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/youtubetv/extra/youtubetv-logo.jpg"
 KEYS_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/youtubetv/extra/YoutubeTV.sh.keys"
 GAMELIST="/userdata/roms/ports/gamelist.xml"
@@ -32,14 +32,14 @@ fi
 clear
 
 # Step 3: Check if Chrome is installed
-if [[ ! -f $APPPATH ]]; then
+if [[ ! -s $APPPATH ]]; then
   echo "Google Chrome is not installed. Downloading and installing..."
   mkdir -p "$APPDIR"
   curl -L -o "$APPDIR/chrome.sh" "$CHROME_INSTALLER_URL"
   chmod +x "$APPDIR/chrome.sh"
   echo "Running the Google Chrome installer..."
   bash "$APPDIR/chrome.sh"
-  if [[ ! -f $APPPATH ]]; then
+  if [[ ! -s $APPPATH ]]; then
     dialog --title "$APPNAME" --msgbox "Google Chrome installation failed. Exiting." 8 60
     exit 1
   fi
@@ -47,6 +47,9 @@ fi
 
 # Remove leftovers from the old Electron-based YouTube TV client
 rm -rf "/userdata/system/add-ons/youtube-tv"
+
+# Older versions misspelled the keys file, so the controller did nothing
+rm -f /userdata/roms/ports/YoutubeTV.sh.keys
 
 # Step 4: Create the ports script
 mkdir -p "$(dirname "$PORT_SCRIPT")"

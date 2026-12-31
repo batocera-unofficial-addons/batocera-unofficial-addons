@@ -207,19 +207,15 @@ if [ ! -f "$gamelist_file" ]; then
     echo '<?xml version="1.0" encoding="UTF-8"?><gameList></gameList>' > "$gamelist_file"
 fi
 
-xml_entry="<game>
-    <path>/userdata/roms/ports/BatoDesktop.sh</path>
-    <name>Desktop</name>
-    <image>/userdata/roms/ports/images/desktop-logo.png</image>
-    <marquee>/userdata/roms/ports/images/desktop-marquee.png</marquee>
-    <command>/userdata/roms/ports/BatoDesktop.sh</command>
-</game>"
-
-tmp_file=$(mktemp)
-awk -v entry="$xml_entry" '
-    /<\/gameList>/ { print entry }
-    { print }
-' "$gamelist_file" > "$tmp_file" && mv "$tmp_file" "$gamelist_file"
+# Skip the entry on an update, so it isn't listed twice
+if ! grep -qF "/BatoDesktop.sh<" "$gamelist_file"; then
+    xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+      -s "/gameList/game[last()]" -t elem -n "path" -v "./BatoDesktop.sh" \
+      -s "/gameList/game[last()]" -t elem -n "name" -v "Desktop" \
+      -s "/gameList/game[last()]" -t elem -n "image" -v "./images/desktop-logo.png" \
+      -s "/gameList/game[last()]" -t elem -n "marquee" -v "./images/desktop-marquee.png" \
+      "$gamelist_file" > "$gamelist_file.tmp" && mv "$gamelist_file.tmp" "$gamelist_file"
+fi
 
 echo "✅ BatoDesktop installed and added to Ports menu!"
 echo "Remote browser access: https://<your-ip>:3001 (self-signed certificate, accept the warning)"

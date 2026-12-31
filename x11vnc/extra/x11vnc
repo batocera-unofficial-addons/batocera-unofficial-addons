@@ -2,6 +2,7 @@
 
 STOP_FILE="/tmp/x11vnc.stop"
 LOG_FILE="/userdata/system/logs/x11vnc.log"
+PID_FILE="/var/run/x11vnc_service.pid"
 RUN_CMD="x11vnc -display :0 -rfbport 5900 -reopen -forever -shared -logappend $LOG_FILE"
 
 case "$1" in
@@ -10,19 +11,26 @@ case "$1" in
         [ -f $STOP_FILE ] && rm $STOP_FILE
 
         # Ensure no new instances are spawned if already running
-        [[ $(pgrep -f "$RUN_CMD" > /dev/null) ]] && exit 0
+        pgrep -f "$RUN_CMD" > /dev/null && exit 0
+        # or still trying to start
+        [ -f $PID_FILE ] && kill -0 "$(cat $PID_FILE)" 2>/dev/null && exit 0
 
         (
 	    while [ ! -f $STOP_FILE ]; do
                 echo "$(date) Starting x11vnc..." | tee -a "$LOG_FILE"
                 $RUN_CMD
+                # Don't spin when it can't start (no X display)
+                [ -f $STOP_FILE ] || sleep 5
             done
             echo "$(date) Stop file found" | tee -a "$LOG_FILE"
         )&
+        echo $! > $PID_FILE
         ;;
     stop)
         echo "$(date) Stopping x11vnc..." | tee -a "$LOG_FILE"
         touch $STOP_FILE # Create stop file, so process won't restart anymore
+        [ -f $PID_FILE ] && kill "$(cat $PID_FILE)" 2>/dev/null
+        rm -f $PID_FILE
         pkill -f "$RUN_CMD"
         ;;
     status)

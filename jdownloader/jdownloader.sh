@@ -22,8 +22,18 @@ CUSTOM_SCRIPT="/userdata/system/custom.sh"
 SERVICE_NAME="jdownloader"
 SERVICE_SCRIPT="/userdata/system/services/${SERVICE_NAME}"
 
+# The user's settings, put aside while the package is unpacked
+restore_cfg() {
+    if [ -d "${TEMP_DIR}/cfg" ]; then
+        rm -rf "${JD_DIR:?}/cfg"
+        mkdir -p "$JD_DIR"
+        mv "${TEMP_DIR}/cfg" "${JD_DIR}/cfg"
+    fi
+}
+
 error_exit() {
     echo "Error: $1" >&2
+    restore_cfg
     rm -rf "${TEMP_DIR:?}"
     exit 1
 }
@@ -76,10 +86,7 @@ fi
 echo "Extracting ${APPNAME}..."
 tar -xzf "${TEMP_DIR}/jdownloader.tar.gz" -C "$ADDONS_DIR" || error_exit "Failed to extract ${APPNAME}."
 
-if [ -d "${TEMP_DIR}/cfg" ]; then
-    rm -rf "${JD_DIR:?}/cfg"
-    mv "${TEMP_DIR}/cfg" "${JD_DIR}/cfg"
-fi
+restore_cfg
 rm -rf "${TEMP_DIR:?}"
 
 # === Step 3: Launchers using this Java (the package's copies point at a fixed JDK version) ===
