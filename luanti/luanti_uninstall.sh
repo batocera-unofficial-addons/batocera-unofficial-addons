@@ -1,7 +1,15 @@
 #!/bin/bash
 # Uninstaller for Luanti, installed by luanti.sh.
 # Removes the AppImage, the Ports launcher, logo and gamelist entry, and the
-# log, settings, worlds and cache the game creates when it runs.
+# log and cache the game creates when it runs.
+# Asks before deleting your settings, worlds and mods: No keeps them,
+# and a reinstall picks them up again. With --ignore-warning they are
+# deleted without asking.
+
+BUA_RAW="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main"
+helpers="$(curl -fsSL "${BUA_RAW}/app/bua_uninstall_helpers.sh")" \
+    || { echo "Could not download BUA's uninstall helpers; nothing was removed."; exit 1; }
+eval "${helpers}"
 
 APP_NAME="Luanti"
 
@@ -13,6 +21,7 @@ PORT_SCRIPT="${PORTS_DIR}/${APP_NAME}.sh"
 LOGO_PATH="${PORTS_DIR}/images/${APP_NAME,,}-logo.png"
 
 main() {
+    bua_uninstall_args "$@"
     echo "Removing ${APP_NAME}..."
 
     # ES keeps a played game's stats (playcount, lastplayed) in memory and
@@ -26,17 +35,17 @@ main() {
     rm -f "${PORT_SCRIPT}" "${LOGO_PATH}"
     rm -f "${LOGS_DIR}/${APP_NAME,,}.log"
 
-    # Luanti keeps its settings, worlds and mods in ${HOME}/.minetest and
-    # its cache in ${HOME}/.cache/minetest. The launcher exports PID 1's
-    # environment first, where HOME is /, so those are usually /.minetest
-    # and /.cache/minetest.
-    rm -rf "/.minetest" "/.cache/minetest" \
-        "/userdata/system/.minetest" "/userdata/system/.cache/minetest"
+    # Launchers from before the HOME change kept them in / (RAM, gone at the
+    # next reboot anyway)
+    rm -rf "/.minetest" \
+        "/.cache/minetest" "/userdata/system/.cache/minetest"
 
     if [ -f "${GAME_LIST}" ]; then
         xmlstarlet ed -d "/gameList/game[path='./${APP_NAME}.sh']" "${GAME_LIST}" > "${GAME_LIST}.tmp" \
             && mv "${GAME_LIST}.tmp" "${GAME_LIST}"
     fi
+    bua_ask_data "${APP_NAME}" "${APP_NAME} settings, worlds and mods" \
+        "/userdata/system/.minetest"
     curl -s http://127.0.0.1:1234/reloadgames >/dev/null 2>&1
 
     echo "${APP_NAME} has been removed."

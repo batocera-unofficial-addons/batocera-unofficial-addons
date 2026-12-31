@@ -1,7 +1,14 @@
 #!/bin/bash
 # Uninstaller for Quiver Launcher, installed by quiverlauncher.sh.
-# Removes the AppImage and its library (settings, app list and the apps it
-# installed), the quiver EmulationStation system with its launchers, and the log.
+# Removes the AppImage, the quiver EmulationStation system with its launchers, and the log.
+# Asks before deleting your Quiver library: No keeps them,
+# and a reinstall picks them up again. With --ignore-warning they are
+# deleted without asking.
+
+BUA_RAW="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main"
+helpers="$(curl -fsSL "${BUA_RAW}/app/bua_uninstall_helpers.sh")" \
+    || { echo "Could not download BUA's uninstall helpers; nothing was removed."; exit 1; }
+eval "${helpers}"
 
 APP_NAME="QuiverLauncher"
 
@@ -12,9 +19,13 @@ ES_CONFIG_DIR="/userdata/system/configs/emulationstation"
 BATOCERA_CONF="/userdata/system/batocera.conf"
 
 main() {
+    bua_uninstall_args "$@"
     echo "Removing ${APP_NAME}..."
 
-    rm -rf "${ADDONS_DIR:?}/${APP_NAME,,}"
+    # Quiver 4 keeps its library in data/, 3.x beside the AppImage
+    bua_remove_program_files "${ADDONS_DIR}/${APP_NAME,,}" data Apps Backups apps.json settings.json
+    bua_ask_data "Quiver Launcher" "Quiver library (settings and the apps and games it installed, with their saves)" \
+        "${ADDONS_DIR}/${APP_NAME,,}"
     rm -rf "${ROMS_DIR:?}"
     rm -f "${ES_CONFIG_DIR}/es_systems_quiver.cfg" "${ES_CONFIG_DIR}/es_features_quiver.cfg"
     rm -f "${LOGS_DIR}/${APP_NAME,,}.log"

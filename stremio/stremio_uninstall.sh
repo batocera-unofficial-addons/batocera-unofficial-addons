@@ -1,6 +1,6 @@
 #!/bin/bash
 # Uninstaller for Stremio, installed by stremio.sh (x86_64, Flatpak).
-# Removes the com.stremio.Stremio Flatpak and its data, the Ports launcher,
+# Removes the com.stremio.Stremio Flatpak, the Ports launcher,
 # keys file, logo and gamelist entry, and the Flatpak system entry
 # (Stremio.flatpak, its icon and gamelist entry) that the installer's
 # batocera-flatpak-update run creates.
@@ -9,6 +9,15 @@
 # use it. Runtimes are left to Flatpak's own "unused" check, which only
 # removes runtimes that no installed app needs and that were not
 # installed on their own.
+#
+# Asks before deleting your Stremio login and settings: No keeps them,
+# and a reinstall picks them up again. With --ignore-warning they are
+# deleted without asking.
+
+BUA_RAW="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main"
+helpers="$(curl -fsSL "${BUA_RAW}/app/bua_uninstall_helpers.sh")" \
+    || { echo "Could not download BUA's uninstall helpers; nothing was removed."; exit 1; }
+eval "${helpers}"
 
 APPNAME="Stremio"
 FLATPAK_ID="com.stremio.Stremio"
@@ -24,6 +33,7 @@ FLATPAK_ROM="${FLATPAK_DIR}/${APPNAME}.flatpak"
 FLATPAK_IMAGE="${FLATPAK_DIR}/images/${APPNAME}.png"
 
 main() {
+    bua_uninstall_args "$@"
     echo "Removing ${APPNAME}..."
 
     # ES keeps a played game's stats (playcount, lastplayed) in memory and
@@ -59,8 +69,8 @@ main() {
 
     # App data, in the home of whoever ran it: Ports launchers run with
     # HOME=/userdata/system, Batocera's Flatpak system uses its own home.
-    rm -rf "/userdata/system/.var/app/${FLATPAK_ID}"
-    rm -rf "/userdata/saves/flatpak/data/.var/app/${FLATPAK_ID}"
+    bua_ask_data "${APPNAME}" "${APPNAME} login and settings" \
+        "/userdata/system/.var/app/${FLATPAK_ID}" "/userdata/saves/flatpak/data/.var/app/${FLATPAK_ID}"
     # Caches Stremio makes in that home on its first run
     rm -rf "/userdata/saves/flatpak/data/.cache/${APPNAME,,}" \
         "/userdata/saves/flatpak/data/.cache/app/${FLATPAK_ID}" \

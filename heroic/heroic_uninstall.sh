@@ -10,6 +10,7 @@
 # Asks first when games installed through Heroic are found: Yes deletes them,
 # their Wine prefixes (where Windows games keep their saves) and Heroic's
 # settings; No keeps all three, so a reinstalled Heroic still finds the games.
+# With no games installed it asks about the settings and logins alone.
 # To remove everything without asking (in the BUA app: LB+RB on the installed
 # apps screen):
 #   curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/heroic/heroic_uninstall.sh | bash -s -- --ignore-warning
@@ -96,6 +97,9 @@ main() {
         elif ! ask "Uninstall Heroic" "These games were installed through Heroic:\n\n${list}\nDelete them, with Heroic's settings and store logins?\n\nNo keeps them, so a reinstalled Heroic still finds the games."; then
             delete_games=false
         fi
+    elif [ -d "${HEROIC_CONFIG_DIR}" ] \
+        && ! ask "Uninstall Heroic" "Also delete Heroic's settings and store logins?\n\n${HEROIC_CONFIG_DIR}"; then
+        delete_games=false
     fi
 
     echo "Removing Heroic Games Launcher..."
@@ -150,7 +154,7 @@ main() {
             rm -f "${line}"
         done
     else
-        echo "Kept the games, their Wine prefixes and Heroic's settings:"
+        echo "Kept:"
         printf '%b' "${list}"
         echo "  - Heroic's settings and store logins (${HEROIC_CONFIG_DIR})"
     fi

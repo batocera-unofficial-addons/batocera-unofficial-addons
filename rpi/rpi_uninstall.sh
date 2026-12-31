@@ -36,9 +36,11 @@ main() {
     if [ -f "${CUSTOM_SCRIPT}" ]; then
         # The installer adds a blank line, a comment and the restore call
         # Written back in place, not with sed -i: custom.sh may be a link to custom_service
-        sed "\|${RESTORE_SCRIPT}|d" "${CUSTOM_SCRIPT}" > "${CUSTOM_SCRIPT}.tmp" && cat "${CUSTOM_SCRIPT}.tmp" > "${CUSTOM_SCRIPT}"; rm -f "${CUSTOM_SCRIPT}.tmp"
-        sed -i -e "/^$/{N;/^\n# Restore ${APP_NAME} desktop entry at startup$/d;P;D}" \
-            -e "/^# Restore ${APP_NAME} desktop entry at startup$/d" "${CUSTOM_SCRIPT}"
+        sed "\|${RESTORE_SCRIPT}|d" "${CUSTOM_SCRIPT}" \
+            | sed -e "/^$/{N;/^\n# Restore ${APP_NAME} desktop entry at startup$/d;P;D}" \
+                -e "/^# Restore ${APP_NAME} desktop entry at startup$/d" > "${CUSTOM_SCRIPT}.tmp" \
+            && cat "${CUSTOM_SCRIPT}.tmp" > "${CUSTOM_SCRIPT}"
+        rm -f "${CUSTOM_SCRIPT}.tmp"
     fi
 
     rm -f "${DESKTOP_FILE}"

@@ -2,7 +2,15 @@
 # Uninstaller for FreeTube, installed by freetube.sh.
 # Removes the AppImage, the Ports launcher, keys file, logo and gamelist
 # entry, and the log the launcher creates. The launcher sets HOME to the
-# add-on folder, so FreeTube's settings and cache are removed with it.
+# add-on folder, so FreeTube's settings are in it.
+# Asks before deleting your settings, subscriptions and history: No keeps them,
+# and a reinstall picks them up again. With --ignore-warning they are
+# deleted without asking.
+
+BUA_RAW="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main"
+helpers="$(curl -fsSL "${BUA_RAW}/app/bua_uninstall_helpers.sh")" \
+    || { echo "Could not download BUA's uninstall helpers; nothing was removed."; exit 1; }
+eval "${helpers}"
 
 APP_NAME="FreeTube"
 
@@ -14,6 +22,7 @@ PORT_SCRIPT="${PORTS_DIR}/${APP_NAME}.sh"
 LOGO_PATH="${PORTS_DIR}/images/${APP_NAME,,}-logo.png"
 
 main() {
+    bua_uninstall_args "$@"
     echo "Removing ${APP_NAME}..."
 
     # ES keeps a played game's stats (playcount, lastplayed) in memory and
@@ -23,7 +32,7 @@ main() {
     curl -s -X POST "http://127.0.0.1:1234/removegames/ports" \
         -d "<gameList><game><path>${PORT_SCRIPT}</path></game></gameList>" >/dev/null 2>&1
 
-    rm -rf "${ADDONS_DIR:?}/${APP_NAME,,}"
+    bua_remove_program_files "${ADDONS_DIR}/${APP_NAME,,}"
     rm -f "${PORT_SCRIPT}" "${PORT_SCRIPT}.keys" "${LOGO_PATH}"
     rm -f "${LOGS_DIR}/${APP_NAME,,}.log"
 
@@ -31,6 +40,7 @@ main() {
         xmlstarlet ed -d "/gameList/game[path='./${APP_NAME}.sh']" "${GAME_LIST}" > "${GAME_LIST}.tmp" \
             && mv "${GAME_LIST}.tmp" "${GAME_LIST}"
     fi
+    bua_ask_data "${APP_NAME}" "${APP_NAME} settings, subscriptions and history" "${ADDONS_DIR}/${APP_NAME,,}"
     curl -s http://127.0.0.1:1234/reloadgames >/dev/null 2>&1
 
     echo "${APP_NAME} has been removed."

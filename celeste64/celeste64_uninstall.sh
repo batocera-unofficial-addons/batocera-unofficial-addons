@@ -1,7 +1,15 @@
 #!/bin/bash
 # Uninstaller for Celeste 64, installed by celeste64.sh.
 # Removes the game files, the Ports launcher, logo and gamelist entry, and
-# the log and settings the launcher creates.
+# the log.
+# Asks before deleting your settings and saves: No keeps them,
+# and a reinstall picks them up again. With --ignore-warning they are
+# deleted without asking.
+
+BUA_RAW="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main"
+helpers="$(curl -fsSL "${BUA_RAW}/app/bua_uninstall_helpers.sh")" \
+    || { echo "Could not download BUA's uninstall helpers; nothing was removed."; exit 1; }
+eval "${helpers}"
 
 APP_NAME="Celeste64"
 
@@ -13,6 +21,7 @@ PORT_SCRIPT="${PORTS_DIR}/${APP_NAME}.sh"
 LOGO_PATH="${PORTS_DIR}/images/${APP_NAME,,}-logo.png"
 
 main() {
+    bua_uninstall_args "$@"
     echo "Removing ${APP_NAME}..."
 
     # ES keeps a played game's stats (playcount, lastplayed) in memory and
@@ -26,15 +35,16 @@ main() {
     rm -f "${PORT_SCRIPT}" "${LOGO_PATH}"
     rm -f "${LOGS_DIR}/${APP_NAME,,}.log"
 
-    # The game keeps its settings and saves in ${HOME}/.local/share/Celeste64.
-    # The launcher exports PID 1's environment first, where HOME is /, so
-    # that is usually /.local/share/Celeste64.
-    rm -rf "/.local/share/${APP_NAME}" "/userdata/system/.local/share/${APP_NAME}"
+    # Launchers from before the HOME change kept them in / (RAM, gone at the
+    # next reboot anyway)
+    rm -rf "/.local/share/Celeste64"
 
     if [ -f "${GAME_LIST}" ]; then
         xmlstarlet ed -d "/gameList/game[path='./${APP_NAME}.sh']" "${GAME_LIST}" > "${GAME_LIST}.tmp" \
             && mv "${GAME_LIST}.tmp" "${GAME_LIST}"
     fi
+    bua_ask_data "${APP_NAME}" "${APP_NAME} settings and saves" \
+        "/userdata/system/.local/share/Celeste64"
     curl -s http://127.0.0.1:1234/reloadgames >/dev/null 2>&1
 
     echo "${APP_NAME} has been removed."
