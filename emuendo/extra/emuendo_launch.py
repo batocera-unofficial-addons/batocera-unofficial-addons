@@ -15,16 +15,19 @@ Used by:
                       batocera-launch emulator (44 and later). Writes Emuendo's Ryujinx settings for
                       the game and gives the command, which runs this file with --play.
   --play <command>    while the game runs: the server's line in /etc/hosts and the local NAT helper
-                      (local_nat.py). Both are undone when the game closes.
+                      (local_nat.py). Both are undone when the game closes. Before the game: the
+                      games' BCAT data (stage schedules and the like, see "BCAT" below).
   --add-emulator      Emuendo in the Switch system's emulators (es_systems_switch.cfg). Run by the
   --remove-emulator   installer, the uninstaller and the boot line (--boot), since reinstalling the
                       Switch add-on replaces that file.
+  --forget-bcat       the uninstaller: takes out the BCAT data Emuendo put in the saves.
   --migrate           the installer: takes the invite from an earlier Emuendo setup and removes what
                       that setup changed (boot service, Switch add-on patch, its own Ryujinx copy).
   Emuendo-Setup.py    (Ports > Emuendo) the invite, Emuendo's settings and the connection test.
 
 Nothing here downloads or runs code. The server is only asked about the invite (by the setup and the
-helper) and carries the game's own network traffic.
+helper), for the games' BCAT data (files the games read, never run here), and carries the game's own
+network traffic.
 """
 import importlib.util
 import json
@@ -39,6 +42,9 @@ import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ET
+import zipfile
+import hashlib
+import io
 
 ADDON = "/userdata/system/add-ons/emuendo"
 BUILD = f"{ADDON}/ryujinx"
@@ -75,6 +81,19 @@ SYSTEM_CA = "/etc/ssl/certs/ca-certificates.crt"
 MAX_MAP_COUNT = "/proc/sys/vm/max_map_count"
 MAP_COUNT_NEEDED = 524288   # below it this build stops before the game with a warning
 HELPER_WAIT = 10
+
+# BCAT: what Nintendo's servers sent each game (Splatoon 2's stage schedule and Salmon Run data, Smash's
+# event data). The games need it to go online.
+SAVES = "/userdata/saves/switch"
+BIS = f"{SAVES}/ryujinx/bis"                                    # the shared saves (see _Switch)
+SAVE_INDEX = f"{BIS}/system/save/8000000000000000/0/imkvdb.arc"  # which save folder is which
+BCAT_STATE = f"{ADDON}/bcat.json"                               # what Emuendo wrote, and server misses
+BCAT_SAVE_TYPE = 2                                               # SaveDataType.Bcat
+BCAT_RETRY = 24 * 3600                                           # ask the server again after a miss
+# For these titles this build reads a plain folder (<its folder>/bcat-seed/<title>) instead of the
+# game's BCAT save
+SEED_TITLES = ("0100c2500fc20000", "01008f6008c5e000", "0100a3d008c5c000", "0100f43008c44000",
+               "0100d2f00d5c0000", "0100abf008968000", "01008db008c2c000", "01006a800016e000")
 
 
 def log(message):
@@ -654,6 +673,13 @@ def _run(command, env):
             continue
 
 
+def _bcat(ip=None, ca=""):
+    try:
+        share_bcat(ip, ca)
+    except Exception as e:   # the game starts anyway
+        log(f"BCAT: skipped ({type(e).__name__}: {e})")
+
+
 def play(command):
     _child.clear()
     for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
@@ -675,13 +701,16 @@ def _play(command):
         log("No Emuendo invite on this device yet (Ports > Emuendo): Ryujinx starts without the server")
         write_override(None)
         set_hosts(None)
+        _bcat()
         return _run(command, env)
     server, ip = pick_server(inv)
     if not ip:
         log(f"Could not look up the server {server}: Ryujinx starts without it")
         write_override(None)
+        _bcat()
         return _run(command, env)
     ca = server_data(inv).get("ca", "")
+    _bcat(ip, ca)
     if ca:
         env["SSL_CERT_FILE"] = _ca_bundle(ca)
     helper = []
@@ -695,6 +724,281 @@ def _play(command):
         set_hosts(None)
         stop_helper(helper[0] if helper else None)
         log("game closed: server line and helper removed")
+
+
+# --- BCAT ---------------------------------------------------------------------
+# The data Nintendo's BCAT service delivered to a game. Nextendo's copy of it is gone, so it comes from
+# (1) the same game's BCAT data in another Switch emulator's saves (Eden, Citron, Yuzu and the like keep
+# it as plain folders), or (2) the Emuendo server (its bcat/<title> folder, /api/bcat/<title>).
+# This build reads it from the game's BCAT save in the LibHac layout (directories.meta, files.meta and
+# the files), or for the titles in SEED_TITLES from a plain folder. Data a game already has, other than
+# Emuendo's, is left alone.
+
+def _bcat_saves():
+    """{title id: save folder} of the games' BCAT saves, from the save index (imkvdb.arc)."""
+    try:
+        with open(SAVE_INDEX, "rb") as f:
+            data = f.read()
+    except OSError:
+        return {}
+    if data[:4] != b"IMKV":
+        return {}
+    found, pos = {}, 12
+    for _ in range(struct.unpack_from("<I", data, 8)[0]):
+        if data[pos:pos + 4] != b"IMEN":
+            break
+        ksize, vsize = struct.unpack_from("<II", data, pos + 4)
+        key, value = data[pos + 12:pos + 12 + ksize], data[pos + 12 + ksize:pos + 12 + ksize + vsize]
+        pos += 12 + ksize + vsize
+        if len(key) >= 0x21 and len(value) >= 8 and key[0x20] == BCAT_SAVE_TYPE:
+            tid = struct.unpack_from("<Q", key, 0)[0]
+            sid = struct.unpack_from("<Q", value, 0)[0]
+            found[f"{tid:016x}"] = f"{BIS}/user/save/{sid:016x}"
+    return found
+
+
+def _bcat_name(name):
+    """A BCAT directory or file name (up to 31 bytes, letters, digits, - _ .) or None."""
+    return name if re.fullmatch(r"[A-Za-z0-9_.\-]{1,31}", name or "") and not name.startswith(".") else None
+
+
+def _plain_tree(root):
+    """{directory: {file: bytes}} from a plain BCAT folder (<directory>/<file>)."""
+    tree = {}
+    try:
+        dirs = sorted(os.listdir(root))
+    except OSError:
+        return {}
+    for d in dirs:
+        if not _bcat_name(d) or not os.path.isdir(f"{root}/{d}"):
+            continue
+        files = {}
+        for name in sorted(os.listdir(f"{root}/{d}")):
+            path = f"{root}/{d}/{name}"
+            if _bcat_name(name) and os.path.isfile(path):
+                with open(path, "rb") as f:
+                    files[name] = f.read()
+        if files:
+            tree[d] = files
+    return tree
+
+
+def _zip_tree(data):
+    """{directory: {file: bytes}} from the server's package."""
+    tree = {}
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        for info in z.infolist():
+            parts = info.filename.split("/")
+            if info.is_dir() or len(parts) != 2 or not all(_bcat_name(p) for p in parts):
+                continue
+            tree.setdefault(parts[0], {})[parts[1]] = z.read(info)
+    return tree
+
+
+def _cache_files(tree):
+    """The LibHac delivery cache (what this build reads from a BCAT save): {relative path: bytes}."""
+    out, dirs = {}, b""
+    name32 = lambda n: n.encode().ljust(32, b"\0")
+    for d in sorted(tree):
+        meta, digests = struct.pack("<I", 1), b""
+        for i, name in enumerate(sorted(tree[d]), 1):
+            data = tree[d][name]
+            digest = hashlib.md5(data).digest()
+            digests += digest
+            meta += name32(name) + struct.pack("<qq", i, len(data)) + digest + b"\0" * 64
+            out[f"directories/{d}/files/{name}"] = data
+        out[f"directories/{d}/files.meta"] = meta
+        dirs += name32(d) + hashlib.md5(digests).digest() + b"\0" * 16
+    out["directories.meta"] = struct.pack("<I", 1) + dirs
+    return out
+
+
+def _tree_hash(tree):
+    h = hashlib.sha256()
+    for d in sorted(tree):
+        for name in sorted(tree[d]):
+            h.update(f"{d}/{name}\0".encode() + hashlib.sha256(tree[d][name]).digest())
+    return h.hexdigest()
+
+
+def _local_bcat(tid):
+    """The game's BCAT data from another Switch emulator's saves (the newest), or {}."""
+    best, newest = {}, -1.0
+    try:
+        emulators = sorted(os.listdir(SAVES))
+    except OSError:
+        return {}
+    for emu in emulators:
+        for sub in ("save/save_system/bcat", "nand/system/save/bcat", "save_system/bcat", "system/save/bcat"):
+            top = f"{SAVES}/{emu}/{sub}"
+            try:
+                names = os.listdir(top)
+            except OSError:
+                continue
+            for name in names:
+                if name.lower() != tid:
+                    continue
+                tree = _plain_tree(f"{top}/{name}")
+                stamp = os.path.getmtime(f"{top}/{name}")
+                if tree and stamp > newest:
+                    best, newest = tree, stamp
+    return best
+
+
+def _server_bcat(ip, ca, tid, timeout=4):
+    """The game's BCAT data from the Emuendo server, or {} if it has none. OSError if unreachable."""
+    with socket.create_connection((ip, 443), timeout=timeout) as raw:
+        with _ssl_context(ca).wrap_socket(raw, server_hostname="nextendo.network") as s:
+            s.sendall(f"GET /api/bcat/{tid} HTTP/1.1\r\nHost: nextendo.network\r\n"
+                      "User-Agent: emuendo-launcher\r\nConnection: close\r\n\r\n".encode())
+            data = b""
+            while len(data) < 64 << 20:
+                chunk = s.recv(65536)
+                if not chunk:
+                    break
+                data += chunk
+    head, _, body = data.partition(b"\r\n\r\n")
+    status = head.split(b"\r\n", 1)[0].split()
+    if len(status) < 2 or status[1] != b"200":
+        return {}
+    try:
+        return _zip_tree(body)
+    except (zipfile.BadZipFile, ValueError):
+        return {}
+
+
+def _write_tree(root, files):
+    """Writes {relative path: bytes} under root, replacing what an earlier copy left."""
+    for name in ("directories", "directories.meta"):
+        path = f"{root}/{name}"
+        if os.path.isdir(path) and not os.path.islink(path):
+            shutil.rmtree(path)
+        elif os.path.lexists(path):
+            os.remove(path)
+    for rel, data in files.items():
+        path = f"{root}/{rel}"
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(data)
+
+
+def _seed_tree(root):
+    return _plain_tree(root) if os.path.isdir(root) and not os.path.islink(root) else {}
+
+
+def _bcat_targets():
+    """(title, kind, folder): each BCAT save (its committed and working copies) and each seed folder."""
+    out = []
+    for tid, folder in sorted(_bcat_saves().items()):
+        for copy in ("0", "1"):
+            if os.path.isdir(f"{folder}/{copy}"):
+                out.append((tid, "save", f"{folder}/{copy}"))
+    for tid in SEED_TITLES:
+        out.append((tid, "seed", f"{HOME}/bcat-seed/{tid}"))
+    return out
+
+
+def _bcat_free(kind, folder, mine):
+    """Whether Emuendo may write there: nothing there yet, or what Emuendo wrote (unchanged)."""
+    if kind == "seed":
+        if os.path.islink(folder):
+            return False
+        have = _seed_tree(folder)
+        return not have or _tree_hash(have) == mine
+    meta = f"{folder}/directories.meta"
+    if not os.path.exists(meta):
+        return True
+    return mine is not None and _cache_hash(folder) == mine
+
+
+def _cache_hash(folder):
+    """The hash of a delivery cache (LibHac layout), as _tree_hash of its contents."""
+    tree = {}
+    top = f"{folder}/directories"
+    try:
+        for d in os.listdir(top):
+            files = f"{top}/{d}/files"
+            tree[d] = {}
+            for name in os.listdir(files):
+                with open(f"{files}/{name}", "rb") as f:
+                    tree[d][name] = f.read()
+    except OSError:
+        return None
+    return _tree_hash(tree)
+
+
+def share_bcat(ip=None, ca=""):
+    """The games' BCAT data where this build reads it (see above). ip: the Emuendo server, or None to
+    use only what is on this machine. Never stops a game: problems are logged."""
+    state = read_json(BCAT_STATE) or {}
+    written, misses = state.setdefault("written", {}), state.setdefault("misses", {})
+    reachable, fetched, changed = ip is not None, {}, False
+
+    # The Switch add-on Ryujinx's seed folders, where it has them (shared, like the updates and DLC)
+    for tid in SEED_TITLES:
+        theirs, mine = f"{RYUJINX_HOME}/bcat-seed/{tid}", f"{HOME}/bcat-seed/{tid}"
+        if os.path.isdir(theirs) and _plain_tree(theirs) and not os.path.lexists(mine):
+            os.makedirs(os.path.dirname(mine), exist_ok=True)
+            os.symlink(theirs, mine)
+            log(f"BCAT: {tid} shared with the Switch add-on's Ryujinx")
+
+    for tid, kind, folder in _bcat_targets():
+        mine = written.get(folder)
+        if not _bcat_free(kind, folder, mine):
+            continue
+        tree = _local_bcat(tid)
+        source = "another emulator's saves"
+        if not tree and tid in fetched:
+            tree, source = fetched[tid], "the Emuendo server"
+        elif not tree and reachable and (mine is None or kind == "save") \
+                and time.time() - misses.get(tid, 0) > BCAT_RETRY:
+            try:
+                tree = fetched[tid] = _server_bcat(ip, ca, tid)
+            except (OSError, ssl.SSLError) as e:
+                log(f"BCAT: the server could not be asked ({e})")
+                reachable = False
+                tree = {}
+            if reachable and not tree:
+                misses[tid] = time.time()
+                changed = True
+            source = "the Emuendo server"
+        if not tree:
+            continue
+        want = _tree_hash(tree)
+        there = _seed_tree(folder) if kind == "seed" else os.path.exists(f"{folder}/directories.meta")
+        if want == mine and there:
+            continue
+        if kind == "seed":
+            if os.path.isdir(folder):
+                shutil.rmtree(folder)
+            for d, files in tree.items():
+                os.makedirs(f"{folder}/{d}", exist_ok=True)
+                for name, data in files.items():
+                    with open(f"{folder}/{d}/{name}", "wb") as f:
+                        f.write(data)
+        else:
+            _write_tree(folder, _cache_files(tree))
+        written[folder] = want
+        misses.pop(tid, None)
+        changed = True
+        log(f"BCAT: {tid} ({sum(len(f) for f in tree.values())} files) from {source} -> {folder}")
+    if changed:
+        write_json(BCAT_STATE, state)
+
+
+def forget_bcat():
+    """The uninstaller: takes the BCAT data Emuendo wrote out of the saves again (where unchanged)."""
+    state = read_json(BCAT_STATE) or {}
+    written = state.get("written") or {}
+    for folder, mine in list(written.items()):
+        if "/bcat-seed/" in folder:
+            continue   # in Emuendo's own settings folder, which the uninstaller asks about
+        if os.path.isdir(folder) and _cache_hash(folder) == mine:
+            _write_tree(folder, {})
+            print(f"Removed Emuendo's BCAT data from {folder}")
+        written.pop(folder)
+    if os.path.exists(BCAT_STATE):
+        write_json(BCAT_STATE, state)
 
 
 # --- Emuendo in the Switch emulators (es_systems_switch.cfg) ---------------------
@@ -879,8 +1183,10 @@ def main():
             print("Removed Emuendo: NetPlay from the Switch emulators")
     elif args == ["--migrate"]:
         migrate()
+    elif args == ["--forget-bcat"]:
+        forget_bcat()
     else:
-        sys.exit(f"usage: {sys.argv[0]} --play <command> | --add-emulator | --remove-emulator | --boot | --migrate")
+        sys.exit(f"usage: {sys.argv[0]} --play <command> | --add-emulator | --remove-emulator | --boot | --migrate | --forget-bcat")
 
 
 if __name__ == "__main__":

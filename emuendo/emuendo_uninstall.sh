@@ -1,9 +1,10 @@
 #!/bin/bash
 # Uninstaller for Emuendo, installed by emuendo.sh.
 # Removes the Emuendo emulator (from the Switch emulators and its launcher), its Ryujinx build, the
-# setup in Ports and its boot line, and sets the games that started with Emuendo back to the Switch
-# default. Asks before deleting the invite and Emuendo's own Ryujinx settings. The Switch add-on, its
-# Ryujinx and the saves, keys, firmware, updates and DLC are left alone.
+# setup in Ports and its boot line, sets the games that started with Emuendo back to the Switch
+# default and takes the games' BCAT data it put in the saves out again. Asks before deleting the
+# invite and Emuendo's own Ryujinx settings. The Switch add-on, its Ryujinx and the saves, keys,
+# firmware, updates and DLC are left alone.
 
 BUA_RAW="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main"
 helpers="$(curl -fsSL "${BUA_RAW}/app/bua_uninstall_helpers.sh")" \
@@ -34,6 +35,10 @@ main() {
     removed=""
     if [ -f "${APP_DIR}/emuendo_launch.py" ]; then
         removed=$(python3 "${APP_DIR}/emuendo_launch.py" --remove-emulator)
+    fi
+    # The games' BCAT data Emuendo put in the shared saves (what it wrote, if still unchanged)
+    if [ -f "${APP_DIR}/emuendo_launch.py" ]; then
+        python3 "${APP_DIR}/emuendo_launch.py" --forget-bcat
     fi
     # Games and the system set to Emuendo go back to the Switch default
     if [ -f "${BATOCERA_CONF}" ]; then
