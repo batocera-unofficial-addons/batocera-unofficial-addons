@@ -229,8 +229,10 @@ bua_es_lists() {
 # up after 5 minutes.
 bua_reload_games_and_wait() {
     local waited=0
-    echo "Waiting for EmulationStation to reload its game lists..."
-    curl -s "${BUA_ES_API}/reloadgames" >/dev/null 2>&1
+    echo "Waiting for EmulationStation to reload its game lists (this can take a few minutes)..."
+    # "command": in the BUA app, curl is a function that puts reloads off
+    # until BUA closes, and this would wait the full 5 minutes for nothing
+    command curl -s "${BUA_ES_API}/reloadgames" >/dev/null 2>&1
     while [ "${waited}" -lt 300 ]; do
         sleep 5
         waited=$((waited + 5))
@@ -266,4 +268,45 @@ bua_kept() {
     done
     [ "${shown}" = true ] && echo "Delete what you no longer need to free the space, or reinstall to use it again."
     return 0
+}
+
+# bua_ask_data <title> <what> <path>...
+# For the user's own data (saves, settings, logins): asks once whether to
+# delete the paths that exist. No keeps them and prints where they are.
+bua_ask_data() {
+    local title="$1" what="$2" path list="" found=()
+    shift 2
+    for path in "$@"; do
+        [ -n "${path}" ] && [ -e "${path}" ] || continue
+        found+=("${path}")
+        list="${list}\n${path}"
+    done
+    [ "${#found[@]}" -gt 0 ] || return 0
+    if bua_ask "${title}" "Also delete your ${what}?\n${list}"; then
+        rm -rf "${found[@]}"
+    else
+        bua_kept "${what}" "${found[@]}"
+    fi
+    return 0
+}
+
+# bua_remove_program_files <add-on folder> [name to keep]...
+# For an add-on that uses its own folder as its home folder: removes the
+# program files and caches, and leaves the user's data, which is everything
+# hidden (.config, .mozilla...) and the usual personal folders. Ask about
+# what is left with bua_ask_data.
+bua_remove_program_files() {
+    local dir="$1" item name keep
+    shift
+    [ -n "${dir}" ] && [ -d "${dir}" ] || return 0
+    for item in "${dir}"/*; do
+        [ -e "${item}" ] || [ -L "${item}" ] || continue
+        name="${item##*/}"
+        for keep in Desktop Documents Downloads Music Pictures Videos "$@"; do
+            [ "${name}" = "${keep}" ] && continue 2
+        done
+        rm -rf "${item}"
+    done
+    rm -rf "${dir}/.cache"
+    bua_remove_empty_dirs "${dir}"
 }

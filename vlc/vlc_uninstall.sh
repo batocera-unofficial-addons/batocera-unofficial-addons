@@ -2,6 +2,14 @@
 # VLC uninstaller for Batocera. Removes the AppImage, the Ports launcher and
 # its gamelist entry, the desktop entry and the custom.sh line that restores it.
 #   curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/vlc/vlc_uninstall.sh | bash
+# Asks before deleting your settings: No keeps them,
+# and a reinstall picks them up again. With --ignore-warning they are
+# deleted without asking.
+
+BUA_RAW="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main"
+helpers="$(curl -fsSL "${BUA_RAW}/app/bua_uninstall_helpers.sh")" \
+    || { echo "Could not download BUA's uninstall helpers; nothing was removed."; exit 1; }
+eval "${helpers}"
 
 # Same names and values as vlc.sh
 APP_NAME="VLC"
@@ -16,6 +24,7 @@ RESTORE_SCRIPT="/userdata/system/configs/${APP_NAME,,}/restore_desktop_entry.sh"
 CUSTOM_STARTUP="/userdata/system/custom.sh"
 
 main() {
+    bua_uninstall_args "$@"
     echo "========================================="
     echo "Uninstalling: ${APP_NAME}"
     echo "========================================="
@@ -40,8 +49,8 @@ main() {
     echo "Removing ${ADDONS_DIR}/${APP_NAME,,}"
     rm -rf "${ADDONS_DIR:?}/${APP_NAME,,}"
 
-    # The launcher runs VLC with HOME=/, so its settings are written here
-    echo "Removing ${APP_NAME} settings"
+    # Launchers from before the HOME change kept them in / (RAM, gone at the
+    # next reboot anyway)
     rm -rf "/.config/${APP_NAME,,}" "/.local/share/${APP_NAME,,}"
 
     echo "Removing Ports launcher and logo"
@@ -53,6 +62,9 @@ main() {
         xmlstarlet ed -d "/gameList/game[path='./${APP_NAME}.sh']" "${GAME_LIST}" > "${GAME_LIST}.tmp" && mv "${GAME_LIST}.tmp" "${GAME_LIST}"
         rm -f "${GAME_LIST}.tmp"
     fi
+
+    bua_ask_data "${APP_NAME}" "${APP_NAME} settings" \
+        "/userdata/system/.config/${APP_NAME,,}" "/userdata/system/.local/share/${APP_NAME,,}"
 
     echo "Refreshing Ports menu..."
     curl -s http://127.0.0.1:1234/reloadgames

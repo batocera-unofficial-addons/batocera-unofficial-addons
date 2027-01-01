@@ -3,12 +3,20 @@
 # Removes the AppImage, the Ports launcher, logo and gamelist entry, the log
 # the launcher creates, the desktop entry and the custom.sh line that
 # restores it at boot. Chrome's own launcher sets HOME to the add-on folder,
-# so its profile goes with it; the web apps that run on Chrome (Netflix,
-# Spotify, ...) start it with the HOME of ES, so their shared profile in
-# /userdata/system is removed too.
+# so its profile is in there; the web apps that run on Chrome (Netflix,
+# Spotify, ...) start it with the HOME of ES, so their shared profile is in
+# /userdata/system.
 # Asks first when installed web apps still run on Chrome; to remove it
 # without asking (in the BUA app: LB+RB on the installed apps screen):
 #   curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/chrome/chrome_uninstall.sh | bash -s -- --ignore-warning
+# Asks before deleting your profile (bookmarks, logins), also used by the web apps that run on Chrome: No keeps them,
+# and a reinstall picks them up again. With --ignore-warning they are
+# deleted without asking.
+
+BUA_RAW="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main"
+helpers="$(curl -fsSL "${BUA_RAW}/app/bua_uninstall_helpers.sh")" \
+    || { echo "Could not download BUA's uninstall helpers; nothing was removed."; exit 1; }
+eval "${helpers}"
 
 APPNAME="Chrome"
 APPDIR="/userdata/system/add-ons/google-chrome"
@@ -93,7 +101,7 @@ confirm_removal() {
 main() {
     case "${1-}" in
         "") ;;
-        --ignore-warning) ignore_warning=true ;;
+        --ignore-warning) ignore_warning=true; bua_uninstall_args "$1" ;;
         *) echo "Usage: chrome_uninstall.sh [--ignore-warning]"; exit 2 ;;
     esac
 
@@ -108,13 +116,12 @@ main() {
     curl -s -X POST "http://127.0.0.1:1234/removegames/ports" \
         -d "<gameList><game><path>${PORT_SCRIPT}</path></game></gameList>" >/dev/null 2>&1
 
-    rm -rf "${APPDIR:?}"
+    bua_remove_program_files "${APPDIR}"
     rm -f "${PORT_SCRIPT}" "${PORTS_DIR}/images/chrome-logo.png"
     rm -f "${LOG_FILE}"
 
-    # Profile and cache of the web apps, which start Chrome with HOME
-    # /userdata/system.
-    rm -rf /userdata/system/.config/google-chrome /userdata/system/.cache/google-chrome
+    # Cache of the web apps, which start Chrome with HOME /userdata/system
+    rm -rf /userdata/system/.cache/google-chrome
 
     rm -f "${DESKTOP_FILE}"
     rm -rf "/userdata/system/configs/${APPNAME,,}"
@@ -128,6 +135,7 @@ main() {
         xmlstarlet ed -d "/gameList/game[path='./GoogleChrome.sh']" "${GAMELIST}" > "${GAMELIST}.tmp" \
             && mv "${GAMELIST}.tmp" "${GAMELIST}"
     fi
+    bua_ask_data "Google Chrome" "Google Chrome profile (bookmarks, logins), also used by the web apps that run on Chrome" "${APPDIR}" "/userdata/system/.config/google-chrome"
     curl -s http://127.0.0.1:1234/reloadgames >/dev/null 2>&1
 
     echo "Google Chrome has been removed."

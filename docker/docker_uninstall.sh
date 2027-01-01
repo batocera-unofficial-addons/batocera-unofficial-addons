@@ -44,8 +44,13 @@ ask() {
 }
 
 confirm_removal() {
-    local apps line list=""
+    local apps line list="" podman
     apps="$(dependents)"
+    # Podman's containers are removed too; they are only listed when Podman
+    # can be run
+    podman="$(podman ps -a --format '{{.Names}} ({{.Image}}, Podman)' 2>/dev/null)"
+    [ -n "${podman}" ] && apps="${apps:+${apps}
+}${podman}"
     [ -z "${apps}" ] && return 0
 
     while IFS= read -r line; do
