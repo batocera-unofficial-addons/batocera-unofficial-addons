@@ -48,6 +48,7 @@ ZIP_FILE="$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.zip"
 wget -q --show-progress -O "$ZIP_FILE" "$zip_url"
 
 if [ $? -ne 0 ]; then
+    rm -f "${ZIP_FILE:?}"
     dialog --title "$APP_NAME" --msgbox "Failed to download $APP_NAME zip." 8 60
     exit 1
 fi
@@ -73,7 +74,7 @@ else
 fi
 
 
-chmod a+x "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}/$APP_NAME/xonotic-linux-sdl.sh"
+chmod a+x "$ADDONS_DIR/${APP_NAME,,}/$APP_NAME/xonotic-linux-sdl.sh"
 echo "$APP_NAME downloaded and marked as executable."
 
 # Create persistent log directory
@@ -103,7 +104,8 @@ exec &> >(tee -a "\$log_file")
 echo "\$(date): Launching $APP_NAME"
 
 # Launch Xonotic
-    \${xono} "\$@" > "\${log_file}" 2>&1
+if [ -x "\${xono}" ]; then
+    "\${xono}" "\$@" > "\${log_file}" 2>&1
     echo "$APP_NAME exited."
 else
     echo "$APP_NAME not found or not executable."

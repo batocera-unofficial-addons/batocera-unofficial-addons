@@ -18,12 +18,13 @@ mkdir -p "$images" "$extra" 2>/dev/null
 touch "$processed_list"
 rm -rf "$check" "$all"
 
-# Clean up invalid entries in the processed list
+# Clean up entries whose launcher is gone. A launcher is named after the game
+# and holds its ID.
 temp_processed_list="$extra/temp_processed_games.txt"
-touch "$temp_processed_list"
+: > "$temp_processed_list"
 
 while read -r processed_gid; do
-  if [[ -f "$roms/$processed_gid.txt" ]]; then
+  if [[ -n "$processed_gid" ]] && grep -qsxF "$processed_gid" "$roms"/*.txt; then
     echo "$processed_gid" >> "$temp_processed_list"
   else
     echo "Removing invalid entry: $processed_gid from processed list."
@@ -94,20 +95,32 @@ if [[ -e "$list" && $nrgames -gt 0 ]]; then
       mv "$images/$icon" "$images/$sanitized_name.$ext" 2>/dev/null
     fi
 
-    # Check and clean outdated files
-    find "$roms" -maxdepth 1 -type f -not -name '*.txt' -exec basename {} \; > "$all"
+    # Check and clean outdated files (never the gamelist: it holds the user's
+    # favorites and play counts)
+    find "$roms" -maxdepth 1 -type f -not -name '*.txt' -not -name 'gamelist.xml*' -exec basename {} \; > "$all"
     dos2unix "$all" 2>/dev/null
-    for thisrom in $(cat "$all"); do
+    while IFS= read -r thisrom; do
       romcheck=$(cat "$roms/$thisrom" 2>/dev/null)
       if [[ -z "$romcheck" || ! -e "$icons/$romcheck.png" ]]; then
         rm -f "$roms/$thisrom" "$images/$romcheck.png" "$images/$romcheck.jpg"
       fi
-    done
+    done < "$all"
 
     # Create .txt file for the game if not exists
     if [[ ! -f "$roms/$sanitized_name.txt" ]]; then
       echo "$gid" > "$roms/$sanitized_name.txt"
       echo "$gid" >> "$check"
+    fi
+
+    # Until Heroic has logged the game's name, look for it again next time
+    [[ "$game_name" == "$gid" ]] && continue
+
+    # The launcher made before the name was known
+    if [[ "$sanitized_name" != "$gid" && -f "$roms/$gid.txt" ]]; then
+      rm -f "${roms:?}/${gid:?}.txt" "${images:?}/${gid:?}.png" "${images:?}/${gid:?}.jpg"
+      if grep -qsF "./$gid.txt<" "$GAMELIST_PATH"; then
+        xmlstarlet ed -L -d "/gameList/game[path='./$gid.txt']" "$GAMELIST_PATH"
+      fi
     fi
 
     # Add game to processed list
@@ -125,13 +138,16 @@ for TXT_FILE in "$roms"/*.txt; do
   if [[ -f "$TXT_FILE" ]]; then
     FILE_NAME="$(basename "$TXT_FILE" .txt)"
     MATCHING_IMAGE="$images/$FILE_NAME.jpg"
+    XML_NAME="${FILE_NAME//&/&amp;}"
 
-    if [[ -f "$MATCHING_IMAGE" ]]; then
+    # Only add missing games: EmulationStation keeps the favorite and play
+    # count in the entry
+    if [[ -f "$MATCHING_IMAGE" ]] && ! grep -qF "./$XML_NAME.txt<" "$GAMELIST_PATH"; then
       xmlstarlet ed -L \
-        -d "/gameList/game[path='./${TXT_FILE##*/}']" -s "/gameList" -t elem -n "game" -v "" \
-        -s "/gameList/game[last()]" -t elem -n "path" -v "./$(basename "$TXT_FILE")" \
-        -s "/gameList/game[last()]" -t elem -n "name" -v "${FILE_NAME//_/ }" \
-        -s "/gameList/game[last()]" -t elem -n "image" -v "./images/$(basename "$MATCHING_IMAGE")" \
+        -s "/gameList" -t elem -n "game" -v "" \
+        -s "/gameList/game[last()]" -t elem -n "path" -v "./$XML_NAME.txt" \
+        -s "/gameList/game[last()]" -t elem -n "name" -v "${XML_NAME//_/ }" \
+        -s "/gameList/game[last()]" -t elem -n "image" -v "./images/$XML_NAME.jpg" \
         -s "/gameList/game[last()]" -t elem -n "rating" -v "0" \
         -s "/gameList/game[last()]" -t elem -n "releasedate" -v "19700101T010000" \
         -s "/gameList/game[last()]" -t elem -n "lang" -v "en" \

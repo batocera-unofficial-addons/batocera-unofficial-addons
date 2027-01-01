@@ -28,7 +28,7 @@ elif [[ "$FILE_URL" =~ \.tar\.xz$ ]]; then
 elif [[ "$FILE_URL" =~ \.zip$ ]]; then
     ARCHIVE_EXTENSION="zip"
     # -o: overwrite without asking, for a reinstall or update over the game
-    EXTRACT_CMD="unzip -o -j"
+    EXTRACT_CMD="unzip -o"
     STRIP_COMPONENTS=""
 else
     dialog --title "$APP_NAME" --msgbox "Error: Unsupported archive format in FILE_URL" 8 60
@@ -72,6 +72,14 @@ $EXTRACT_CMD "$DOWNLOAD_PATH" $STRIP_COMPONENTS </dev/null
 if [ $? -ne 0 ]; then
     dialog --title "$APP_NAME" --msgbox "Failed to extract $APP_NAME. Exiting." 8 60
     exit 1
+fi
+
+# A zip is unpacked with its top folder (tar strips it): move the files up
+if [ "$ARCHIVE_EXTENSION" = "zip" ]; then
+    top=$(unzip -Z1 "$DOWNLOAD_PATH" | cut -d/ -f1 | sort -u)
+    if [ -d "$top" ]; then
+        cp -a "$top/." . && rm -rf "./${top:?}"
+    fi
 fi
 
 # Optional: Remove archive after extraction to save space

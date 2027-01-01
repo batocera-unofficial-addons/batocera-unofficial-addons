@@ -57,6 +57,10 @@ DIR="${FILE%.tgz}"
 cd "$DIR" || exit 1
 
 mkdir -p /userdata/system/add-ons/tailscale
+# On an update: stop the running version before replacing it
+pkill -f "^/userdata/system/add-ons/tailscale/tailscaled"
+sleep 1
+rm -rf /userdata/system/add-ons/tailscale/systemd
 
 mv systemd /userdata/system/add-ons/tailscale/systemd
 mv tailscale /userdata/system/add-ons/tailscale/tailscale
@@ -72,7 +76,16 @@ mkdir -p /userdata/system/services
 cat << 'EOF' > /userdata/system/services/tailscale
 #!/bin/bash
 
-if [[ "$1" != "start" ]]; then
+TS_DIR="/userdata/system/add-ons/tailscale"
+
+case "$1" in
+  start) ;;
+  stop) pkill -f "^$TS_DIR/tailscaled"; exit 0 ;;
+  status) pgrep -f "^$TS_DIR/tailscaled" >/dev/null && echo "started" || echo "stopped"; exit 0 ;;
+  *) exit 0 ;;
+esac
+
+if pgrep -f "^$TS_DIR/tailscaled" >/dev/null; then
   exit 0
 fi
 
@@ -102,10 +115,19 @@ mv "$temp_sysctl_config" "$sysctl_config"
 sysctl -p "$sysctl_config"
 
 # Start Tailscale daemon
-/userdata/system/add-ons/tailscale/tailscaled -state /userdata/system/add-ons/tailscale/state > /userdata/system/add-ons/tailscale/tailscaled.log 2>&1 &
+"$TS_DIR/tailscaled" -state "$TS_DIR/state" > "$TS_DIR/tailscaled.log" 2>&1 &
 
-# Bring up Tailscale with specific options
-/userdata/system/add-ons/tailscale/tailscale up --advertise-routes=192.168.1.0/24 --snat-subnet-routes=false --accept-routes
+# tailscaled reconnects by itself with the settings it saved, so "up" is only
+# for the first login. Change settings (subnet routes, exit node...) with
+# "tailscale set"; they are kept.
+for _ in $(seq 30); do
+  state=$("$TS_DIR/tailscale" status --json 2>/dev/null | grep -o '"BackendState": *"[^"]*"' | cut -d'"' -f4)
+  case "$state" in
+    NeedsLogin) "$TS_DIR/tailscale" up; break ;;
+    Running|Stopped|NeedsMachineAuth) break ;;
+  esac
+  sleep 1
+done
 EOF
 
 chmod +x /userdata/system/services/tailscale

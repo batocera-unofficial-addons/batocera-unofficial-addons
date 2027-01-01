@@ -31,11 +31,19 @@ mkdir -p "$SERVICES_DIR"
 
 # === STEP 3: Download .tar.gz file ===
 echo "Downloading $TAR_NAME..."
-curl -L "$TAR_URL" -o "$ADDONS_DIR/$TAR_NAME"
+if ! curl -fL "$TAR_URL" -o "$ADDONS_DIR/$TAR_NAME"; then
+    rm -f "${ADDONS_DIR:?}/${TAR_NAME:?}"
+    dialog --msgbox "Failed to download x11vnc. Check your connection and try again." 8 55
+    exit 1
+fi
 
 # === STEP 4: Extract the .tar.gz ===
 echo "Extracting $TAR_NAME to $ADDONS_DIR..."
-tar -xzf "$ADDONS_DIR/$TAR_NAME" -C "$ADDONS_DIR"
+if ! tar -xzf "$ADDONS_DIR/$TAR_NAME" -C "$ADDONS_DIR"; then
+    rm -f "${ADDONS_DIR:?}/${TAR_NAME:?}"
+    dialog --msgbox "Failed to unpack x11vnc." 8 55
+    exit 1
+fi
 
 # === STEP 5: Set executable permissions for bin/*
 echo "Setting executable permissions..."
@@ -47,7 +55,12 @@ rm "$ADDONS_DIR/$TAR_NAME"
 
 # === STEP 7: Download the service script ===
 echo "Downloading service script..."
-curl -L "$SERVICE_URL" -o "$SERVICES_DIR/$SERVICE_NAME"
+if ! curl -fL "$SERVICE_URL" -o "$SERVICES_DIR/$SERVICE_NAME.new"; then
+    rm -f "${SERVICES_DIR:?}/${SERVICE_NAME:?}.new"
+    dialog --msgbox "Failed to download the x11vnc service. Check your connection and try again." 8 55
+    exit 1
+fi
+mv -f "$SERVICES_DIR/$SERVICE_NAME.new" "$SERVICES_DIR/$SERVICE_NAME"
 
 # === STEP 8: Make the service script executable ===
 echo "Making service script executable..."

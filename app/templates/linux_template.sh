@@ -27,7 +27,7 @@ elif [[ "$FILE_URL" =~ \.tar\.xz$ ]]; then
     STRIP_COMPONENTS="--strip-components=1"
 elif [[ "$FILE_URL" =~ \.zip$ ]]; then
     ARCHIVE_EXTENSION="zip"
-    EXTRACT_CMD="unzip -j"
+    EXTRACT_CMD="unzip -o"
     STRIP_COMPONENTS=""
 else
     echo "Error: Unsupported archive format in FILE_URL"
@@ -69,6 +69,14 @@ $EXTRACT_CMD "$DOWNLOAD_PATH" $STRIP_COMPONENTS
 if [ $? -ne 0 ]; then
     echo "Failed to extract $APP_NAME. Exiting."
     exit 1
+fi
+
+# A zip is unpacked with its top folder (tar strips it): move the files up
+if [ "$ARCHIVE_EXTENSION" = "zip" ]; then
+    top=$(unzip -Z1 "$DOWNLOAD_PATH" | cut -d/ -f1 | sort -u)
+    if [ -d "$top" ]; then
+        cp -a "$top/." . && rm -rf "./${top:?}"
+    fi
 fi
 
 # Optional: Remove archive after extraction to save space
