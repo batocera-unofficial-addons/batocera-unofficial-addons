@@ -293,11 +293,11 @@
    "tag": "v0.26.0"
   },
   "89luca89/distrobox": {
-   "assets_updated_at": "2026-12-25T00:28:51Z",
-   "id": 496760472,
+   "assets_updated_at": "2026-12-31T23:20:57Z",
+   "id": 505928701,
    "prerelease": false,
-   "published_at": "2026-12-25T00:28:52Z",
-   "tag": "2.0.0"
+   "published_at": "2026-12-31T23:20:58Z",
+   "tag": "2.0.1"
   },
   "AzaharPlus/AzaharPlus": {
    "assets_updated_at": "2026-12-04T07:43:17Z",
@@ -963,11 +963,11 @@
    "tag": "v7.1"
   },
   "crazyriddler/xbased": {
-   "assets_updated_at": "2026-12-31T18:08:32Z",
-   "id": 505687858,
+   "assets_updated_at": "2027-01-01T00:05:19Z",
+   "id": 505956845,
    "prerelease": false,
-   "published_at": "2026-12-31T18:08:33Z",
-   "tag": "v1.4.14"
+   "published_at": "2027-01-01T00:05:20Z",
+   "tag": "v1.4.15"
   },
   "elripalda/RecompLauncher": {
    "assets_updated_at": "2026-12-27T10:25:52Z",
@@ -1087,11 +1087,11 @@
    "tag": "nightly"
   },
   "openarcadeloader/openarcadeloader": {
-   "assets_updated_at": "2026-12-31T12:55:58Z",
-   "id": 505362269,
+   "assets_updated_at": "2026-12-31T21:55:33Z",
+   "id": 505871996,
    "prerelease": false,
-   "published_at": "2026-12-31T12:55:59Z",
-   "tag": "v0.55"
+   "published_at": "2026-12-31T21:55:33Z",
+   "tag": "v0.57"
   },
   "peazip/PeaZip": {
    "assets_updated_at": "2026-12-05T08:08:32Z",
@@ -1130,13 +1130,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261231094419-x86_64.AppImage": "2026-12-31T12:16:32Z",
-    "firefox-nightly-164.0.r20261231094419-x86_64.AppImage.zsync": "2026-12-31T12:16:34Z"
+    "firefox-nightly-164.0.r20261231213711-x86_64.AppImage": "2027-01-01T00:32:53Z",
+    "firefox-nightly-164.0.r20261231213711-x86_64.AppImage.zsync": "2027-01-01T00:32:54Z"
    },
-   "assets_updated_at": "2026-12-31T12:16:34Z",
-   "id": 505323536,
+   "assets_updated_at": "2027-01-01T00:32:54Z",
+   "id": 505975611,
    "prerelease": false,
-   "published_at": "2026-12-31T12:16:14Z",
+   "published_at": "2027-01-01T00:32:43Z",
    "tag": "firefox-nightly"
   },
   "supertuxkart/stk-code": {
