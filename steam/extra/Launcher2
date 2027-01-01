@@ -87,32 +87,31 @@ else
   echo "Launching Steam in normal mode..."
   /userdata/system/add-ons/steam/steam &
 fi
+STEAM_PID=$!
 
-echo "Steam launched. Waiting for window to appear..."
+echo "Steam launched. Monitoring until it closes..."
 
-# Wait for Steam window to appear
-TIMEOUT=240
-ELAPSED=0
-STEAM_FOUND=0
+# Setup and updates close one window before the next one opens, so a missing
+# window means nothing until Steam's own client (steamwebhelper) has shown one.
+# After that, Steam counts as closed when its window stays away. If Steam
+# itself ends, there is nothing left to wait for.
+CLIENT_SHOWN=0
+GONE=0
 
-while [ $ELAPSED -lt $TIMEOUT ]; do
-  if wmctrl -l | grep -qi "Steam"; then
-    STEAM_FOUND=1
-    break
+while kill -0 "$STEAM_PID" 2>/dev/null; do
+  if ! pgrep -f steamwebhelper >/dev/null; then
+    GONE=0
+  elif wmctrl -l | grep -qi "Steam"; then
+    CLIENT_SHOWN=1
+    GONE=0
+  else
+    GONE=$((GONE + 2))
+    [ "$CLIENT_SHOWN" -eq 1 ] && [ "$GONE" -ge 10 ] && break
+    if [ "$GONE" -ge 240 ]; then
+      echo "Steam window did not appear within $GONE seconds. Exiting..."
+      exit 1
+    fi
   fi
-  sleep 1
-  ELAPSED=$((ELAPSED + 1))
-done
-
-if [ $STEAM_FOUND -eq 0 ]; then
-  echo "Steam window did not appear within $TIMEOUT seconds. Exiting..."
-  exit 1
-fi
-
-echo "Steam window detected. Monitoring until it closes..."
-
-# Monitor - wait until Steam window disappears
-while wmctrl -l | grep -qi "Steam"; do
   sleep 2
 done
 
