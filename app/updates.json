@@ -804,8 +804,8 @@
    ],
    "folder": "kytyps5",
    "keeps_settings": true,
-   "script": "6cba5e5dac5fa31a",
-   "script_since": "2026-12-30T03:47:24Z",
+   "script": "254842bc7af2f1e4",
+   "script_since": "2027-01-01T20:36:00Z",
    "sources": {
     "github KytyPS5/KytyPS5@newest": {
      "id": "e0f74d6479dc19c9",
@@ -1557,9 +1557,9 @@
      "since": "2025-10-06T13:57:12Z"
     },
     "forgejo git.ryujinx.app/ryubing/canary": {
-     "id": "3a7490f29ba43349",
-     "label": "1.4.18",
-     "since": "2026-12-21T22:41:28Z"
+     "id": "e1cc709c6291e3fe",
+     "label": "1.4.19",
+     "since": "2027-01-01T19:37:15Z"
     },
     "forgejo git.ryujinx.app/ryubing/ryujinx": {
      "id": "73f1c60a672da10d",
