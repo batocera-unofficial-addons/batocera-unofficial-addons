@@ -49,22 +49,30 @@ mkdir -p "$data_dir/home"
 
 # Start Ubuntu MATE Docker container
 dialog --title "Starting ${APPNAME}" --infobox "Launching ${APPNAME} (Webtop - MATE) using Docker..." 10 50
-docker run -d \
-  --name=ubuntu-mate \
-  -e PUID=$(id -u) \
-  -e PGID=$(id -g) \
-  -e TZ=$(cat /etc/timezone) \
-  -e SUBFOLDER=/ \
-  -p ${HOST_PORT}:3001 \
-  -v "$data_dir:/config" \
-  -v "$data_dir/home:/home/ubuntu" \
-  --shm-size="2gb" \
-  --restart unless-stopped \
-  lscr.io/linuxserver/webtop:ubuntu-mate
+if docker container inspect ubuntu-mate &> /dev/null; then
+    # Already installed. Programs and apps added to it live in the container,
+    # so it is started again, never replaced.
+    docker start ubuntu-mate
+    HOST_PORT=$(docker port ubuntu-mate 3001/tcp | head -n1 | sed 's/.*://')
+    NOTE="\n\n${APPNAME} was already installed, so its container was kept. For a newer version, uninstall ${APPNAME} and install it again."
+else
+    docker run -d \
+      --name=ubuntu-mate \
+      -e PUID=$(id -u) \
+      -e PGID=$(id -g) \
+      -e TZ=$(cat /etc/timezone) \
+      -e SUBFOLDER=/ \
+      -p ${HOST_PORT}:3001 \
+      -v "$data_dir:/config" \
+      -v "$data_dir/home:/home/ubuntu" \
+      --shm-size="2gb" \
+      --restart unless-stopped \
+      lscr.io/linuxserver/webtop:ubuntu-mate
+fi
 
 # Final message
-if docker ps -q -f name=ubuntu-mate &> /dev/null; then
-    MSG="${APPNAME} container has been started successfully.\n\nAccess it via: https://<your-ip>:${HOST_PORT}\n\nHTTPS is required (plain HTTP no longer works).\nYour browser will warn about a self-signed certificate - accept it to continue."
+if [ -n "$(docker ps -q -f name=^ubuntu-mate$)" ]; then
+    MSG="${APPNAME} container has been started successfully.\n\nAccess it via: https://<your-ip>:${HOST_PORT}\n\nHTTPS is required (plain HTTP no longer works).\nYour browser will warn about a self-signed certificate - accept it to continue.${NOTE}"
 else
     MSG="Failed to start ${APPNAME}. Please check Docker logs for troubleshooting."
 fi

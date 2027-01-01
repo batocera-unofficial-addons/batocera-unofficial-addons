@@ -29,7 +29,12 @@ mkdir -p "$directory"
 cd "$directory"
 
 # Download the file with the specified filename
-wget -q --show-progress "$url" -O "$filename"
+if ! wget -q --show-progress "$url" -O "$filename.new"; then
+    rm -f "${filename:?}.new"
+    dialog --title "Docker" --msgbox "Failed to download Docker." 8 60
+    exit 1
+fi
+mv -f "$filename.new" "$filename"
 
 # Make the file executable
 chmod +x "$filename"
@@ -59,9 +64,17 @@ echo ""
 docker volume create portainer_data
 docker run --device /dev/dri:/dev/dri --privileged --net host --ipc host -d --name portainer --restart=always -v /var/run/docker.sock:/var/run/docker.sock -v /media:/media -v portainer_data:/data portainer/portainer-ce:latest
 
-curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/docker/docker -o /userdata/system/services/docker && chmod +x /userdata/system/services/docker
+mkdir -p /userdata/system/services
+curl -fLs https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/docker/docker -o /userdata/system/services/docker.new \
+    && mv -f /userdata/system/services/docker.new /userdata/system/services/docker && chmod +x /userdata/system/services/docker
+rm -f /userdata/system/services/docker.new
 batocera-services enable docker
 batocera-services start docker
+
+if ! docker info &> /dev/null; then
+    dialog --title "Docker" --msgbox "Docker was installed but did not start. Restart Batocera and try again." 8 60
+    exit 1
+fi
 
 dialog --title "Installation Complete" --msgbox "Done!\n\nYou can now access the Portainer GUI at:\n\nhttps://<batoceraipaddress>:9443" 10 50
 clear

@@ -68,13 +68,18 @@ DOWNLOAD_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-
 mkdir -p "$DESTINATION_DIR"
 cd "$DESTINATION_DIR"
 
-curl -L "$DOWNLOAD_URL" -o "$FILENAME"
+curl -fL "$DOWNLOAD_URL" -o "$FILENAME"
 if [[ $? -ne 0 ]]; then
+    rm -f "${FILENAME:?}"
     dialog --title "Error" --msgbox "Download failed. Please check your connection and try again." 8 60
     exit 1
 fi
 
-tar -xJf "$FILENAME" -C "$DESTINATION_DIR"
+if ! tar -xJf "$FILENAME" -C "$DESTINATION_DIR"; then
+    rm -f "${FILENAME:?}"
+    dialog --title "Error" --msgbox "Unpacking Batocera-CLI failed. Check the free space and try again." 8 60
+    exit 1
+fi
 rm -f "$FILENAME"
 chmod +x "$DESTINATION_DIR/cli/run"
 

@@ -25,8 +25,14 @@ if ! command -v docker &> /dev/null || ! docker info &> /dev/null; then
     fi
 fi
 
-# Check for port conflicts
-for port in 8989 7878 8686 8787 9696 6969; do
+# The apps enabled in an earlier install
+current_apps=$(docker container inspect -f '{{range .Config.Env}}{{println .}}{{end}}' arr-in-one 2>/dev/null)
+app_state() {
+    grep -qx "$1=true" <<< "$current_apps" && echo on || echo off
+}
+
+# Check for port conflicts (not with its own container)
+docker container inspect arr-in-one &> /dev/null || for port in 8989 7878 8686 8787 9696 6969; do
     if is_port_in_use $port; then
         dialog --title "Port Conflict" --msgbox "Port $port is already in use. Please stop any conflicting containers." 10 50
         clear
@@ -36,12 +42,18 @@ done
 
 # Ask which services to enable
 enabled_apps=$(dialog --stdout --checklist "Select which apps to enable:" 20 70 8 \
-    "SONARR"   "TV series downloader"      off  \
-    "RADARR"   "Movie downloader"          off  \
-    "LIDARR"   "Music album downloader"    off \
-    "READARR"  "Audiobook/eBook downloader" off \
-    "PROWLARR" "Indexer manager"           off  \
-    "WHISPARR" "Adult content manager"     off)
+    "SONARR"   "TV series downloader"      "$(app_state SONARR)"  \
+    "RADARR"   "Movie downloader"          "$(app_state RADARR)"  \
+    "LIDARR"   "Music album downloader"    "$(app_state LIDARR)" \
+    "READARR"  "Audiobook/eBook downloader" "$(app_state READARR)" \
+    "PROWLARR" "Indexer manager"           "$(app_state PROWLARR)"  \
+    "WHISPARR" "Adult content manager"     "$(app_state WHISPARR)")
+
+if [ -z "$enabled_apps" ]; then
+    dialog --title "${APPNAME}" --msgbox "No apps were chosen. Nothing was changed." 8 50
+    clear
+    exit 1
+fi
 
 # Convert selection to env vars
 env_flags=""
@@ -59,6 +71,17 @@ mkdir -p "$data_dir/downloads"
 
 # Run container
 dialog --title "Starting ${APPNAME}" --infobox "Launching ${APPNAME} using Docker..." 10 50
+# Installed before: get the newest version first, then replace the container.
+# The apps' settings are in $data_dir/config, not in the container.
+if docker container inspect arr-in-one &> /dev/null; then
+    if ! docker pull ghcr.io/thespad/arr-in-one; then
+        dialog --title "${APPNAME}" --msgbox "Could not download the newest ${APPNAME}. The installed one was left as it is." 10 50
+        clear
+        exit 1
+    fi
+    docker stop arr-in-one > /dev/null
+    docker rm arr-in-one > /dev/null
+fi
 docker run -d \
   --name=arr-in-one \
   -e PUID=$(id -u) \
@@ -81,7 +104,7 @@ docker run -d \
   ghcr.io/thespad/arr-in-one
 
 # Final dialog message
-if docker ps -q -f name=arr-in-one &> /dev/null; then
+if [ -n "$(docker ps -q -f name=^arr-in-one$)" ]; then
     MSG="${APPNAME} container started successfully.
 
 \n\nEnabled services: ${enabled_apps//\"/ }

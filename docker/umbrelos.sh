@@ -12,7 +12,8 @@ is_port_in_use() {
 }
 
 # Check if port 80 is in use
-if is_port_in_use 80; then
+# (its own container may be the one using it)
+if ! docker container inspect umbrel &> /dev/null && is_port_in_use 80; then
     dialog --title "Port Conflict" --msgbox "Port 80 is already in use. Please ensure it is available before installing ${APPNAME}." 10 50
     clear
     exit 1
@@ -35,18 +36,24 @@ mkdir -p "$data_dir"
 
 # Start Umbrel Docker container
 dialog --title "Starting ${APPNAME}" --infobox "Launching ${APPNAME} using Docker..." 10 50
-docker run -d \
-  --name=umbrel \
-  -p 80:80 \
-  -v "$data_dir:/data" \
-  -v /var/run/docker.sock:/var/run/docker.sock \
-  --pid=host \
-  --stop-timeout 60 \
-  dockurr/umbrel
+if docker container inspect umbrel &> /dev/null; then
+    # Already installed: start it again
+    docker start umbrel
+    NOTE="\n\n${APPNAME} was already installed, so its container was kept."
+else
+    docker run -d \
+      --name=umbrel \
+      -p 80:80 \
+      -v "$data_dir:/data" \
+      -v /var/run/docker.sock:/var/run/docker.sock \
+      --pid=host \
+      --stop-timeout 60 \
+      dockurr/umbrel
+fi
 
 # Final message
-if docker ps -q -f name=umbrel &> /dev/null; then
-    MSG="${APPNAME} Docker container has been set up successfully.\n\nAccess it at: http://<your-ip>\n\nData directory: $data_dir"
+if [ -n "$(docker ps -q -f name=^umbrel$)" ]; then
+    MSG="${APPNAME} Docker container has been set up successfully.\n\nAccess it at: http://<your-ip>\n\nData directory: $data_dir${NOTE}"
 else
     MSG="Failed to start ${APPNAME} Docker container. Please check Docker logs for more information."
 fi
