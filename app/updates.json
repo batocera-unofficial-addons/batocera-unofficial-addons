@@ -400,9 +400,9 @@
    "script_since": "2026-12-28T05:41:59Z",
    "sources": {
     "github 89luca89/distrobox": {
-     "id": "ceeff3909d8a841d",
-     "label": "2.0.0",
-     "since": "2026-12-25T00:28:51Z"
+     "id": "ca3dc2c7749a012b",
+     "label": "2.0.1",
+     "since": "2026-12-31T23:20:58Z"
     }
    }
   },
@@ -549,9 +549,9 @@
    "script_since": "2026-11-26T16:35:27Z",
    "sources": {
     "github srevinsaju/Firefox-AppImage@firefox-nightly": {
-     "id": "07ee11bab6f33db5",
+     "id": "236e12f8ee828931",
      "label": "firefox-nightly",
-     "since": "2026-12-31T12:16:34Z"
+     "since": "2027-01-01T00:32:54Z"
     }
    }
   },
@@ -951,9 +951,9 @@
    "script_since": "2026-12-12T23:57:30Z",
    "sources": {
     "github nzp-team/nzportable@nightly/nzportable-linux64.zip": {
-     "id": "3bf160a23f514604",
-     "label": "2026-12-24",
-     "since": "2026-12-24T14:46:50Z"
+     "id": "c7ee2b40f3c751aa",
+     "label": "2027-01-01",
+     "since": "2027-01-01T02:09:28Z"
     }
    }
   },
@@ -1003,9 +1003,9 @@
    "script_since": "2026-12-28T04:36:34Z",
    "sources": {
     "github openarcadeloader/openarcadeloader": {
-     "id": "048b11ee53676ac9",
-     "label": "v0.55",
-     "since": "2026-12-31T12:55:59Z"
+     "id": "464a48c65935aa1b",
+     "label": "v0.57",
+     "since": "2026-12-31T21:55:33Z"
     }
    }
   },
@@ -1593,9 +1593,9 @@
    "script_since": "2026-12-30T19:24:54Z",
    "sources": {
     "github Eglantine-Community/Eglantine": {
-     "id": "dea12765a7554063",
-     "label": "v1.2.1",
-     "since": "2026-12-29T00:08:24Z"
+     "id": "bea587a7d5dac309",
+     "label": "v1.3.0",
+     "since": "2026-12-31T22:38:11Z"
     },
     "github zortos293/Lichii": {
      "id": "d007c1846e5e4cee",
@@ -1984,9 +1984,9 @@
    "script_since": "2026-12-29T04:13:30Z",
    "sources": {
     "github crazyriddler/xbased": {
-     "id": "88d825ab3db9906a",
-     "label": "v1.4.14",
-     "since": "2026-12-31T18:08:33Z"
+     "id": "7d0b7d7909289aba",
+     "label": "v1.4.15",
+     "since": "2027-01-01T00:05:20Z"
     }
    }
   }
