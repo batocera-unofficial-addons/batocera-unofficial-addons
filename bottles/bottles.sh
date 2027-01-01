@@ -52,6 +52,12 @@ install_bottles() {
     flatpak install --system -y flathub com.usebottles.bottles &> "$LOGFILE" &
     show_progress_bar_from_log "$LOGFILE" $!
 
+    if ! flatpak info --system com.usebottles.bottles &> /dev/null; then
+        tail -n 20 "$LOGFILE"
+        dialog --title "$APPNAME" --msgbox "$APPNAME could not be installed from Flathub.\n\nSee $LOGFILE for details." 10 60
+        exit 1
+    fi
+
     echo "Updating Batocera Flatpaks..."
     batocera-flatpak-update &> /dev/null
     

@@ -34,7 +34,7 @@ libs=("liblauncher.tar.bz2.partaa" "liblauncher.tar.bz2.partab" "liblauncher.tar
 for lib in "${libs[@]}"; do
     echo -e "${GREEN}Downloading $lib...${X}"
     wget --progress=bar --no-check-certificate -q -O "$LIBPATH/$lib" "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/minecraft/extra/lib/$lib"
-    if [[ ! -f "$LIBPATH/$lib" ]]; then
+    if [[ ! -s "$LIBPATH/$lib" ]]; then
         dialog --title "Minecraft" --msgbox "Failed to download $lib. Aborting." 8 60
         exit 1
     fi
@@ -60,8 +60,9 @@ fi
 # Download Minecraft AppImage
 cd $IMAGEPATH
 echo -e "${GREEN}Downloading Minecraft AppImage...${X}"
-wget --progress=bar --no-check-certificate -q -O "$IMAGEPATH/$AppName" "$APPLINK"
-if [[ ! -f "$IMAGEPATH/$AppName" ]]; then
+wget --progress=bar --no-check-certificate -q -O "$IMAGEPATH/$AppName.new" "$APPLINK" && mv -f "$IMAGEPATH/$AppName.new" "$IMAGEPATH/$AppName"
+if [[ $? -ne 0 ]]; then
+    rm -f "${IMAGEPATH:?}/${AppName:?}.new"
     dialog --title "Minecraft" --msgbox "Failed to download Minecraft AppImage. Aborting." 8 60
     exit 1
 fi
@@ -71,7 +72,7 @@ chmod a+x "$IMAGEPATH/$AppName"
 cd $PORTSPATH
 echo -e "${GREEN}Downloading Minecraft.sh.keys...${X}"
 wget --progress=bar --no-check-certificate -q -O "$PORTSPATH/Minecraft.sh.keys" "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/minecraft/extra/Minecraft.sh.keys"
-if [[ ! -f "$PORTSPATH/Minecraft.sh.keys" ]]; then
+if [[ ! -s "$PORTSPATH/Minecraft.sh.keys" ]]; then
     dialog --title "Minecraft" --msgbox "Failed to download Minecraft.sh.keys. Aborting." 8 60
     exit 1
 fi

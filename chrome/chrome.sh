@@ -26,9 +26,10 @@ fi
 # Step 2: Download the AppImage
 echo "Downloading Google Chrome AppImage from $appimage_url..."
 mkdir -p /userdata/system/add-ons/google-chrome/extra
-wget -q --show-progress -O /userdata/system/add-ons/google-chrome/GoogleChrome.AppImage "$appimage_url"
+wget -q --show-progress -O "/userdata/system/add-ons/google-chrome/GoogleChrome.AppImage.new" "$appimage_url" && mv -f "/userdata/system/add-ons/google-chrome/GoogleChrome.AppImage.new" "/userdata/system/add-ons/google-chrome/GoogleChrome.AppImage"
 
 if [ $? -ne 0 ]; then
+    rm -f "/userdata/system/add-ons/google-chrome/GoogleChrome.AppImage.new"
     dialog --title "Google Chrome" --msgbox "Failed to download Google Chrome AppImage." 8 60
     exit 1
 fi

@@ -37,10 +37,20 @@ fi
 SOAR_URL="https://github.com/pkgforge/soar/releases/download/${LATEST_TAG}/${SOAR_BINARY}"
 
 # Download the Soar binary
-curl -Lso "$SOAR_BINARY_PATH" "$SOAR_URL"
+if ! curl -fLso "$SOAR_BINARY_PATH.new" "$SOAR_URL"; then
+    rm -f "${SOAR_BINARY_PATH:?}.new"
+    dialog --title "Soar" --msgbox "Failed to download Soar." 8 60
+    exit 1
+fi
+mv -f "$SOAR_BINARY_PATH.new" "$SOAR_BINARY_PATH"
 chmod +x "$SOAR_BINARY_PATH"
 
 # Download the appropriate config file
-curl -Lso "$SOAR_CONFIG_DIR/config.toml" "$CONFIG_FILE_URL"
+if ! curl -fLso "$SOAR_CONFIG_DIR/config.toml.new" "$CONFIG_FILE_URL"; then
+    rm -f "${SOAR_CONFIG_DIR:?}/config.toml.new"
+    dialog --title "Soar" --msgbox "Failed to download Soar's settings file." 8 60
+    exit 1
+fi
+mv -f "$SOAR_CONFIG_DIR/config.toml.new" "$SOAR_CONFIG_DIR/config.toml"
 
 echo "Soar setup completed for $ARCH!"

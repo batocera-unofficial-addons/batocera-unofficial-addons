@@ -20,9 +20,10 @@ fi
 # Step 2: Download the AppImage
 echo "Downloading IPTVNator AppImage from $appimage_url..."
 mkdir -p /userdata/system/add-ons/iptvnator
-wget -q --show-progress -O /userdata/system/add-ons/iptvnator/IPTVNator.AppImage "$appimage_url"
+wget -q --show-progress -O "/userdata/system/add-ons/iptvnator/IPTVNator.AppImage.new" "$appimage_url" && mv -f "/userdata/system/add-ons/iptvnator/IPTVNator.AppImage.new" "/userdata/system/add-ons/iptvnator/IPTVNator.AppImage"
 
 if [ $? -ne 0 ]; then
+    rm -f "/userdata/system/add-ons/iptvnator/IPTVNator.AppImage.new"
     dialog --title "IPTVNator" --msgbox "Failed to download IPTVNator AppImage." 8 60
     exit 1
 fi

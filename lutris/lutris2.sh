@@ -117,10 +117,20 @@ PERSISTENT_DESKTOP="/userdata/system/configs/lutris/Lutris.desktop"
 ICON_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/lutris/extra/icon.png"
 INSTALL_DIR="/userdata/system/add-ons/lutris"
 
+# fetch <url> <file>: replaces the file only when the download is complete
+fetch() {
+    if ! wget --show-progress -qO "$2.new" "$1" || [ ! -s "$2.new" ]; then
+        rm -f "${2:?}.new"
+        dialog --title "Lutris" --msgbox "Failed to download ${2##*/}. Check your connection and install Lutris again." 8 60
+        exit 1
+    fi
+    mv -f "$2.new" "$2"
+}
+
 echo "Downloading Lutris helper scripts..."
 SCRIPTS_BASE_URL="https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/main/lutris/extra"
-wget --show-progress -qO "/userdata/system/add-ons/lutris/Launcher" "${SCRIPTS_BASE_URL}/Launcher"
-wget --show-progress -qO "/userdata/system/add-ons/lutris/create-lutris-launchers.sh" "${SCRIPTS_BASE_URL}/create-lutris-launchers.sh"
+fetch "${SCRIPTS_BASE_URL}/Launcher" "/userdata/system/add-ons/lutris/Launcher"
+fetch "${SCRIPTS_BASE_URL}/create-lutris-launchers.sh" "/userdata/system/add-ons/lutris/create-lutris-launchers.sh"
 
 chmod +x /userdata/system/add-ons/lutris/Launcher
 chmod +x /userdata/system/add-ons/lutris/create-lutris-launchers.sh
@@ -136,8 +146,8 @@ grep -q "^lutris\.bezel=" "$BATOCERA_CONF" 2>/dev/null || echo "lutris.bezel=non
 
 echo "Downloading EmulationStation config..."
 mkdir -p /userdata/system/configs/emulationstation
-wget --show-progress -qO "/userdata/system/configs/emulationstation/es_systems_lutris.cfg" "${SCRIPTS_BASE_URL}/es_systems_lutris.cfg"
-wget --show-progress -qO "/userdata/system/configs/emulationstation/es_features_lutris.cfg" "${SCRIPTS_BASE_URL}/es_features_lutris.cfg"
+fetch "${SCRIPTS_BASE_URL}/es_systems_lutris.cfg" "/userdata/system/configs/emulationstation/es_systems_lutris.cfg"
+fetch "${SCRIPTS_BASE_URL}/es_features_lutris.cfg" "/userdata/system/configs/emulationstation/es_features_lutris.cfg"
 
 # Batocera 44 replaced emulatorlauncher with batocera-launch
 batocera_major=$(batocera-version 2>/dev/null | grep -o '^[0-9]*')

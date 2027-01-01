@@ -30,6 +30,10 @@ fi
 if ! flatpak list | grep -q "$APP_ID"; then
     echo "[+] Pulling InputLeap from Flathub..."
     flatpak install --system -y flathub "$APP_ID"
+    if ! flatpak info --system "$APP_ID" &> /dev/null; then
+        dialog --title "InputLeap" --msgbox "InputLeap could not be installed from Flathub. Check the connection and free space, then try again." 8 60
+        exit 1
+    fi
 else
     echo "[*] InputLeap already installed, skipping download."
 fi

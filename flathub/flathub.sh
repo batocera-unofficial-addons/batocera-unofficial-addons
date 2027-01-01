@@ -26,14 +26,14 @@ fi
 
 clear
 # Step 2: Check if Chrome is installed
-if [[ ! -f $APPPATH ]]; then
+if [[ ! -s $APPPATH ]]; then
   echo "Google Chrome is not installed. Downloading and installing..."
   mkdir -p "$APPDIR"  # Ensure the directory exists
   curl -L -o "$APPDIR/chrome.sh" "$CHROME_INSTALLER_URL"
   chmod +x "$APPDIR/chrome.sh"
   echo "Running the Google Chrome installer..."
   bash "$APPDIR/chrome.sh"
-  if [[ ! -f $APPPATH ]]; then
+  if [[ ! -s $APPPATH ]]; then
     dialog --title "$APPNAME" --msgbox "Google Chrome installation failed. Exiting." 8 60
     exit 1
   fi

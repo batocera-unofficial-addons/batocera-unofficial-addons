@@ -107,14 +107,12 @@ echo "Downloading Proton-GE ${version} from $url"
 wget -q --tries=10 --no-check-certificate --no-cache --no-cookies --show-progress -O "${version_dir}/proton-${version}.tar.gz" "$url"
 
 # Check if the download was successful
-if [ -f "${version_dir}/proton-${version}.tar.gz" ]; then
+if [ $? -eq 0 ] && [ -s "${version_dir}/proton-${version}.tar.gz" ]; then
     echo "Unpacking Proton-GE ${version} in ${version_dir}..."
 
     # Unpack the .tar.gz file
-    tar -xzf "${version_dir}/proton-${version}.tar.gz" --strip-components=1
-
     # Check if extraction was successful
-    if [ "$(ls -A "$version_dir")" ]; then
+    if tar -xzf "${version_dir}/proton-${version}.tar.gz" --strip-components=1; then
         echo "Unpacking successful."
         rm "proton-${version}.tar.gz"
 
@@ -131,12 +129,22 @@ if [ -f "${version_dir}/proton-${version}.tar.gz" ]; then
             echo "'files' folder processed and deleted."
         fi
     else
-        echo "Unpacking failed, directory is empty."
+        echo "Unpacking failed."
+        cd /
+        rm -f "${version_dir:?}/proton-${version}.tar.gz"
+        rmdir "${version_dir}" 2>/dev/null
+        dialog --title "Custom Wine" --msgbox "Failed to unpack Proton-GE ${version}." 8 60
+        exit 1
     fi
 
     echo "Installation of Proton-GE ${version} complete."
 else
     echo "Failed to download Proton-GE ${version}."
+    cd /
+    rm -f "${version_dir:?}/proton-${version}.tar.gz"
+    rmdir "${version_dir}" 2>/dev/null
+    dialog --title "Custom Wine" --msgbox "Failed to download Proton-GE ${version}." 8 60
+    exit 1
 fi
 
 # Return to the initial directory

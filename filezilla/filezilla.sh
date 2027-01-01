@@ -15,11 +15,19 @@ mkdir -p "/userdata/system/configs/${APPNAME,,}"
 
 # Download FileZilla
 echo "Downloading ${APPNAME}..."
-wget -q --show-progress -O "$TAR_FILE" "$APPURL"
+if ! wget -q --show-progress -O "$TAR_FILE" "$APPURL"; then
+    rm -f "${TAR_FILE:?}"
+    dialog --title "$APPNAME" --msgbox "Failed to download $APPNAME." 8 60
+    exit 1
+fi
 
 # Extract FileZilla (keeping the FileZilla3 directory)
 echo "Extracting ${APPNAME}..."
-tar -xvf "$TAR_FILE" -C "$DEST"
+if ! tar -xvf "$TAR_FILE" -C "$DEST"; then
+    rm -f "${TAR_FILE:?}"
+    dialog --title "$APPNAME" --msgbox "Failed to unpack $APPNAME." 8 60
+    exit 1
+fi
 rm "$TAR_FILE"
 
 # Ensure proper permissions

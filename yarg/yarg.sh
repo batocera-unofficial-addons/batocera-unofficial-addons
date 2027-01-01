@@ -32,8 +32,9 @@ echo "Latest version: $LATEST"
 # Step 3: Download launcher AppImage
 echo "Downloading YARC Launcher..."
 mkdir -p "$INSTALL_DIR" "$LOGS_DIR"
-wget -q --show-progress -O "${INSTALL_DIR}/yarg-launcher.AppImage" "$LAUNCHER_URL"
+wget -q --show-progress -O "${INSTALL_DIR}/yarg-launcher.AppImage.new" "$LAUNCHER_URL" && mv -f "${INSTALL_DIR}/yarg-launcher.AppImage.new" "${INSTALL_DIR}/yarg-launcher.AppImage"
 if [ $? -ne 0 ]; then
+    rm -f "${INSTALL_DIR}/yarg-launcher.AppImage.new"
     dialog --title "$APP_NAME" --msgbox "Failed to download YARC Launcher. Exiting." 8 60
     exit 1
 fi

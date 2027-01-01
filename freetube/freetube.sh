@@ -46,9 +46,10 @@ fi
 # Step 2: Download the AppImage
 echo "Downloading $APP_NAME AppImage from $appimage_url..."
 mkdir -p "$ADDONS_DIR/${APP_NAME,,}"
-wget -q --show-progress -O "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage" "$appimage_url"
+wget -q --show-progress -O "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage.new" "$appimage_url" && mv -f "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage.new" "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage"
 
 if [ $? -ne 0 ]; then
+    rm -f "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage.new"
     dialog --title "$APP_NAME" --msgbox "Failed to download $APP_NAME AppImage." 8 60
     exit 1
 fi

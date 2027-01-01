@@ -151,6 +151,10 @@ fi
 
 echo "Installing Itch.io Flatpak (user install)..."
 flatpak install --user -y flathub "$APP_ID"
+if ! flatpak info --user "$APP_ID" &> /dev/null; then
+    dialog --title "Itch.io" --msgbox "Itch.io could not be installed from Flathub. Check the connection and free space, then try again." 8 60
+    exit 1
+fi
 
 echo "Setting permissions to allow full filesystem access..."
 flatpak override --user "$APP_ID" --filesystem=host

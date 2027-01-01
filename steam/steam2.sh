@@ -46,11 +46,11 @@ fi
 
 steam_file="/userdata/system/add-ons/steam/steam"
 
-# Always replace — ensures new version is downloaded cleanly
-rm -f "$steam_file"
-wget -q --show-progress -O "$steam_file" "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/steam.AppImage"
+# Always replaced, once the new version is complete
+wget -q --show-progress -O "$steam_file.new" "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/steam.AppImage" && mv -f "$steam_file.new" "$steam_file"
 
 if [ $? -ne 0 ]; then
+    rm -f "$steam_file.new"
     dialog --title "Steam" --msgbox "Failed to download Steam." 8 60
     exit 1
 fi
@@ -67,12 +67,22 @@ PERSISTENT_DESKTOP="/userdata/system/configs/steam/Steam.desktop"
 ICON_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/steam/extra/icon.png"
 INSTALL_DIR="/userdata/system/add-ons/steam"
 
+# fetch <url> <file>: replaces the file only when the download is complete
+fetch() {
+    if ! wget --show-progress -qO "$2.new" "$1" || [ ! -s "$2.new" ]; then
+        rm -f "${2:?}.new"
+        dialog --title "Steam" --msgbox "Failed to download ${2##*/}. Check your connection and install Steam again." 8 60
+        exit 1
+    fi
+    mv -f "$2.new" "$2"
+}
+
 echo "Downloading Steam helper scripts..."
 SCRIPTS_BASE_URL="https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/main/steam/extra"
-wget --show-progress -qO "/userdata/system/add-ons/steam/Launcher" "${SCRIPTS_BASE_URL}/Launcher2"
-wget --show-progress -qO "/userdata/system/add-ons/steam/create-steam-launchers.sh" "${SCRIPTS_BASE_URL}/create-steam-launchers2.sh"
-wget --show-progress -qO "/userdata/system/add-ons/steam/lbfix.sh" "${SCRIPTS_BASE_URL}/lbfix.sh"
-wget --show-progress -qO "/userdata/system/add-ons/steam/extra/ensure_steam_batocera_conf.sh" "${SCRIPTS_BASE_URL}/ensure_steam_batocera_conf.sh"
+fetch "${SCRIPTS_BASE_URL}/Launcher2" "/userdata/system/add-ons/steam/Launcher"
+fetch "${SCRIPTS_BASE_URL}/create-steam-launchers2.sh" "/userdata/system/add-ons/steam/create-steam-launchers.sh"
+fetch "${SCRIPTS_BASE_URL}/lbfix.sh" "/userdata/system/add-ons/steam/lbfix.sh"
+fetch "${SCRIPTS_BASE_URL}/ensure_steam_batocera_conf.sh" "/userdata/system/add-ons/steam/extra/ensure_steam_batocera_conf.sh"
 
 chmod +x /userdata/system/add-ons/steam/Launcher
 chmod +x /userdata/system/add-ons/steam/create-steam-launchers.sh
@@ -81,8 +91,8 @@ chmod +x /userdata/system/add-ons/steam/extra/ensure_steam_batocera_conf.sh
 
 echo "Downloading EmulationStation config..."
 mkdir -p /userdata/system/configs/emulationstation
-wget --show-progress -qO "/userdata/system/configs/emulationstation/es_systems_steam.cfg" "${SCRIPTS_BASE_URL}/es_systems_steam.cfg"
-wget --show-progress -qO "/userdata/system/configs/emulationstation/es_features_steam.cfg" "${SCRIPTS_BASE_URL}/es_features_steam.cfg"
+fetch "${SCRIPTS_BASE_URL}/es_systems_steam.cfg" "/userdata/system/configs/emulationstation/es_systems_steam.cfg"
+fetch "${SCRIPTS_BASE_URL}/es_features_steam.cfg" "/userdata/system/configs/emulationstation/es_features_steam.cfg"
 
 # Batocera 44 replaced emulatorlauncher with batocera-launch. Batocera 44 also
 # has its own steam system, which this file replaces, so with emulatorlauncher

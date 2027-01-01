@@ -15,8 +15,9 @@ mkdir -p "$DEST_DIR"
 mkdir -p "$(dirname "$LOGO_PATH")"
 
 # Download the main .wsquashfs file
-wget -q --show-progress -O "$DEST_DIR/$(basename "$URL")" "$URL"
+wget -q --show-progress -O "$DEST_DIR/$(basename "$URL").new" "$URL" && mv -f "$DEST_DIR/$(basename "$URL").new" "$DEST_DIR/$(basename "$URL")"
 if [[ $? -ne 0 ]]; then
+  rm -f "$DEST_DIR/$(basename "$URL").new"
   dialog --title "$APP_NAME" --msgbox "Error downloading $URL" 8 60
   exit 1
 fi

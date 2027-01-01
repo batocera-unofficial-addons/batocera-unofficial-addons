@@ -10,10 +10,11 @@ mkdir -p "$CONTY_DIR"
 
 # Download the latest version of conty.sh
 echo "Downloading the latest version of conty..."
-curl -L -o "$CONTY_DIR/conty.sh" "$CONTY_URL"
+curl -fL -o "$CONTY_DIR/conty.sh.new" "$CONTY_URL" && mv -f "$CONTY_DIR/conty.sh.new" "$CONTY_DIR/conty.sh"
 
 # Check if download was successful
 if [ $? -ne 0 ]; then
+    rm -f "${CONTY_DIR:?}/conty.sh.new"
     dialog --title "Conty" --msgbox "Failed to download conty.sh. Exiting." 8 60
     exit 1
 fi

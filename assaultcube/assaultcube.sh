@@ -33,6 +33,7 @@ if [ $? -ne 0 ]; then
     dialog --title "$APP_NAME" --msgbox "Failed to extract $APP_NAME. Exiting." 8 60
     exit 1
 fi
+rm -f "${ADDONS_DIR:?}/${APP_NAME,,}/AssaultCube.tar.bz2"
 
 # Step 3: Create the app launch script
 echo "Creating launch script..."

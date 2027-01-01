@@ -46,7 +46,8 @@ if [[ -z "$APPIMAGE_URL" ]]; then
 fi
 
 # Download the AppImage
-if ! wget -q --show-progress -O "$ADDONS_DIR/${APPNAME,,}/${APPNAME,,}.AppImage" "$APPIMAGE_URL"; then
+if ! { wget -q --show-progress -O "$ADDONS_DIR/${APPNAME,,}/${APPNAME,,}.AppImage.new" "$APPIMAGE_URL" && mv -f "$ADDONS_DIR/${APPNAME,,}/${APPNAME,,}.AppImage.new" "$ADDONS_DIR/${APPNAME,,}/${APPNAME,,}.AppImage"; }; then
+    rm -f "$ADDONS_DIR/${APPNAME,,}/${APPNAME,,}.AppImage.new"
     dialog --title "$APPNAME" --msgbox "Failed to download ${APPNAME} AppImage. Exiting." 8 60
     exit 1
 fi

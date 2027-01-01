@@ -11,7 +11,12 @@ mkdir -p "$SERVICES_DIR"
 
 # === STEP 2: Download the service script ===
 echo "Downloading service script..."
-curl -L "$SERVICE_URL" -o "$SERVICES_DIR/$SERVICE_NAME"
+if ! curl -fL "$SERVICE_URL" -o "$SERVICES_DIR/$SERVICE_NAME.new"; then
+    rm -f "${SERVICES_DIR:?}/${SERVICE_NAME:?}.new"
+    dialog --msgbox "Failed to download the VersionClean service. Check your connection and try again." 8 60
+    exit 1
+fi
+mv -f "$SERVICES_DIR/$SERVICE_NAME.new" "$SERVICES_DIR/$SERVICE_NAME"
 
 # === STEP 3: Make the service script executable ===
 echo "Making service script executable..."

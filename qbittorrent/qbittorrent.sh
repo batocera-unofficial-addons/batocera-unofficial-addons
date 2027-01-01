@@ -36,8 +36,8 @@ mkdir -p "$extradir"
 # Download and install the app
 cd "$extradir"
 echo "Downloading $APPNAME..."
-curl --progress-bar -L -O "$APPLINK"
-if [ ! -s "$APPFILE" ]; then
+if ! curl --progress-bar -fL -O "$APPLINK" || [ ! -s "$APPFILE" ]; then
+    rm -f "${APPFILE:?}"
     dialog --title "$APPNAME" --msgbox "Failed to download $APPNAME AppImage." 8 60
     exit 1
 fi

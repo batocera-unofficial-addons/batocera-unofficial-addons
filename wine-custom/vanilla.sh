@@ -103,14 +103,25 @@ echo "Downloading wine ${version} from $url"
 wget -q --tries=10 --no-check-certificate --no-cache --no-cookies --show-progress -O "${INSTALL_DIR}wine-${version}/wine-${version}.tar.xz" "$url"
 
 # Check if the download was successful
-if [ -f "${INSTALL_DIR}wine-${version}/wine-${version}.tar.xz" ]; then
+if [ $? -eq 0 ] && [ -s "${INSTALL_DIR}wine-${version}/wine-${version}.tar.xz" ]; then
     echo "Unpacking Wine ${version}..."
     cd ${INSTALL_DIR}wine-${version}
-    tar --strip-components=1 -xf "${INSTALL_DIR}wine-${version}/wine-${version}.tar.xz"
+    if ! tar --strip-components=1 -xf "${INSTALL_DIR}wine-${version}/wine-${version}.tar.xz"; then
+        cd /
+        rm -f "${INSTALL_DIR:?}wine-${version}/wine-${version}.tar.xz"
+        rmdir "${INSTALL_DIR}wine-${version}" 2>/dev/null
+        dialog --title "Custom Wine" --msgbox "Failed to unpack Wine ${version}." 8 60
+        exit 1
+    fi
     rm "wine-${version}.tar.xz"
     echo "Installation of Wine ${version} complete."
 else
     echo "Failed to download Wine ${version}."
+    cd /
+    rm -f "${INSTALL_DIR:?}wine-${version}/wine-${version}.tar.xz"
+    rmdir "${INSTALL_DIR}wine-${version}" 2>/dev/null
+    dialog --title "Custom Wine" --msgbox "Failed to download Wine ${version}." 8 60
+    exit 1
 fi
 
 # Return to the initial directory
