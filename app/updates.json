@@ -181,9 +181,9 @@
    "script_since": "2026-12-12T23:57:30Z",
    "sources": {
     "github srevinsaju/Brave-AppImage@newest": {
-     "id": "a21aad7f6abf24cd",
-     "label": "v1.104.45",
-     "since": "2027-01-01T08:23:47Z"
+     "id": "e3d186ddae7fb28d",
+     "label": "v1.104.46",
+     "since": "2027-01-01T16:20:18Z"
     }
    }
   },
@@ -549,9 +549,9 @@
    "script_since": "2026-11-26T16:35:27Z",
    "sources": {
     "github srevinsaju/Firefox-AppImage@firefox-nightly": {
-     "id": "236e12f8ee828931",
+     "id": "0652f30bbb80de32",
      "label": "firefox-nightly",
-     "since": "2027-01-01T00:32:54Z"
+     "since": "2027-01-01T12:16:43Z"
     }
    }
   },
@@ -951,9 +951,9 @@
    "script_since": "2026-12-12T23:57:30Z",
    "sources": {
     "github nzp-team/nzportable@nightly/nzportable-linux64.zip": {
-     "id": "c7ee2b40f3c751aa",
+     "id": "0464f6b8ca9dec9f",
      "label": "2027-01-01",
-     "since": "2027-01-01T02:09:28Z"
+     "since": "2027-01-01T15:45:35Z"
     }
    }
   },
@@ -1003,9 +1003,9 @@
    "script_since": "2026-12-28T04:36:34Z",
    "sources": {
     "github openarcadeloader/openarcadeloader": {
-     "id": "464a48c65935aa1b",
-     "label": "v0.57",
-     "since": "2026-12-31T21:55:33Z"
+     "id": "81149400c3867bad",
+     "label": "v0.61",
+     "since": "2027-01-01T17:25:46Z"
     }
    }
   },
@@ -1984,9 +1984,9 @@
    "script_since": "2026-12-29T04:13:30Z",
    "sources": {
     "github crazyriddler/xbased": {
-     "id": "7d0b7d7909289aba",
-     "label": "v1.4.15",
-     "since": "2027-01-01T00:05:20Z"
+     "id": "c5d11e86e4274424",
+     "label": "v1.4.16",
+     "since": "2027-01-01T15:46:44Z"
     }
    }
   }
