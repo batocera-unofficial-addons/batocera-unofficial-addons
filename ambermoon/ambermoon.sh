@@ -95,6 +95,9 @@ cat << EOF > "$PORT_SCRIPT"
 
 # Environment setup
 export \$(cat /proc/1/environ | tr '\0' '\n')
+# init's HOME is /, on Batocera's small RAM disk (lost at reboot): saves and
+# settings belong in /userdata, like ES's own HOME
+export HOME=/userdata/system
 export DISPLAY=:0.0
 
 # Launch Ambermoon

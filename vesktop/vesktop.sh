@@ -65,6 +65,8 @@ ensure_quick_css
 
 # Environment setup
 export $(cat /proc/1/environ | tr '\0' '\n')
+# init's HOME is /, on Batocera's small RAM disk (lost at reboot)
+export HOME=/userdata/system/add-ons/vesktop
 export DISPLAY=:0
 
 # Directories and file paths

@@ -52,11 +52,21 @@ echo "$APP_NAME extracted to $TUX_DIR."
 
 # Step 3: Create the app launch script
 echo "Creating $APP_NAME script in Ports..."
+# Older launchers kept saves and settings in /: copy what is still there
+for old in /.config/supertuxkart /.local/share/supertuxkart; do
+    if [ -e "$old" ] && [ ! -L "$old" ] && [ ! -e "/userdata/system$old" ]; then
+        mkdir -p "/userdata/system${old%/*}" && cp -a "$old" "/userdata/system$old"
+    fi
+done
+
 cat << EOF > "$PORT_SCRIPT"
 #!/bin/bash
 
 # Environment setup
 export \$(cat /proc/1/environ | tr '\0' '\n')
+# init's HOME is /, on Batocera's small RAM disk (lost at reboot): saves and
+# settings belong in /userdata, like ES's own HOME
+export HOME=/userdata/system
 export DISPLAY=:0.0
 
 # Directories and file paths
