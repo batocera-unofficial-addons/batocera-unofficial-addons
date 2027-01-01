@@ -191,6 +191,15 @@
       "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/greenlight/greenlight_arm64_uninstall.sh | bash"
     },
     {
+      "name": "GeForce NOW",
+      "description": "NVIDIA GeForce NOW as its own controller-friendly app and EmulationStation system: library or free-to-play game list, 3D boxes, launch straight from the list. 64-bit PC and ARM.",
+      "categories": [
+        "Game Utilities"
+      ],
+      "install": "curl -L https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/gfn/gfn.sh | bash",
+      "uninstall": "curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/gfn/gfn_uninstall.sh | bash"
+    },
+    {
       "name": "Input Leap",
       "description": "Share Keyboard and mouse with other OSes. Needs the Flatpak add-on.",
       "categories": [
