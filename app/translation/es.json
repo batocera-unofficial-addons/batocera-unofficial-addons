@@ -180,5 +180,7 @@
   "theme_purple": "Morado",
   "theme_yellow": "Amarillo",
   "theme_gray": "Gris",
-  "theme_white": "Blanco"
+  "theme_white": "Blanco",
+  "stop_job_title": "¿Detener?",
+  "stop_job_message": "Todavía está en curso. Si lo detienes ahora, puede quedar a medias."
 }

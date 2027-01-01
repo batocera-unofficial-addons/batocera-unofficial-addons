@@ -6,35 +6,36 @@ shopt -s nullglob
 
 ADDONS_BASE_DIR="/userdata/system/add-ons"
 DEP_DIR="$ADDONS_BASE_DIR/.dep"
+PID_FILE="/var/run/symlink_manager.pid"
+
+# The process ID of a running "start", if there is one
+running_pid() {
+    local pid
+    pid="$(cat "$PID_FILE" 2>/dev/null)"
+    [ -n "$pid" ] && [ "$pid" != "$$" ] && grep -qs symlink_manager "/proc/$pid/cmdline" && echo "$pid"
+}
 
 # Helper: create a single symlink with correct mode
 create_one_symlink() {
     local file="$1"
     local target_dir="$2"
 
+    local symlink_target="$target_dir/${file##*/}"
+
     # Set permissions based on target dir
     if [[ "$target_dir" == "/usr/bin" ]]; then
-        chmod +x "$file"
+        [ -x "$file" ] || chmod +x "$file"
     else
-        chmod a+r "$file"
+        [ -r "$file" ] || chmod a+r "$file"
     fi
 
-    local symlink_target="$target_dir/$(basename "$file")"
+    # Already in place: nothing to do (this runs every few seconds)
+    [ "$symlink_target" -ef "$file" ] && return
 
-    if [ -e "$symlink_target" ]; then
-        if [ -L "$symlink_target" ]; then
-            # Already a symlink; check where it points
-            local link_target
-            link_target="$(readlink "$symlink_target")"
-            if [[ "$link_target" == "$file" ]]; then
-                echo "Symlink already exists: $symlink_target -> $link_target. Skipping."
-            else
-                echo "Symlink name conflict: $symlink_target points to $link_target, expected $file. Skipping."
-            fi
-        else
-            echo "File exists at target location: $symlink_target. Skipping."
-        fi
-    else
+    if [ -L "$symlink_target" ] && [ ! -e "$symlink_target" ]; then
+        echo "Replacing broken symlink: $symlink_target -> $file"
+        ln -sfn "$file" "$symlink_target"
+    elif [ ! -e "$symlink_target" ]; then
         echo "Creating symlink: $symlink_target -> $file"
         ln -s "$file" "$symlink_target"
     fi
@@ -68,7 +69,6 @@ create_symlinks() {
         [ -d "$addon_dir" ] || continue
         for folder in bin lib; do
             if [ -d "$addon_dir/$folder" ]; then
-                echo "Scanning $folder folder in: $addon_dir"
                 for file in "$addon_dir/$folder"/*; do
                     [ -f "$file" ] || continue
                     local target_dir="/usr/bin"
@@ -80,16 +80,13 @@ create_symlinks() {
     done
 
     if [ -d "$DEP_DIR" ]; then
-        echo "Scanning .dep folder..."
         for file in "$DEP_DIR"/*; do
             [ -f "$file" ] || continue
             local target_dir="/usr/bin"
-            [[ "$(basename "$file")" == *lib* ]] && target_dir="/usr/lib"
+            [[ "${file##*/}" == *lib* ]] && target_dir="/usr/lib"
             create_one_symlink "$file" "$target_dir"
         done
     fi
-
-    echo "Symlink creation pass completed!"
 }
 
 remove_symlinks() {
@@ -174,12 +171,19 @@ watch_loop() {
     echo "Entering watch loop (interval: ${WATCH_INTERVAL:-10}s)..."
     while true; do
         create_symlinks
-        sleep "${WATCH_INTERVAL:-10}"
+        # In the background, so a stop signal is handled at once
+        sleep "${WATCH_INTERVAL:-10}" &
+        wait $!
     done
 }
 
 case "$1" in
     start)
+        if [ -n "$(running_pid)" ]; then
+            echo "Symlink manager is already running."
+            exit 0
+        fi
+        echo $$ > "$PID_FILE"
         # If the service gets SIGTERM/SIGINT (e.g. Batocera stops it),
         # clean up symlinks before exiting.
         trap 'echo "Received stop signal, cleaning up symlinks..."; remove_symlinks; exit 0' SIGINT SIGTERM
@@ -188,7 +192,9 @@ case "$1" in
         watch_loop
         ;;
     stop)
-        echo "Stopping symlink manager (one-shot cleanup)..."
+        echo "Stopping symlink manager..."
+        pid="$(running_pid)"
+        [ -n "$pid" ] && kill "$pid" 2>/dev/null
         remove_symlinks
         ;;
     status)

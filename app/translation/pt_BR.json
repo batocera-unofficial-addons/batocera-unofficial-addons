@@ -181,5 +181,7 @@
   "theme_purple": "Roxo",
   "theme_yellow": "Amarelo",
   "theme_gray": "Cinza",
-  "theme_white": "Branco"
+  "theme_white": "Branco",
+  "stop_job_title": "Parar?",
+  "stop_job_message": "A operação ainda está em andamento. Parar agora pode deixá-la incompleta."
 }

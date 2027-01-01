@@ -1,31 +1,35 @@
 #!/bin/bash
 
 # Create the target directory
-mkdir -p ~/add-ons/.dep 2>/dev/null && cd ~/add-ons/.dep
+mkdir -p ~/add-ons/.dep 2>/dev/null
+cd ~/add-ons/.dep || exit 1
 
 # Define the GitHub API URL
 API_URL="https://api.github.com/repos/batocera-unofficial-addons/batocera-unofficial-addons/contents/.dep"
 
-# Fetch the file list from the GitHub API
-curl -s "$API_URL" | grep '"download_url":' | cut -d '"' -f 4 > file_list.txt
-
-# Check if file_list.txt is not empty
-if [ ! -s file_list.txt ]; then
-    echo "No files found in the .dep folder on GitHub. Exiting."
+# Fetch the file list (size and URL) from the GitHub API
+files=$(curl -fsSL --retry 3 "$API_URL" | jq -r '.[] | select(.type == "file") | "\(.size) \(.download_url)"')
+if [ -z "$files" ]; then
+    echo "Could not get the list of dependencies from GitHub. Exiting."
     exit 1
 fi
 
-# Download each file from the list
-while read -r FILE_URL; do
-    FILE_NAME=$(basename "$FILE_URL")
-    echo "Downloading $FILE_NAME..."
-    wget --tries=10 --no-check-certificate --no-cache --no-cookies -q -O "$FILE_NAME" "$FILE_URL"
-done < file_list.txt
+# Download each file from the list; a file is only replaced by a complete one
+failed=""
+while read -r size url; do
+    name="${url##*/}"
+    echo "Downloading $name..."
+    if wget --tries=10 --no-cache --no-cookies -q -O "$name.new" "$url" && [ "$(stat -c %s "$name.new")" = "$size" ]; then
+        chmod a+rx "$name.new"
+        mv -f "$name.new" "$name"
+    else
+        rm -f "${name:?}.new"
+        failed="$failed $name"
+    fi
+done <<< "$files"
 
-# Set permissions
-chmod 777 ~/add-ons/.dep/*
-
-# Cleanup
-rm file_list.txt
-
+if [ -n "$failed" ]; then
+    echo "These dependencies could not be downloaded:$failed"
+    exit 1
+fi
 echo "All dependencies downloaded."

@@ -67,7 +67,8 @@ if [ ! -s "$SCRIPT_PATH" ]; then
 fi
 
 # Download base dependencies
-curl -fLs https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/refs/heads/main/app/dep.sh | bash
+curl -fLs https://raw.githubusercontent.com/batocera-unofficial-addons/batocera-unofficial-addons/refs/heads/main/app/dep.sh | bash \
+    || echo "Some dependencies are missing; install BUA again to get them."
 
 # Remove .sh extension and make executable
 SCRIPT_WITHOUT_EXTENSION="${SCRIPT_PATH%.sh}"
@@ -196,25 +197,21 @@ if [ ! -s "$BATOCERA_ADDONS_WHEEL_DEST" ]; then
     exit 1
 fi
 
-# Make gamelist.xml idempotent for ./bua.sh
+# Add BUA to gamelist.xml if it isn't there yet: EmulationStation keeps the
+# favorite and play count in the entry
 echo "Updating gamelist.xml entry for BUA..."
-# Remove any existing entries for ./bua.sh
-xmlstarlet ed \
-  -P -L \
-  -d "/gameList/game[path='./bua.sh']" \
-  "$GAMELIST_XML"
-
-# Append fresh entry
-xmlstarlet ed \
-  -P \
-  -s "/gameList" -t elem -n "game" -v "" \
-  -s "/gameList/game[last()]" -t elem -n "path" -v "./bua.sh" \
-  -s "/gameList/game[last()]" -t elem -n "name" -v "Batocera Unofficial Add-Ons Installer" \
-  -s "/gameList/game[last()]" -t elem -n "image" -v "./images/BatoceraUnofficialAddons.png" \
-  -s "/gameList/game[last()]" -t elem -n "marquee" -v "./images/BatoceraUnofficialAddons_Wheel.png" \
-  "$GAMELIST_XML" > "${GAMELIST_XML}.tmp"
-
-mv "${GAMELIST_XML}.tmp" "$GAMELIST_XML"
+if ! xmlstarlet sel -t -v "/gameList/game[path='./bua.sh']/path" "$GAMELIST_XML" 2>/dev/null | grep -q .; then
+    xmlstarlet ed \
+      -P \
+      -s "/gameList" -t elem -n "game" -v "" \
+      -s "/gameList/game[last()]" -t elem -n "path" -v "./bua.sh" \
+      -s "/gameList/game[last()]" -t elem -n "name" -v "Batocera Unofficial Add-Ons Installer" \
+      -s "/gameList/game[last()]" -t elem -n "image" -v "./images/BatoceraUnofficialAddons.png" \
+      -s "/gameList/game[last()]" -t elem -n "marquee" -v "./images/BatoceraUnofficialAddons_Wheel.png" \
+      "$GAMELIST_XML" > "${GAMELIST_XML}.tmp" && [ -s "${GAMELIST_XML}.tmp" ] \
+        && mv "${GAMELIST_XML}.tmp" "$GAMELIST_XML"
+    rm -f "${GAMELIST_XML:?}.tmp"
+fi
 
 curl -fs http://127.0.0.1:1234/reloadgames || true
 
