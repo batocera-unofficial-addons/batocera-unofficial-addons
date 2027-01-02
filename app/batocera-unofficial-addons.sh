@@ -146,6 +146,7 @@ apps=(
   ["MINECRAFT"]="curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/minecraft/minecraft.sh | bash"
   ["MOONLIGHT"]="curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/moonlight/moonlight.sh | bash"
   ["NETFLIX"]="curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/netflix/netflix.sh | bash"
+  ["NVIDIA-GPUTUNE"]="curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/nvidia-gputune/nvidia-gputune.sh | bash"
   ["NVIDIAPATCHER"]="curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/nvidiapatch/nvidiapatch.sh | bash"
   ["OBS"]="curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/obs/obs.sh | bash"
   ["OPENRA"]="curl -Ls https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/openra/openra.sh | bash"
@@ -256,6 +257,7 @@ descriptions=(
   ["FREEDROIDRPG"]="Open-source role-playing game for Batocera."
   ["DISNEYPLUS"]="Disney+ streaming app for Batocera."
   ["TWITCH"]="Twitch streaming app for Batocera."
+  ["NVIDIA-GPUTUNE"]="Python script for tuning, undervolting or fancontrol Nvidia GPUs"
   ["NVIDIACLOCKER"]="A cli and ports porgram to overclock Nviva GPUs"
   ["7ZIP"]="A free and open-source file archiver"
   ["QBITTORRENT"]="Free and open-source BitTorrent client"
@@ -305,7 +307,7 @@ categories=(
   ["Games"]="MINECRAFT ARMAGETRON CLONEHERO ENDLESS-SKY CSPORTABLE WARZONE2100 XONOTIC FIGHTCADE SUPERTUXKART OPENRA ASSAULTCUBE SUPERTUX FREEDROIDRPG STEPMANIA AMBERMOON YARG OPENTTD LUANTI SUPERMARIOX CELESTE64 ULTRASTAR"
   ["Game Utilities"]="ANDROID AMAZON-LUNA PORTMASTER GREENLIGHT SHADPS4 CHIAKI HEROIC SWITCH PARSEC JAVA-RUNTIME FREEJ2ME STEAM LUTRIS BOTTLES SUNSHINE MOONLIGHT BRIDGE ITCHIO EVEREST RGSX NPSGET PS3I"
   ["System Utilities"]="DESKTOP_FOR_BATOCERA WINDOWS-GAME-TOOLS F1 TAILSCALE TELEGRAF WINEMANAGER VESKTOP CHROME YOUTUBE NETFLIX INPUTLEAP IPTVNATOR FIREFOX SPOTIFY ARCADEMANAGER BRAVE OPENRGB OBS STREMIO DISNEYPLUS TWITCH 7ZIP QBITTORRENT GPARTED CUSTOMWINE PLEX HBOMAX PRIMEVIDEO CRUNCHYROLL MUBI TIDAL FREETUBE FILEZILLA PEAZIP DESKTOP FLATHUB JDOWNLOADER"
-  ["Developer Tools"]="NVIDIAPATCHER CONTY CLITOOLS NVIDIACLOCKER DOCKER EXTRAS X11VNC QEMU-GA SOAR DARK-MODE"
+  ["Developer Tools"]="NVIDIAPATCHER CONTY CLITOOLS NVIDIA-GPUTUNE NVIDIACLOCKER DOCKER EXTRAS X11VNC QEMU-GA SOAR DARK-MODE"
 )
 
 while true; do
