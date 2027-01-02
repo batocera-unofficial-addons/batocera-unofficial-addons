@@ -35,11 +35,22 @@ echo "Downloading and setting up $APPNAME..."
 mkdir -p "$APPDIR"
 
 # Download the archive
-curl -L -o "$ZIP_PATH" "$ZIP_URL"
-if [ $? -ne 0 ] || [ ! -s "$ZIP_PATH" ]; then
+curl -fL -o "$ZIP_PATH" "$ZIP_URL"
+if [ $? -ne 0 ] || ! tar -tzf "$ZIP_PATH" | grep -q "$JAR_NAME"; then
   rm -f "$ZIP_PATH"
   dialog --title "$APPNAME" --msgbox "Failed to download $APPNAME." 8 60
   exit 1
+fi
+
+# aarch64: the ARM Java, downloaded before anything installed is removed
+if [ -n "$JRE_URL" ]; then
+  echo "Downloading Java for $arch..."
+  JRE_PATH="$APPDIR/jre-$arch.tar.gz"
+  if ! curl -fL -o "$JRE_PATH" "$JRE_URL" || ! tar -tzf "$JRE_PATH" >/dev/null; then
+    rm -f "$JRE_PATH" "$ZIP_PATH"
+    dialog --title "$APPNAME" --msgbox "Failed to download Java for $arch." 8 60
+    exit 1
+  fi
 fi
 
 # Remove the previous program files (not save/)
@@ -47,21 +58,18 @@ rm -rf "$APPDIR/jre"
 rm -f "$APPDIR/Sandtrix" "$APPDIR/Sandtrix.json" "$APPDIR/$JAR_NAME"
 
 # Extract the tar.gz file
-tar -xzf "$ZIP_PATH" -C "$APPDIR"
+if ! tar -xzf "$ZIP_PATH" -C "$APPDIR"; then
+  rm -f "$ZIP_PATH"
+  dialog --title "$APPNAME" --msgbox "Failed to extract $APPNAME. Check the free space and install it again." 8 60
+  exit 1
+fi
 
 # Remove the archive after extraction
 rm -f "$ZIP_PATH"
 
 # aarch64: swap the bundled x86_64 Java for the ARM one
 if [ -n "$JRE_URL" ]; then
-  echo "Downloading Java for $arch..."
-  JRE_PATH="$APPDIR/jre-$arch.tar.gz"
-  if ! curl -fL -o "$JRE_PATH" "$JRE_URL" || [ ! -s "$JRE_PATH" ]; then
-    rm -f "$JRE_PATH"
-    dialog --title "$APPNAME" --msgbox "Failed to download Java for $arch." 8 60
-    exit 1
-  fi
-  rm -rf "${APPDIR:?}/jre"
+  rm -rf "$APPDIR/jre"
   mkdir -p "$APPDIR/jre"
   if ! tar -xzf "$JRE_PATH" --strip-components=1 -C "$APPDIR/jre" || [ ! -x "$APPDIR/jre/bin/java" ]; then
     rm -f "$JRE_PATH"

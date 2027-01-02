@@ -34,6 +34,8 @@ main() {
         echo "Another Batocera still has recomps in ${ROMS_DIR}, so RecompLauncher's entry there was left."
     else
         bua_remove_game "${ROMS_DIR}/RecompLauncher.sh" "recomplauncher-logo.png"
+        # The system's logo
+        rm -f "${ROMS_DIR}/theme.xml" "${ROMS_DIR}/images/recomplauncher-wordmark.png"
     fi
 
     # Every launcher in Recomp and in the consoles, with its images, gamelist

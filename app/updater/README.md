@@ -1,67 +1,70 @@
-# BUA Updater
+# The Updater
 
-The version-aware Updater screen of Batocera Unofficial Add-ons.
+BUA's Updater screen. It offers an update when an installed add-on's script
+(or a file it uses) changed, or when what it downloads has a new release.
 
-## How it runs
+## How it works
 
-Like `app/bua_installerx86.py` itself, the Updater runs straight from this
-repo's main branch. There is no package and no release: what merges here is
-what boxes run, the next time BUA starts.
+- **`config.json`**: the repo, the file the app saves its installs in, and
+  its app lists, each with its source list and updates list.
 
-- At start, BUA (`load_updater_package()` in `app/bua_installerx86.py`)
-  downloads the files `files.json` lists into a temporary folder, deleted
-  when BUA exits, and runs `bua_updater_overlay.py` from it. It replaces
-  BUA's built-in Updater screen and registers the install hooks.
-- Files the Updater needs only sometimes are downloaded when used: an
-  add-on's registration adapter (`converted/`) and the helper files it uses
-  (`catalog/*_identity.py`, `catalog/global/integration-configs/`) after an
-  install or during a scan.
-- If the Updater can't be downloaded, the Updater menu says it can't check
-  for updates right now, and tries again the next time it's opened.
-- Nothing is kept on the box apart from what installs record
-  (`bua_packages.json`).
+- **`sources.json`** (`sources_arm64.json` for BUA's ARM64 list): where each
+  add-on in the app list downloads its program from. One list per add-on:
 
-## Update data
+  | Source | Follows |
+  |---|---|
+  | `github OWNER/REPO` | the latest release |
+  | `github OWNER/REPO@newest` | the newest release, pre-releases included |
+  | `github OWNER/REPO@TAG` | that tag's release (rolling tags like `nightly`) |
+  | `github OWNER/REPO@TAG/FILE` | one file (a glob) of that release |
+  | `branch OWNER/REPO@BRANCH` | the branch's latest commit |
+  | `folder OWNER/REPO@BRANCH/PATH` | the latest commit to that folder, for an installer that runs another repo's code |
+  | `forgejo HOST/OWNER/REPO` | the latest release on Codeberg or another Forgejo/Gitea host |
+  | `forgejo HOST/OWNER/REPO@TAG` | that tag's release there |
+  | `flatpak APP.ID` | Flathub; checked on the box with `flatpak remote-ls --updates`; listed as not checked when that fails |
+  | `url URL` | a file: its content when small, else its ETag or Last-Modified |
+  | `none` | nothing upstream: only script changes count |
 
-Each Updater scan downloads two files from main into memory:
+  List what the installer really downloads: one that installs a fixed
+  version follows that tag or nothing, not the latest release. A new add-on
+  needs an entry here; pull request checks fail without one.
 
-- `app/update-catalog.json`: for every add-on, where it is downloaded from,
-  how its version is read, its registration adapter and the adapter's
-  helpers. The Updater workflow (`.github/workflows/updater.yml`) rebuilds
-  it on every push to main that changes an installer or `apps_x86.json`.
-- `app/latest-versions.json`: the latest GitHub release of every upstream
-  project, refreshed hourly by `.github/workflows/latest-versions.yml`, so
-  boxes don't call the GitHub API.
+- **`app/updates.json`** (`app/updates_arm64.json`): written by `.github/updater/build_updates.py`
+  (workflow `updater.yml`, on every push to main and hourly). For each
+  add-on: a fingerprint of its script and the repo files it uses (its whole
+  folder when it has one to itself, without pictures), an id for each
+  source, when each appeared ("since"), the folders it fills in
+  `/userdata/system/add-ons`, and whether running its installer again may
+  reset its settings.
 
-If either can't be downloaded, the scan says it can't check for updates
-right now; it never falls back to an older copy.
+- **On the box**: when an install or update succeeds, the add-on's
+  fingerprint and source ids are saved in
+  `/userdata/system/add-ons/bua_updater.json`. Opening the Updater downloads
+  the updates list and compares: anything different is offered as an update,
+  unless the add-on was installed after it appeared (the
+  install already had it). Add-ons installed before this Updater have
+  nothing saved; the same rule decides for them, and what they have is
+  saved from then on.
 
-## Contents
+- **Broken installs**: an install that ended without an error but left no
+  files is reported and offered again. So is an AppImage built for another
+  processor.
 
-- `bua_updater_overlay.py`: the Updater screen, version and installer
-  checks, update methods, install hooks.
-- `files.json`: what BUA downloads at start.
-- `catalog/`: helpers registration adapters call (`*_identity.py`), update
-  recipes and blocked sources (`global/`).
-- `converted/`: registration adapters. Each one only reports an add-on's
-  version (run with `BUA_REGISTRATION_ONLY=1`); installs always run the
-  add-on's own installer.
-- `tools/check_binary_arch.py`: refuses a downloaded program built for
-  another processor before a direct update replaces anything.
+- **Updating** runs the add-on's installer again, or `flatpak update` when
+  only its Flatpak changed. Reinstalls that may reset settings aren't ticked
+  by default and ask first.
+
+## Files
+
+- `bua_updater_overlay.py`: the Updater screen, the check, the install hook.
+  The app downloads it (and what `files.json` lists) from main each start and
+  runs it in its own namespace.
+- `config.json`, `sources.json`: see above.
 - `translation/`: the Updater's strings in all 8 languages.
 
-## CI and tests
-
-`.github/updater/` holds what runs in CI, not on boxes: the catalog builder
-(`build_update_catalog.py`), the update-tracking check
-(`check_update_catalog.py`, exceptions in `no-update-tracking.txt`) and the
-tests. Pull requests that touch the Updater run them:
+## Tests
 
 ```
-sudo .github/updater/tests/run_tests.sh
+python .github/updater/build_updates.py --check
+sudo .github/updater/tests/run_tests.sh   # Linux, not on a Batocera box
 ```
-
-They load BUA and the Updater through BUA's own loader, with every download
-pointed at the checkout. Run them on a dev machine or CI, not on a Batocera
-box. Since a merge reaches every box on its next start, test Updater
-changes on a box before they merge, and say in the PR what you tried.

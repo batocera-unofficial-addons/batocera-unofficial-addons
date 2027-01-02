@@ -62,7 +62,7 @@ check("the old Switch hash cache removed",
 check("loading again is a no-op", g["load_updater_package"]() and g["UPDATER_DIR"] == run_dir)
 
 # On-demand files land in the same folder; unsafe names are refused
-path = g["updater_fetch_file"]("tools/check_binary_arch.py")
+path = g["updater_fetch_file"]("sources.json")
 check("on-demand file downloaded into this run's folder", path.startswith(run_dir) and os.path.isfile(path))
 try:
     g["updater_fetch_file"]("../../etc/passwd")

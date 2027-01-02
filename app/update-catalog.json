@@ -573,10 +573,8 @@
       "registration_adapter": "converted/github-web-parents/azaharplus/azaharplus.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
-        "paths": [
-          "/userdata/system/add-ons/azaharplus"
-        ],
-        "verdict": "may_reset"
+        "paths": [],
+        "verdict": "keeps_settings"
       },
       "rolling_release_candidate": false,
       "safety_flags": [
@@ -585,7 +583,7 @@
         "recursive_copy",
         "move_replace"
       ],
-      "sha256": "067caee1589a3c9f093b747a15b4ef9ecf9b733fab3932d35771900ac7934261",
+      "sha256": "726a0cd6759626833409787d885ac5225be367397732659d41827761f26fdc91",
       "source_family": "github_release_api",
       "version_signals": [
         "browser_download_url",
@@ -686,7 +684,7 @@
         "move_replace",
         "service_changes"
       ],
-      "sha256": "9fa98c838b3c528b253b21e76b645ffef73d3ba1c3edd23325c2aafcad6208cc",
+      "sha256": "caa45b7602a2331d33c00a17eba8db7cf5a6c6e2d2c5888c6f1418df7a704416",
       "source_family": "github_release_api",
       "version_signals": [
         "browser_download_url",
@@ -1380,10 +1378,8 @@
       "registration_adapter": "converted/integration-packages/cs-portable/014-CS_Portable.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
-        "paths": [
-          "/userdata/system/add-ons/csportable"
-        ],
-        "verdict": "may_reset"
+        "paths": [],
+        "verdict": "keeps_settings"
       },
       "rolling_release_candidate": false,
       "safety_flags": [
@@ -1393,7 +1389,7 @@
         "extract_archive",
         "move_replace"
       ],
-      "sha256": "ba5ce7c7eca074a076808e396e7e0e721b857b66259e49db220c1787f2e04066",
+      "sha256": "93ff22411a8e58123fe22576c2e462b94109c731644c867c2aca7d1466e3a76f",
       "source_family": "direct_archive",
       "version_signals": []
     },
@@ -2060,7 +2056,7 @@
       "fetch_status": "ok",
       "github_owner": "batocera-unofficial-addons",
       "github_repo": "batocera-unofficial-addons",
-      "install_root": null,
+      "install_root": "/userdata/system/add-ons/${APP_NAME,,}",
       "installer_path": "fightcade/fightcade.sh",
       "installer_url": "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/fightcade/fightcade.sh",
       "payload_urls_by_arch": {},
@@ -2073,19 +2069,18 @@
       "registration_adapter": "converted/vendor-web/fightcade/Fightcade.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
-        "paths": [
-          "/userdata/system/add-ons/fightcade"
-        ],
-        "verdict": "may_reset"
+        "paths": [],
+        "verdict": "keeps_settings"
       },
       "rolling_release_candidate": false,
       "safety_flags": [
         "rm_rf",
         "delete_addons",
         "extract_archive",
+        "recursive_copy",
         "move_replace"
       ],
-      "sha256": "1963ed1c38b8939d5a234f897c1dd968152336affff9a9a56ed97aa729cc48fe",
+      "sha256": "8aa9c7597f5578a037d98c891564fdcf6eded62376e83d337cf8833ed66178ea",
       "source_family": "github_release_download",
       "version_signals": []
     },
@@ -2594,18 +2589,17 @@
       "registration_adapter": "converted/github-web-parents/heroic/heroic.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
-        "paths": [
-          "/userdata/system/add-ons/heroic"
-        ],
-        "verdict": "may_reset"
+        "paths": [],
+        "verdict": "keeps_settings"
       },
       "rolling_release_candidate": false,
       "safety_flags": [
         "rm_rf",
         "delete_addons",
-        "recursive_copy"
+        "recursive_copy",
+        "move_replace"
       ],
-      "sha256": "e3de8a5392d06699452a3d529a4d7d5e533004584ed3740179c8fc31703d61ee",
+      "sha256": "04766465183e222b02d53b38fc68e9b0144d30feb8c99de047878fdf6ce139d4",
       "source_family": "github_release_api",
       "version_signals": [
         "browser_download_url",
@@ -2750,7 +2744,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "9075cb24caf1922dceb60e418a87285f06c2c1150f6c7792d2e0a1dbe5f3c6ba",
+      "sha256": "366c108d19b77b6fb91af6a0bca5f34130f006f2f99d74fab627522d84b78f37",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -3122,9 +3116,10 @@
       "safety_flags": [
         "rm_rf",
         "delete_addons",
-        "recursive_copy"
+        "recursive_copy",
+        "move_replace"
       ],
-      "sha256": "9750049243209badb6508ac473503749802426a494f5a8e5901060c9b02f6d70",
+      "sha256": "72645ea429c3d909e0d0ba504cd01b54afe82db4d4532b26b7cc79ef330a7664",
       "source_family": "github_release_api",
       "version_signals": [
         "browser_download_url",
@@ -3660,7 +3655,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "f92dcc168fd227c7c4e9913d833e3f713393b98d34fc9c63938eafcd8f45ac73",
+      "sha256": "38a5967d4db58ec3439d12feae79e55d7d97278760c57964b5ce254c314f316a",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
@@ -4457,7 +4452,8 @@
       "all_urls": [
         "https://api.github.com/repos/$REPO/releases?per_page=30",
         "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/quiverlauncher/extra",
-        "https://raw.githubusercontent.com/QuiverLauncher/quiver-launcher/93b2dcbdd0a5cc8a8fb30171b4484a7f733e635c/apps/launcher/src-tauri/icons/icon.png"
+        "https://raw.githubusercontent.com/QuiverLauncher/quiver-launcher/142da11a5ec1d9e80cb287064ce71846a95ca183/apps/launcher/src-tauri/icons/icon.png",
+        "https://raw.githubusercontent.com/QuiverLauncher/quiver-launcher/142da11a5ec1d9e80cb287064ce71846a95ca183/apps/launcher/src-tauri/steam-art/logo.png"
       ],
       "app": "Quiver Launcher",
       "candidate_app_version_strategy": "existing_version_variable",
@@ -4467,7 +4463,8 @@
       "declared_payload_sha256": {},
       "external_urls": [
         "https://api.github.com/repos/$REPO/releases?per_page=30",
-        "https://raw.githubusercontent.com/QuiverLauncher/quiver-launcher/93b2dcbdd0a5cc8a8fb30171b4484a7f733e635c/apps/launcher/src-tauri/icons/icon.png"
+        "https://raw.githubusercontent.com/QuiverLauncher/quiver-launcher/142da11a5ec1d9e80cb287064ce71846a95ca183/apps/launcher/src-tauri/icons/icon.png",
+        "https://raw.githubusercontent.com/QuiverLauncher/quiver-launcher/142da11a5ec1d9e80cb287064ce71846a95ca183/apps/launcher/src-tauri/steam-art/logo.png"
       ],
       "fetch_error": null,
       "fetch_status": "ok",
@@ -4491,7 +4488,7 @@
         "recursive_copy",
         "move_replace"
       ],
-      "sha256": "2b323c2ece9038416482da56905e4422f0e603a0d8556a7719c799d97e932822",
+      "sha256": "d414ff6f5fa90438e9412852a732b8c3489149a6b57b18505b1a0039c3b517a4",
       "source_family": "github_release_download",
       "version_signals": [
         "browser_download_url",
@@ -4590,7 +4587,7 @@
         "recursive_copy",
         "move_replace"
       ],
-      "sha256": "2052fcf9089f7681ad28507752830798a4a44da80dddbcaf438b11e53a797c5e",
+      "sha256": "7c6864dd87687182055b38c51e5c435ad7b393cf1a86b58155b8c9ca05eaa30a",
       "source_family": "other_api",
       "version_signals": [
         "browser_download_url",
@@ -4712,10 +4709,8 @@
       "registration_adapter": "converted/integration-packages/sandtrix/094-Sandtrix.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
-        "paths": [
-          "$APPDIR$/jre"
-        ],
-        "verdict": "unknown"
+        "paths": [],
+        "verdict": "keeps_settings"
       },
       "rolling_release_candidate": true,
       "safety_flags": [
@@ -4724,7 +4719,7 @@
         "delete_addons",
         "move_replace"
       ],
-      "sha256": "3dca90b7539e7f8f2c42ea766d37cd0b47080bce6b07dc3dc5a74f0ed6eff593",
+      "sha256": "74e7c7146965863c55885c6d93ffff47d4be3dfbedbb1cff0a9851d7b1879ac3",
       "source_family": "direct_archive",
       "version_signals": [
         "version_variable"
@@ -4858,18 +4853,17 @@
       "registration_adapter": "converted/github-filtered/shadps4/ShadPS4.sh",
       "registration_status": "not_supported",
       "reinstall_safety": {
-        "paths": [
-          "/userdata/system/add-ons/shadps4"
-        ],
-        "verdict": "may_reset"
+        "paths": [],
+        "verdict": "keeps_settings"
       },
       "rolling_release_candidate": false,
       "safety_flags": [
         "rm_rf",
         "delete_addons",
-        "extract_archive"
+        "extract_archive",
+        "move_replace"
       ],
-      "sha256": "aeda261403720f38b96d3514cc713e0386baf224e7aba678885f60b2b0693785",
+      "sha256": "1f21f04f5bc9e097a40e06e0db57346d1f9d52face4b0c2f8a13f2beac5540dc",
       "source_family": "github_release_download",
       "version_signals": [
         "version_variable"

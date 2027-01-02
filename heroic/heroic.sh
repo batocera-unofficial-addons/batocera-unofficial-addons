@@ -12,11 +12,18 @@ ROM_DIR="/userdata/roms/heroic"
 ICON_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/heroic/extra/icon.png"
 UMU_TAR_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/heroic/extra/umu.tar.gz"
 
-[ -d "/userdata/system/add-ons/heroic" ] && rm -rf "/userdata/system/add-ons/heroic"
+# Everything is downloaded here first, so a failed download leaves an installed
+# Heroic working
+STAGE_DIR="/userdata/system/add-ons/.heroic-tmp"
+
+fail() {
+    rm -rf "$STAGE_DIR"
+    dialog --title "Heroic" --msgbox "$1" 8 60
+    exit 1
+}
 
 mkdir -p "$ROM_DIR"
 mkdir -p "/userdata/system/configs/heroic"
-mkdir -p "/userdata/system/add-ons/heroic/extra"
 
 # Fetch the latest version of Heroic from GitHub API
 echo "Fetching the latest version of Heroic Games Launcher..."
@@ -46,36 +53,45 @@ echo "Download URL: $HEROIC_URL"
 
 # Download Heroic
 echo "Downloading Heroic Games Launcher version $HEROIC_VERSION..."
-mkdir -p "$INSTALL_DIR"
-wget --show-progress -O "${INSTALL_DIR}/heroic.AppImage" "$HEROIC_URL"
+rm -rf "$STAGE_DIR"
+mkdir -p "$STAGE_DIR/extra"
+wget --show-progress -O "${STAGE_DIR}/heroic.AppImage" "$HEROIC_URL"
 
-if [ $? -ne 0 ] || [ ! -f "${INSTALL_DIR}/heroic.AppImage" ]; then
-    dialog --title "Heroic" --msgbox "Failed to download Heroic AppImage from $HEROIC_URL" 8 60
-    exit 1
+if [ $? -ne 0 ] || [ ! -s "${STAGE_DIR}/heroic.AppImage" ]; then
+    fail "Failed to download Heroic AppImage from $HEROIC_URL"
 fi
 
 # Download supporting scripts
 echo "Downloading create_game_launchers.sh..."
-wget --show-progress -qO "${INSTALL_DIR}/create_game_launchers.sh" "$LAUNCHERS_SCRIPT_URL"
+wget --show-progress -qO "${STAGE_DIR}/create_game_launchers.sh" "$LAUNCHERS_SCRIPT_URL" || fail "Failed to download create_game_launchers.sh."
 
 echo "Downloading monitor_heroic.sh..."
-wget --show-progress -qO "${INSTALL_DIR}/monitor_heroic.sh" "$MONITOR_SCRIPT_URL"
+wget --show-progress -qO "${STAGE_DIR}/monitor_heroic.sh" "$MONITOR_SCRIPT_URL" || fail "Failed to download monitor_heroic.sh."
 
 echo "Downloading icon..."
-wget --show-progress -qO "${INSTALL_DIR}/extra/icon.png" "$ICON_URL"
+wget --show-progress -qO "${STAGE_DIR}/extra/icon.png" "$ICON_URL" || fail "Failed to download the Heroic icon."
 
 # Download umu runtime
 echo "Downloading umu runtime..."
-wget --show-progress -O "${INSTALL_DIR}/extra/umu.tar.gz" "$UMU_TAR_URL"
+wget --show-progress -O "${STAGE_DIR}/extra/umu.tar.gz" "$UMU_TAR_URL" || fail "Failed to download the umu runtime."
 
 # Extract umu runtime
 echo "Extracting umu runtime..."
-tar -xzf "${INSTALL_DIR}/extra/umu.tar.gz" -C "${INSTALL_DIR}/extra"
+tar -xzf "${STAGE_DIR}/extra/umu.tar.gz" -C "${STAGE_DIR}/extra" || fail "Failed to extract the umu runtime."
 
 # Make scripts executable
-chmod +x "${INSTALL_DIR}/heroic.AppImage"
-chmod +x "${INSTALL_DIR}/create_game_launchers.sh"
-chmod +x "${INSTALL_DIR}/monitor_heroic.sh"
+chmod +x "${STAGE_DIR}/heroic.AppImage"
+chmod +x "${STAGE_DIR}/create_game_launchers.sh"
+chmod +x "${STAGE_DIR}/monitor_heroic.sh"
+
+# Replace the program files only. extra/processed_games.txt stays: without it
+# create_game_launchers.sh rebuilds the Heroic gamelist from nothing.
+mkdir -p "${INSTALL_DIR}/extra"
+rm -rf "${INSTALL_DIR}/extra/umu"
+mv -f "${STAGE_DIR}/extra"/* "${INSTALL_DIR}/extra/" || fail "Failed to install Heroic."
+rmdir "${STAGE_DIR}/extra"
+mv -f "${STAGE_DIR}"/* "${INSTALL_DIR}/" || fail "Failed to install Heroic."
+rm -rf "$STAGE_DIR"
 
 # Create umu symlink setup script
 SETUP_UMU_SCRIPT="${INSTALL_DIR}/setup_umu_symlink.sh"

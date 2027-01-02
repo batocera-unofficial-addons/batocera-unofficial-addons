@@ -4,33 +4,34 @@
 APPNAME="CS Portable"
 APPDIR="/userdata/system/add-ons/csportable"
 ZIP_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/csportable/extra/CS-Portable-2023.zip"
-ZIP_PATH="$APPDIR/CS-Portable-2023.zip"
+STAGE_DIR="/userdata/system/add-ons/.csportable-tmp"
+ZIP_PATH="$STAGE_DIR/CS-Portable-2023.zip"
 PORT_SCRIPT="/userdata/roms/ports/CSPortable.sh"
 ICON_PATH="/userdata/roms/ports/images/cs-portable-logo.jpg"
 LOGO_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/csportable/extra/cs-portable-logo.jpg"
 GAMELIST="/userdata/roms/ports/gamelist.xml"
 
-# Step 2: Check if CS Portable is installed
-if [[ -d $APPDIR ]]; then
-  echo "$APPDIR exists. Removing it to ensure a clean setup..."
-  rm -rf "$APPDIR"
-fi
+fail() {
+  rm -rf "$STAGE_DIR"
+  dialog --title "$APPNAME" --msgbox "$1" 8 60
+  exit 1
+}
 
-if [[ ! -d $APPDIR || ! -f "$APPDIR/CS Portable" ]]; then
-  echo "$APPNAME is not installed. Downloading and setting up..."
-  mkdir -p "$APPDIR"  # Ensure the directory exists
+# Step 2: Download and unpack next to the installed game, so a failed download
+# leaves it working
+echo "Downloading and setting up $APPNAME..."
+rm -rf "$STAGE_DIR"
+mkdir -p "$STAGE_DIR/new"
+curl -fL -o "$ZIP_PATH" "$ZIP_URL" || fail "Failed to download $APPNAME."
+unzip -q "$ZIP_PATH" -d "$STAGE_DIR/new" || fail "Failed to extract $APPNAME."
+[[ -f "$STAGE_DIR/new/CS Portable" && -d "$STAGE_DIR/new/CS Portable_Data" ]] || fail "The $APPNAME download is incomplete."
 
-  # Download the ZIP file
-  curl -L -o "$ZIP_PATH" "$ZIP_URL"
-
-  # Extract the ZIP file
-  unzip "$ZIP_PATH" -d "$APPDIR"
-
-  # Remove the ZIP file after extraction
-  rm "$ZIP_PATH"
-
-  echo "$APPNAME setup completed."
-fi
+# Replace the program files only
+mkdir -p "$APPDIR"
+rm -rf "$APPDIR/CS Portable_Data"
+mv -f "$STAGE_DIR/new"/* "$APPDIR/" || fail "Failed to install $APPNAME."
+rm -rf "$STAGE_DIR"
+echo "$APPNAME setup completed."
 
 # Step 3: Create the ports script using EOF
 mkdir -p "$(dirname "$PORT_SCRIPT")"  # Ensure the ports directory exists
