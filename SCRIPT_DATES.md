@@ -387,9 +387,9 @@
 | `kdeplasma/extra/kdeplasma-places.py` | 2026-11-21 11:44:17 -0500 |
 | `kdeplasma/kdeplasma.sh` | 2026-12-15 23:21:02 -0500 |
 | `kdeplasma/kdeplasma_uninstall.sh` | 2026-12-15 23:21:02 -0500 |
-| `kytyps5/extra/kyty-args.py` | 2026-11-03 14:50:54 -0500 |
-| `kytyps5/extra/kyty-launcher.sh` | 2026-11-03 14:38:42 -0500 |
-| `kytyps5/extra/kyty.sh` | 2026-11-03 14:50:54 -0500 |
+| `kytyps5/extra/kyty-args.py` | 2027-01-01 21:34:14 +0100 |
+| `kytyps5/extra/kyty-launcher.sh` | 2027-01-01 21:34:14 +0100 |
+| `kytyps5/extra/kyty.sh` | 2027-01-01 21:34:14 +0100 |
 | `kytyps5/generator/kyty/__init__.py` | 2026-10-28 17:26:00 +0000 |
 | `kytyps5/generator/kyty/kytyGenerator.py` | 2026-10-28 17:26:00 +0000 |
 | `kytyps5/kytyps5.sh` | 2026-12-29 22:47:24 -0500 |
@@ -537,7 +537,7 @@
 | `stremio/stremio.sh` | 2026-11-26 16:35:27 +0000 |
 | `stremio/stremio_uninstall.sh` | 2026-11-26 16:35:27 +0000 |
 | `sunshine/sunshine-arm64.sh` | 2026-12-06 17:04:30 -0500 |
-| `sunshine/sunshine.sh` | 2026-12-06 17:36:02 -0500 |
+| `sunshine/sunshine.sh` | 2027-01-01 17:27:35 -0500 |
 | `sunshine/sunshine_uninstall.sh` | 2026-12-07 08:41:57 -0500 |
 | `supermariox/supermariox.sh` | 2026-12-30 00:32:12 -0500 |
 | `supermariox/supermariox_uninstall.sh` | 2026-12-07 07:05:04 -0500 |
