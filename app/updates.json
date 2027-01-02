@@ -181,9 +181,9 @@
    "script_since": "2026-12-12T23:57:30Z",
    "sources": {
     "github srevinsaju/Brave-AppImage@newest": {
-     "id": "e3d186ddae7fb28d",
-     "label": "v1.104.46",
-     "since": "2027-01-01T16:20:18Z"
+     "id": "bf8a2b9b5b714a65",
+     "label": "v1.104.48",
+     "since": "2027-01-02T00:36:04Z"
     }
    }
   },
@@ -1322,9 +1322,9 @@
    "script_since": "2026-12-07T14:45:13Z",
    "sources": {
     "github pkgforge/soar": {
-     "id": "b4887ad78c570e50",
-     "label": "v0.15.0",
-     "since": "2026-12-21T15:07:45Z"
+     "id": "337fcf6ae76655d7",
+     "label": "v0.15.1",
+     "since": "2027-01-02T05:25:51Z"
     }
    }
   },

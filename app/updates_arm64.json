@@ -543,9 +543,9 @@
    "script_since": "2026-12-07T14:45:13Z",
    "sources": {
     "github pkgforge/soar": {
-     "id": "b4887ad78c570e50",
-     "label": "v0.15.0",
-     "since": "2026-12-21T15:07:45Z"
+     "id": "337fcf6ae76655d7",
+     "label": "v0.15.1",
+     "since": "2027-01-02T05:25:51Z"
     }
    }
   },
